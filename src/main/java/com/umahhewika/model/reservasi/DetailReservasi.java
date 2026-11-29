@@ -30,7 +30,7 @@ public class DetailReservasi {
     }
 
     public void setIdDetailReservasi(long idDetailReservasi){
-        this,idDetailReservasi = idDetailReservasi;
+        this.idDetailReservasi = idDetailReservasi;
     }
 
     public long getIdReservasi(){
