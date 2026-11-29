@@ -6,6 +6,7 @@ module com.umahhewika {
     opens com.umahhewika to javafx.fxml;
     opens com.umahhewika.controller to javafx.fxml;
 
+    opens com.umahhewika.model.pengguna to javafx.base;
     opens com.umahhewika.model.pengguna.enums to javafx.base;
     opens com.umahhewika.model.kamar.enums to javafx.base;
     opens com.umahhewika.model.reservasi.enums to javafx.base;
@@ -13,6 +14,8 @@ module com.umahhewika {
 
     exports com.umahhewika;
     exports com.umahhewika.util;
+    exports com.umahhewika.model.pengguna;
+    exports com.umahhewika.model.pengguna.kontrak;
     exports com.umahhewika.model.pengguna.enums;
     exports com.umahhewika.model.kamar.enums;
     exports com.umahhewika.model.reservasi.enums;
