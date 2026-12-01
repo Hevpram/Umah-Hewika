@@ -15,6 +15,7 @@ module com.umahhewika {
 
     exports com.umahhewika;
     exports com.umahhewika.util;
+    exports com.umahhewika.dao.kamar;
     exports com.umahhewika.model.pengguna;
     exports com.umahhewika.model.pengguna.enums;
     exports com.umahhewika.model.kamar;
