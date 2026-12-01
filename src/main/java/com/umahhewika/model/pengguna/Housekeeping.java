@@ -72,7 +72,7 @@ public class Housekeeping extends Pengguna implements PetugasKebersihan {
         return shift;
     }
 
-    public void setshift (Shift shift) {
+    public void setShift (Shift shift) {
         this.shift = shift;
     }
 }
