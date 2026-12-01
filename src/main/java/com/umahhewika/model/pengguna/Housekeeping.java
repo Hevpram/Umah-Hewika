@@ -16,9 +16,8 @@ public class Housekeeping extends Pengguna implements PetugasKebersihan {
         setRole(Role.HOUSEKEEPING);
     }
 
-    public Housekeeping (String username, String email, String password, String namaLengkap, String noHp, long idHousekeeping, String kodePegawai, LocalDate tanggalBergabung, Shift shift) {
+    public Housekeeping (String username, String email, String password, String namaLengkap, String noHp, String kodePegawai, LocalDate tanggalBergabung, Shift shift) {
         super(username, email, password, namaLengkap, noHp, Role.HOUSEKEEPING);
-        this.idHousekeeping = idHousekeeping;
         this.kodePegawai = kodePegawai;
         this.tanggalBergabung = tanggalBergabung;
         this.shift = shift;

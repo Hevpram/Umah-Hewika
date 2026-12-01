@@ -12,6 +12,7 @@ module com.umahhewika {
     opens com.umahhewika.model.pengguna.enums to javafx.base;
     opens com.umahhewika.model.kamar to javafx.base;
     opens com.umahhewika.model.kamar.enums to javafx.base;
+    opens com.umahhewika.model.reservasi to javafx.base;
     opens com.umahhewika.model.reservasi.enums to javafx.base;
     opens com.umahhewika.model.member to javafx.base;
     opens com.umahhewika.model.member.enums to javafx.base;
@@ -26,10 +27,16 @@ module com.umahhewika {
     exports com.umahhewika.model.pengguna.enums;
     exports com.umahhewika.model.kamar;
     exports com.umahhewika.model.kamar.enums;
+    exports com.umahhewika.model.reservasi;
     exports com.umahhewika.model.reservasi.enums;
     exports com.umahhewika.model.member;
     exports com.umahhewika.model.member.enums;
 
     //EXPORT DAO
     exports com.umahhewika.dao.pengguna;
+    exports com.umahhewika.dao.kamar;
+    exports com.umahhewika.dao.reservasi;
+
+    //EXPORT SERVICE
+    exports com.umahhewika.service.kontrak;
 }

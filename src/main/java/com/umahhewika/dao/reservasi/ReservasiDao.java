@@ -6,6 +6,7 @@ import com.umahhewika.model.reservasi.enums.JenisReservasi;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
 import com.umahhewika.util.Koneksi;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -143,7 +144,7 @@ public class ReservasiDao {
         }
     }
 
-    // Ubah status saja: dikonfirmasi, check_in, check_out, atau dibatalkan
+    // Ubah status saja: dikonfirmasi, check_in, check_out, dibatalkan, atau ditolak
     public void updateStatus(long idReservasi, StatusReservasi statusBaru)
             throws SQLException, DataTidakDitemukanException {
         String sql = "UPDATE reservasi SET status = ? WHERE id_reservasi = ?";
@@ -162,11 +163,13 @@ public class ReservasiDao {
     // Jumlah reservasi (selain yang dibatalkan) yang check-in-nya jatuh di rentang tanggal
     public int hitungJumlahReservasi(LocalDate dari, LocalDate sampai) throws SQLException {
         String sql = "SELECT COUNT(*) FROM reservasi "
-                + "WHERE tanggal_checkin BETWEEN ? AND ? AND status <> 'dibatalkan'";
+                + "WHERE tanggal_checkin BETWEEN ? AND ? AND status NOT IN (?, ?)";
         try (Connection c = Koneksi.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(dari));
             ps.setDate(2, Date.valueOf(sampai));
+            ps.setString(3, StatusReservasi.DIBATALKAN.getDbValue());
+            ps.setString(4, StatusReservasi.DITOLAK.getDbValue());
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : 0;
             }
@@ -210,18 +213,46 @@ public class ReservasiDao {
                 + "JOIN detail_reservasi d ON d.id_reservasi = r.id_reservasi "
                 + "JOIN kamar k ON k.id_kamar = d.id_kamar "
                 + "JOIN tipe_kamar t ON t.id_tipe_kamar = k.id_tipe_kamar "
-                + "WHERE r.status <> 'dibatalkan' "
+                + "WHERE r.status NOT IN (?, ?) "
                 + "GROUP BY t.id_tipe_kamar, t.nama_tipe "
                 + "ORDER BY jumlah DESC";
         Map<String, Integer> hasil = new LinkedHashMap<>();
         try (Connection c = Koneksi.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                hasil.put(rs.getString("nama_tipe"), rs.getInt("jumlah"));
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, StatusReservasi.DIBATALKAN.getDbValue());
+            ps.setString(2, StatusReservasi.DITOLAK.getDbValue());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hasil.put(rs.getString("nama_tipe"), rs.getInt("jumlah"));
+                }
             }
         }
         return hasil;
+    }
+
+    // Total pendapatan dari pembayaran yang sudah diterima (lunas/valid)
+    // pada rentang tanggal, berdasarkan waktu_transfer.
+    // Reservasi yang dibatalkan atau ditolak tidak dihitung.
+    public BigDecimal hitungTotalPendapatan(LocalDate dari, LocalDate sampai) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(p.jumlah), 0) FROM pembayaran p "
+                + "JOIN reservasi r ON r.id_reservasi = p.id_reservasi "
+                + "WHERE p.status_verifikasi = 'diterima' "
+                + "AND r.status NOT IN (?, ?) "
+                + "AND DATE(p.waktu_transfer) BETWEEN ? AND ?";
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, StatusReservasi.DIBATALKAN.getDbValue());
+            ps.setString(2, StatusReservasi.DITOLAK.getDbValue());
+            ps.setDate(3, Date.valueOf(dari));
+            ps.setDate(4, Date.valueOf(sampai));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    BigDecimal total = rs.getBigDecimal(1);
+                    return total == null ? BigDecimal.ZERO : total;
+                }
+                return BigDecimal.ZERO;
+            }
+        }
     }
 
     // ===================== METHOD BANTU (PRIVAT) =====================

@@ -182,6 +182,8 @@ CREATE TABLE promo (
   kode_promo           VARCHAR(20)  NOT NULL,
   nama_promo           VARCHAR(100) NOT NULL,
   persen_diskon        INT NOT NULL,
+  tanggal_mulai        DATE NULL,
+  tanggal_selesai      DATE NULL,
   keterangan_periode   VARCHAR(50) NULL,
   is_active            BOOLEAN  NOT NULL DEFAULT TRUE,
   created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -210,6 +212,7 @@ CREATE TABLE kartu_member (
   id_jenis_member   BIGINT UNSIGNED NOT NULL,
   nomor_kartu       VARCHAR(20) NOT NULL,
   tanggal_terbit    DATE NOT NULL,
+  saldo_poin        INT NOT NULL DEFAULT 0,
   created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id_kartu_member),
@@ -273,7 +276,7 @@ CREATE TABLE reservasi (
   subtotal           DECIMAL(10,0) NOT NULL,
   total_diskon       DECIMAL(10,0) NOT NULL DEFAULT 0,
   total_harga        DECIMAL(10,0) NOT NULL,
-  status             ENUM('menunggu_pembayaran','menunggu_verifikasi','dikonfirmasi','check_in','check_out','dibatalkan') NOT NULL,
+  status             ENUM('menunggu_pembayaran','menunggu_verifikasi','dikonfirmasi','check_in','check_out','dibatalkan','ditolak') NOT NULL,
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id_reservasi),
@@ -507,6 +510,10 @@ VALUES
   (8, 'Mini Bar',      NULL, 'Mini bar dengan minuman pelengkap.',                  '2024-01-02 09:10:00', '2024-01-02 09:10:00'),
   (9, 'Sarapan',       NULL, 'Sarapan pagi termasuk dalam menginap.',               '2024-01-02 09:10:00', '2024-01-02 09:10:00');
 
+-- Standard (101-104): WiFi, AC, TV LED, Water Heater
+-- Deluxe  (201-204): plus Kulkas, Balkon
+-- VIP     (301-303): plus Bathtub
+-- VVIP    (401-402): semua fasilitas
 INSERT INTO kamar_fasilitas (id_kamar, id_fasilitas, created_at, updated_at)
 VALUES
   (1,1, '2024-01-02 09:20:00','2024-01-02 09:20:00'), (1,2, '2024-01-02 09:20:00','2024-01-02 09:20:00'),
@@ -556,26 +563,26 @@ VALUES
 -- Promo, jenis member, kartu, langganan, dan voucher
 -- -----------------------------------------------------------------------------
 INSERT INTO promo
-  (id_promo, kode_promo, nama_promo, persen_diskon, keterangan_periode, is_active, created_at, updated_at)
+  (id_promo, kode_promo, nama_promo, persen_diskon, tanggal_mulai, tanggal_selesai, keterangan_periode, is_active, created_at, updated_at)
 VALUES
-  (1, 'HEWIKA10',   'Diskon Menginap 10%',        10, 'Setiap hari',    TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
-  (2, 'LONGSTAY15', 'Diskon Menginap 3 Malam',    15, 'Min. 3 malam',   TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
-  (3, 'MEMBER20',   'Diskon Khusus Member',       20, 'Member aktif',   TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
-  (4, 'NYEPI2026',  'Promo Nyepi 2026',           25, 'Maret 2026',     FALSE, '2026-02-01 00:00:00', '2026-03-31 23:59:00');
+  (1, 'HEWIKA10',   'Diskon Menginap 10%',        10, '2026-01-01', '2026-12-31', 'Setiap hari',    TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+  (2, 'LONGSTAY15', 'Diskon Menginap 3 Malam',    15, '2026-01-01', '2026-12-31', 'Min. 3 malam',   TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+  (3, 'MEMBER20',   'Diskon Khusus Member',       20, '2026-01-01', '2026-12-31', 'Member aktif',   TRUE,  '2026-01-01 00:00:00', '2026-01-01 00:00:00'),
+  (4, 'NYEPI2026',  'Promo Nyepi 2026',           25, '2026-03-01', '2026-03-31', 'Maret 2026',     FALSE, '2026-02-01 00:00:00', '2026-03-31 23:59:00');
 
 INSERT INTO jenis_member
   (id_jenis_member, nama_jenis, persen_diskon, benefit, biaya, kuota_voucher, is_active, created_at, updated_at)
 VALUES
   (1, 'Silver',   5,  'Potongan 5% setiap reservasi',                              150000, 2, TRUE, '2024-01-02 09:30:00', '2024-01-02 09:30:00'),
   (2, 'Gold',     10, 'Potongan 10% dan prioritas pemilihan kamar',                300000, 4, TRUE, '2024-01-02 09:30:00', '2024-01-02 09:30:00'),
-  (3, 'Platinum', 15, 'Potongan 15%, late checkout, dan welcome drink',            500000, 6, TRUE, '2024-01-02 09:30:00', '2024-01-02 09:30:00');
+  (3, 'Diamond',  15, 'Potongan 15%, late checkout, dan welcome drink',            500000, 6, TRUE, '2024-01-02 09:30:00', '2024-01-02 09:30:00');
 
 INSERT INTO kartu_member
-  (id_kartu_member, id_tamu, id_jenis_member, nomor_kartu, tanggal_terbit, created_at, updated_at)
+  (id_kartu_member, id_tamu, id_jenis_member, nomor_kartu, tanggal_terbit, saldo_poin, created_at, updated_at)
 VALUES
-  (1, 1, 2, 'UH-GOLD-0001',   '2026-01-15', '2026-01-15 11:00:00', '2026-01-15 11:00:00'),
-  (2, 2, 1, 'UH-SILVER-0001', '2026-03-01', '2026-03-01 13:00:00', '2026-03-01 13:00:00'),
-  (3, 3, 3, 'UH-PLAT-0001',   '2026-02-10', '2026-02-10 10:00:00', '2026-02-10 10:00:00');
+  (1, 1, 2, 'UH-GOLD-0001',   '2026-01-15', 1840, '2026-01-15 11:00:00', '2026-01-15 11:00:00'),
+  (2, 2, 1, 'UH-SILVER-0001', '2026-03-01',  120, '2026-03-01 13:00:00', '2026-03-01 13:00:00'),
+  (3, 3, 3, 'UH-DIAM-0001',   '2026-02-10', 2500, '2026-02-10 10:00:00', '2026-02-10 10:00:00');
 
 INSERT INTO langganan_member
   (id_langganan, id_kartu_member, tanggal_mulai, tanggal_berakhir, biaya, status, created_at, updated_at)
@@ -597,30 +604,42 @@ VALUES
 
 -- -----------------------------------------------------------------------------
 -- Reservasi, detail, pembayaran, dan pemakaian voucher
+-- Harga: Standard 350.000, Deluxe 550.000, VIP 850.000, VVIP 1.500.000 / malam
 -- -----------------------------------------------------------------------------
 INSERT INTO reservasi
   (id_reservasi, id_tamu, kode_reservasi, tanggal_checkin, tanggal_checkout, jumlah_tamu, jenis, subtotal, total_diskon, total_harga, status, created_at, updated_at)
 VALUES
+  -- 1. Aditya, VVIP 401, 3 malam, voucher HEWIKA10 10%, sudah check-out
   (1, 1, 'RSV-20261110-0001', '2026-11-10', '2026-11-13', 2, 'online',  4500000, 450000, 4050000, 'check_out',            '2026-11-08 20:15:00', '2026-11-13 12:00:00'),
+  -- 2. Dewi, Deluxe 201, 3 malam, diskon member Silver 5%, sedang check-in
   (2, 2, 'RSV-20261122-0002', '2026-11-22', '2026-11-25', 2, 'online',  1650000,  82500, 1567500, 'check_in',             '2026-11-18 09:30:00', '2026-11-22 14:00:00'),
+  -- 3. Bagus, VIP 301, 3 malam, diskon member Diamond 15%, sudah dikonfirmasi
   (3, 3, 'RSV-20261201-0003', '2026-12-01', '2026-12-04', 3, 'online',  2550000, 382500, 2167500, 'dikonfirmasi',         '2026-11-20 16:45:00', '2026-11-21 10:00:00'),
+  -- 4. Aditya, Standard 101, 2 malam, menunggu verifikasi pembayaran
   (4, 1, 'RSV-20261128-0004', '2026-11-28', '2026-11-30', 2, 'online',   700000,      0,  700000, 'menunggu_verifikasi',  '2026-11-24 08:20:00', '2026-11-24 08:40:00'),
+  -- 5. Yoga, Deluxe 202, 2 malam, belum bayar
   (5, 5, 'RSV-20261205-0005', '2026-12-05', '2026-12-07', 2, 'online',  1100000,      0, 1100000, 'menunggu_pembayaran',  '2026-11-23 19:10:00', '2026-11-23 19:10:00'),
+  -- 6. Aditya, Standard 104, 2 malam, dibatalkan sebelum bayar
   (6, 1, 'RSV-20261220-0006', '2026-12-20', '2026-12-22', 1, 'online',   700000,      0,  700000, 'dibatalkan',           '2026-11-15 11:00:00', '2026-11-16 09:00:00'),
+  -- 7. Bagus, Standard 102, 2 malam, walk-in, sudah check-out
   (7, 3, 'RSV-20261015-0007', '2026-10-15', '2026-10-17', 1, 'walk_in',  700000,      0,  700000, 'check_out',            '2026-10-15 13:20:00', '2026-10-17 11:00:00'),
-  (8, 4, 'RSV-20260901-0008', '2026-09-01', '2026-09-03', 2, 'online',  1100000,      0, 1100000, 'check_out',            '2026-08-25 17:40:00', '2026-09-03 12:00:00');
+  -- 8. Ratih, Deluxe 204, 2 malam, sudah check-out (lalu masuk daftar hitam)
+  (8, 4, 'RSV-20260901-0008', '2026-09-01', '2026-09-03', 2, 'online',  1100000,      0, 1100000, 'check_out',            '2026-08-25 17:40:00', '2026-09-03 12:00:00'),
+  -- 9. Yoga, Standard 103, 2 malam, ditolak setelah bukti transfer tidak sah
+  (9, 5, 'RSV-20261028-0009', '2026-11-01', '2026-11-03', 1, 'online',   700000,      0,  700000, 'ditolak',              '2026-10-28 11:00:00', '2026-10-29 09:30:00');
 
 INSERT INTO detail_reservasi
   (id_detail_reservasi, id_reservasi, id_kamar, harga_per_malam, jumlah_malam, subtotal, created_at, updated_at)
 VALUES
-  (1, 1, 12, 1500000, 3, 4500000, '2026-11-08 20:15:00', '2026-11-08 20:15:00'), 
+  (1, 1, 12, 1500000, 3, 4500000, '2026-11-08 20:15:00', '2026-11-08 20:15:00'),
   (2, 2,  5,  550000, 3, 1650000, '2026-11-18 09:30:00', '2026-11-18 09:30:00'), 
   (3, 3,  9,  850000, 3, 2550000, '2026-11-20 16:45:00', '2026-11-20 16:45:00'), 
   (4, 4,  1,  350000, 2,  700000, '2026-11-24 08:20:00', '2026-11-24 08:20:00'), 
   (5, 5,  6,  550000, 2, 1100000, '2026-11-23 19:10:00', '2026-11-23 19:10:00'), 
   (6, 6,  4,  350000, 2,  700000, '2026-11-15 11:00:00', '2026-11-15 11:00:00'), 
   (7, 7,  2,  350000, 2,  700000, '2026-10-15 13:20:00', '2026-10-15 13:20:00'), 
-  (8, 8,  8,  550000, 2, 1100000, '2026-08-25 17:40:00', '2026-08-25 17:40:00'); 
+  (8, 8,  8,  550000, 2, 1100000, '2026-08-25 17:40:00', '2026-08-25 17:40:00'), 
+  (9, 9,  3,  350000, 2,  700000, '2026-10-28 11:00:00', '2026-10-28 11:00:00'); 
 
 INSERT INTO pembayaran
   (id_pembayaran, id_reservasi, id_verifikator, metode, jumlah, nama_pengirim, bank_pengirim, rekening_pengirim, no_referensi, bukti_transfer, waktu_transfer, status_verifikasi, waktu_verifikasi, catatan, created_at, updated_at)
@@ -630,7 +649,8 @@ VALUES
   (3, 3, 1, 'transfer', 2167500, 'I Gusti Ngurah Bagus Putra', 'Mandiri', '9876543210', 'TF20261120UHW003', 'uploads/bukti/tf-rsv0003.jpg', '2026-11-20 17:10:00', 'diterima',  '2026-11-21 10:00:00', 'Pembayaran sesuai, reservasi dikonfirmasi.', '2026-11-20 17:11:00', '2026-11-21 10:00:00'),
   (4, 4, NULL, 'transfer', 700000, 'I Putu Aditya Wirawan', 'BCA',  '1234567890', 'TF20261124UHW004', 'uploads/bukti/tf-rsv0004.jpg', '2026-11-24 08:35:00', 'menunggu',  NULL,                  'Menunggu pemeriksaan resepsionis.',          '2026-11-24 08:36:00', '2026-11-24 08:36:00'),
   (5, 7, 2, 'tunai',     700000, NULL, NULL, NULL, NULL, NULL, '2026-10-15 13:25:00', 'diterima', '2026-10-15 13:25:00', 'Pembayaran tunai di meja resepsionis.', '2026-10-15 13:25:00', '2026-10-15 13:25:00'),
-  (6, 8, 1, 'transfer', 1100000, 'Ni Made Ratih Prameswari', 'BRI', '1122334455', 'TF20260825UHW008', 'uploads/bukti/tf-rsv0008.jpg', '2026-08-25 18:00:00', 'diterima',  '2026-08-26 09:00:00', 'Pembayaran sesuai.',                         '2026-08-25 18:01:00', '2026-08-26 09:00:00');
+  (6, 8, 1, 'transfer', 1100000, 'Ni Made Ratih Prameswari', 'BRI', '1122334455', 'TF20260825UHW008', 'uploads/bukti/tf-rsv0008.jpg', '2026-08-25 18:00:00', 'diterima',  '2026-08-26 09:00:00', 'Pembayaran sesuai.',                         '2026-08-25 18:01:00', '2026-08-26 09:00:00'),
+  (7, 9, 1, 'transfer',  700000, 'I Kadek Yoga Pratama', 'BCA', '5566778899', 'TF20261028UHW009', 'uploads/bukti/tf-rsv0009.jpg', '2026-10-28 11:20:00', 'ditolak',   '2026-10-29 09:30:00', 'Bukti transfer tidak sah; reservasi ditolak.', '2026-10-28 11:21:00', '2026-10-29 09:30:00');
 
 INSERT INTO penggunaan_voucher
   (id_penggunaan_voucher, id_voucher_member, id_reservasi, nilai_potongan, tanggal_digunakan, created_at, updated_at)
@@ -667,6 +687,6 @@ VALUES
 INSERT INTO kebersihan
   (id_kebersihan, id_kamar, id_housekeeping, ganti_sprei, bersih_kamar_mandi, isi_perlengkapan, vakum_pel, lap_perabot, cek_elektronik, buang_sampah, status, created_at, updated_at)
 VALUES
-  (1,  3, 1, TRUE,  TRUE,  FALSE, TRUE,  TRUE,  FALSE, TRUE,  'dibersihkan', '2026-11-24 13:00:00', '2026-11-24 13:40:00'), -- 103 masih perlu dibersihkan
-  (2, 12, 2, TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  'siap',        '2026-11-13 12:30:00', '2026-11-13 14:00:00'), -- 401 setelah check-out Aditya
-  (3,  2, 1, TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  'siap',        '2026-10-17 11:15:00', '2026-10-17 12:30:00'); -- 102 setelah walk-in Bagus
+  (1,  3, 1, TRUE,  TRUE,  FALSE, TRUE,  TRUE,  FALSE, TRUE,  'dibersihkan', '2026-11-24 13:00:00', '2026-11-24 13:40:00'), 
+  (2, 12, 2, TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  'siap',        '2026-11-13 12:30:00', '2026-11-13 14:00:00'), 
+  (3,  2, 1, TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  'siap',        '2026-10-17 11:15:00', '2026-10-17 12:30:00'); 

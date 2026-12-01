@@ -60,7 +60,7 @@ public class KebersihanDao {
         return list;
     }
 
-    public Kebersihan findLatestByIdKamar(long idKamar) throws SQLException {
+    public Kebersihan findLatestByIdKamar(long idKamar) throws SQLException, DataTidakDitemukanException {
         String sql = "SELECT * FROM kebersihan WHERE id_kamar = ? ORDER BY id_kebersihan DESC LIMIT 1";
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -71,7 +71,7 @@ public class KebersihanDao {
                 }
             }
         }
-        return null;
+        throw new DataTidakDitemukanException("Data kebersihan terbaru untuk kamar " + idKamar + " tidak ditemukan.");
     }
 
     public void insert(Kebersihan kebersihan) throws SQLException {

@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import com.umahhewika.exception.AkunDiblokirException;
+import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.exception.LoginGagalException;
 import com.umahhewika.model.pengguna.Housekeeping;
 import com.umahhewika.model.pengguna.Owner;
@@ -95,14 +96,14 @@ public class PenggunaDao {
         }
     }
     
-    public Pengguna findByEmail (String email) throws SQLException {
+    public Pengguna findByEmail (String email) throws SQLException, DataTidakDitemukanException {
         try(Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_EMAIL)) {
             ps.setString(1, email);
             try(ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return mapRow(rs);
                 }
-                return null;
+                throw new DataTidakDitemukanException("Pengguna dengan email " + email + " tidak ditemukan");
             }
         }
     }
@@ -173,21 +174,27 @@ public class PenggunaDao {
         return pengguna;
     }
 
-    public Pengguna findById (long idUser) throws SQLException {
+    public Pengguna findById (long idUser) throws SQLException, DataTidakDitemukanException {
         try(Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
             ps.setLong(1, idUser);
             try(ResultSet rs = ps.executeQuery()) {
                 if(rs.next()) {
                     return mapRow(rs);
                 }
-                return null;
+                throw new DataTidakDitemukanException("Pengguna dengan id " + idUser + " tidak ditemukan");
             }
         }
     }
 
     public Pengguna login (String email, String password) throws LoginGagalException, AkunDiblokirException, SQLException {
-        Pengguna pengguna = findByEmail(email);
-        if (pengguna == null || !password.equals(pengguna.getPassword())) {
+        Pengguna pengguna;
+        try {
+            pengguna = findByEmail(email);
+        } catch (DataTidakDitemukanException e) {
+            // Email tidak ada disamakan dengan password salah, supaya tidak membocorkan data akun.
+            throw new LoginGagalException("Email atau password salah");
+        }
+        if (!password.equals(pengguna.getPassword())) {
             throw new LoginGagalException("Email atau password salah");
         }
 

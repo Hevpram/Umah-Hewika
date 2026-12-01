@@ -147,7 +147,7 @@ public class KamarDao {
                 + "  SELECT dr.id_kamar FROM detail_reservasi dr "
                 + "  INNER JOIN reservasi r ON dr.id_reservasi = r.id_reservasi "
                 + "  WHERE dr.id_kamar IS NOT NULL "
-                + "  AND r.status NOT IN (?, ?) "
+                + "  AND r.status NOT IN (?, ?, ?) "
                 + "  AND r.tanggal_checkin < ? AND r.tanggal_checkout > ?"
                 + ") ORDER BY k.nomor_kamar";
         List<Kamar> list = new ArrayList<>();
@@ -160,6 +160,7 @@ public class KamarDao {
             ps.setString(idx++, StatusKamar.TERSEDIA.getDbValue());
             ps.setString(idx++, StatusReservasi.CHECK_OUT.getDbValue());
             ps.setString(idx++, StatusReservasi.DIBATALKAN.getDbValue());
+            ps.setString(idx++, StatusReservasi.DITOLAK.getDbValue());
             ps.setDate(idx++, Date.valueOf(tanggalCheckout));
             ps.setDate(idx, Date.valueOf(tanggalCheckin));
             try (ResultSet rs = ps.executeQuery()) {

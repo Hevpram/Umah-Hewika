@@ -6,7 +6,8 @@ public enum StatusReservasi {
     DIKONFIRMASI("dikonfirmasi"),
     CHECK_IN("check_in"),
     CHECK_OUT("check_out"),
-    DIBATALKAN("dibatalkan");
+    DIBATALKAN("dibatalkan"),
+    DITOLAK("ditolak");
 
     private final String dbValue;
 

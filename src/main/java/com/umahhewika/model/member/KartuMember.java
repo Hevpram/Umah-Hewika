@@ -10,10 +10,12 @@ public class KartuMember {
     private long idJenisMember;
     private String nomorKartu;
     private LocalDate tanggalTerbit;
+    private int saldoPoin;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     public KartuMember() {
+        this.saldoPoin = 0;
     }
 
     public KartuMember(long idTamu, long idJenisMember, String nomorKartu, LocalDate tanggalTerbit) {
@@ -21,6 +23,7 @@ public class KartuMember {
         this.idJenisMember = idJenisMember;
         this.nomorKartu = nomorKartu;
         this.tanggalTerbit = tanggalTerbit;
+        this.saldoPoin = 0;
     }
 
     public long getIdKartuMember() {
@@ -61,6 +64,14 @@ public class KartuMember {
 
     public void setTanggalTerbit(LocalDate tanggalTerbit) {
         this.tanggalTerbit = tanggalTerbit;
+    }
+
+    public int getSaldoPoin() {
+        return saldoPoin;
+    }
+
+    public void setSaldoPoin(int saldoPoin) {
+        this.saldoPoin = saldoPoin;
     }
 
     public LocalDateTime getCreatedAt() {

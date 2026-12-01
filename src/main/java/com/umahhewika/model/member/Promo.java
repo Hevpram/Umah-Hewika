@@ -1,5 +1,6 @@
 package com.umahhewika.model.member;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Promo {
@@ -8,6 +9,8 @@ public class Promo {
     private String kodePromo;
     private String namaPromo;
     private int persenDiskon;
+    private LocalDate tanggalMulai;
+    private LocalDate tanggalSelesai;
     private String keteranganPeriode;
     private boolean isActive;
     private LocalDateTime createdAt;
@@ -17,10 +20,12 @@ public class Promo {
         this.isActive = true;
     }
 
-    public Promo(String kodePromo, String namaPromo, int persenDiskon, String keteranganPeriode) {
+    public Promo(String kodePromo, String namaPromo, int persenDiskon, LocalDate tanggalMulai, LocalDate tanggalSelesai, String keteranganPeriode) {
         this.kodePromo = kodePromo;
         this.namaPromo = namaPromo;
         this.persenDiskon = persenDiskon;
+        this.tanggalMulai = tanggalMulai;
+        this.tanggalSelesai = tanggalSelesai;
         this.keteranganPeriode = keteranganPeriode;
         this.isActive = true;
     }
@@ -55,6 +60,22 @@ public class Promo {
 
     public void setPersenDiskon(int persenDiskon) {
         this.persenDiskon = persenDiskon;
+    }
+
+    public LocalDate getTanggalMulai() {
+        return tanggalMulai;
+    }
+
+    public void setTanggalMulai(LocalDate tanggalMulai) {
+        this.tanggalMulai = tanggalMulai;
+    }
+
+    public LocalDate getTanggalSelesai() {
+        return tanggalSelesai;
+    }
+
+    public void setTanggalSelesai(LocalDate tanggalSelesai) {
+        this.tanggalSelesai = tanggalSelesai;
     }
 
     public String getKeteranganPeriode() {
