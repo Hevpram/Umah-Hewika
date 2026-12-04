@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox styleClass="sidebar" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.umahhewika.controller.tamu.SidebarTamuController">
+    <children>
+
+        <!-- Logo varian putih supaya terlihat di latar cokelat -->
+        <HBox styleClass="sidebar-logo">
+            <children>
+                <ImageView fitWidth="160.0" preserveRatio="true">
+                    <image>
+                        <Image url="@../../images/logo-putih.png" />
+                    </image>
+                </ImageView>
+            </children>
+        </HBox>
+
+        <!-- userData = kunci menu, dipakai setAktif() untuk menandai menu yang sedang dibuka -->
+        <Button fx:id="btnCariKamar" text="Cari Kamar" styleClass="sidebar-item" onAction="#bukaCariKamar">
+            <userData><String fx:value="cari-kamar" /></userData>
+        </Button>
+        <Button fx:id="btnReservasiSaya" text="Reservasi Saya" styleClass="sidebar-item" onAction="#bukaReservasiSaya">
+            <userData><String fx:value="reservasi-saya" /></userData>
+        </Button>
+        <Button fx:id="btnPembayaran" text="Pembayaran" styleClass="sidebar-item" onAction="#bukaPembayaran">
+            <userData><String fx:value="pembayaran" /></userData>
+        </Button>
+        <Button fx:id="btnRiwayat" text="Riwayat" styleClass="sidebar-item" onAction="#bukaRiwayat">
+            <userData><String fx:value="riwayat" /></userData>
+        </Button>
+        <Button fx:id="btnMembership" text="Membership" styleClass="sidebar-item" onAction="#bukaMembership">
+            <userData><String fx:value="membership" /></userData>
+        </Button>
+        <Button fx:id="btnProfil" text="Profil" styleClass="sidebar-item" onAction="#bukaProfil">
+            <userData><String fx:value="profil" /></userData>
+        </Button>
+
+        <!-- Pendorong supaya tombol Keluar turun ke dasar sidebar -->
+        <Region styleClass="sidebar-spacer" VBox.vgrow="ALWAYS" />
+
+        <Button text="Keluar" styleClass="sidebar-item, sidebar-keluar" onAction="#keluar" />
+    </children>
+</VBox>
