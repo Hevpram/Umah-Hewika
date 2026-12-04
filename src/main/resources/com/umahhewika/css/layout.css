@@ -1,0 +1,151 @@
+/* ===================== SIDEBAR ===================== */
+
+/* Wadah sidebar (VBox). Tanpa mini profil di bawah dan tanpa ornamen lingkaran. */
+.sidebar {
+    -fx-background-color: #5B3A28;
+    -fx-pref-width: 250px;
+    -fx-min-width: 250px;
+    -fx-max-width: 250px;
+    -fx-padding: 24 16 24 16;
+    -fx-spacing: 6;
+}
+
+/* Logo sidebar (ImageView/HBox). Pakai varian putih: logo-putih.png */
+.sidebar-logo {
+    -fx-alignment: CENTER;
+    -fx-padding: 0 0 24 0;
+}
+
+/* Satu item menu (Button) */
+.sidebar-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #F7F3E9;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-max-width: infinity;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+    /* Hilangkan cincin fokus bawaan JavaFX */
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.sidebar-item:hover {
+    -fx-background-color: #472B1D;
+}
+
+.sidebar-item:pressed {
+    -fx-background-color: #472B1D;
+}
+
+/* Item menu yang sedang dibuka */
+.sidebar-item.active {
+    -fx-background-color: #E6D7C3;
+    -fx-text-fill: #5B3A28;
+    -fx-font-weight: bold;
+}
+
+/* Pendorong supaya tombol Keluar turun ke bawah (Region dengan VBox.vgrow="ALWAYS") */
+.sidebar-spacer {
+    -fx-background-color: transparent;
+}
+
+/* Tombol Keluar: sama seperti item, hanya warna teks dibedakan */
+.sidebar-item.sidebar-keluar {
+    -fx-text-fill: #E6D7C3;
+}
+
+.sidebar-item.sidebar-keluar:hover {
+    -fx-background-color: #472B1D;
+    -fx-text-fill: #FFFFFF;
+}
+
+
+/* ===================== LAYOUT HALAMAN ===================== */
+
+/* Akar layar (BorderPane/HBox yang membungkus sidebar + konten) */
+.page-root {
+    -fx-background-color: #F7F3E9;
+}
+
+/* Area konten di sebelah sidebar */
+.content-area {
+    -fx-background-color: #F7F3E9;
+    -fx-padding: 32 40 32 40;
+    -fx-spacing: 24;
+}
+
+/* ScrollPane yang membungkus konten: latar transparan, tanpa garis tepi */
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Header halaman: judul + subjudul */
+.page-header {
+    -fx-padding: 0 0 8 0;
+    -fx-spacing: 4;
+}
+
+.page-title {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3D332B;
+}
+
+.page-subtitle {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 13px;
+    -fx-text-fill: #5C554D;
+}
+
+/* Isi halaman di bawah header, dipakai kalau perlu jarak antarbagian yang seragam */
+.page-body {
+    -fx-spacing: 20;
+}
+
+
+/* ===================== POP-UP / DIALOG ===================== */
+
+/* Lapisan gelap di belakang dialog (StackPane yang menutupi layar) */
+.dialog-overlay {
+    -fx-background-color: rgba(61, 51, 43, 0.55);
+}
+
+/* Kotak dialog (VBox) */
+.dialog {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12px;
+    -fx-padding: 24;
+    -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0.2, 0, 6);
+}
+
+.dialog-title {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3D332B;
+}
+
+.dialog-content {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 13px;
+    -fx-text-fill: #5C554D;
+    -fx-spacing: 12;
+}
+
+/* Baris tombol di bawah dialog (HBox), rata kanan */
+.dialog-actions {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-spacing: 12;
+    -fx-padding: 8 0 0 0;
+}
