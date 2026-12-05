@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox styleClass="sidebar" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.umahhewika.controller.resepsionis.SidebarResepsionisController">
+    <children>
+
+        <!-- Logo varian putih supaya terlihat di latar cokelat -->
+        <HBox styleClass="sidebar-logo">
+            <children>
+                <ImageView fitWidth="160.0" preserveRatio="true">
+                    <image>
+                        <Image url="@../../images/logo-putih.png" />
+                    </image>
+                </ImageView>
+            </children>
+        </HBox>
+
+        <!-- userData = kunci menu, dipakai setAktif() untuk menandai menu yang sedang dibuka -->
+        <Button fx:id="btnKetersediaan" text="Ketersediaan Kamar" styleClass="sidebar-item" onAction="#bukaKetersediaan">
+            <userData><String fx:value="ketersediaan" /></userData>
+        </Button>
+        <Button fx:id="btnKonfirmasi" text="Konfirmasi Reservasi" styleClass="sidebar-item" onAction="#bukaKonfirmasi">
+            <userData><String fx:value="konfirmasi" /></userData>
+        </Button>
+        <Button fx:id="btnWalkin" text="Walk-in" styleClass="sidebar-item" onAction="#bukaWalkin">
+            <userData><String fx:value="walkin" /></userData>
+        </Button>
+        <Button fx:id="btnCheckin" text="Check-in/Check-out" styleClass="sidebar-item" onAction="#bukaCheckin">
+            <userData><String fx:value="checkin" /></userData>
+        </Button>
+        <Button fx:id="btnVerifikasi" text="Verifikasi Pembayaran" styleClass="sidebar-item" onAction="#bukaVerifikasi">
+            <userData><String fx:value="verifikasi" /></userData>
+        </Button>
+        <Button fx:id="btnBarangTertinggal" text="Data Barang Tertinggal" styleClass="sidebar-item" onAction="#bukaBarangTertinggal">
+            <userData><String fx:value="barang-tertinggal" /></userData>
+        </Button>
+        <Button fx:id="btnAjukanBlacklist" text="Ajukan Blacklist" styleClass="sidebar-item" onAction="#bukaAjukanBlacklist">
+            <userData><String fx:value="ajukan-blacklist" /></userData>
+        </Button>
+
+        <!-- Pendorong supaya tombol Keluar turun ke dasar sidebar -->
+        <Region styleClass="sidebar-spacer" VBox.vgrow="ALWAYS" />
+
+        <Button text="Keluar" styleClass="sidebar-item, sidebar-keluar" onAction="#keluar" />
+    </children>
+</VBox>

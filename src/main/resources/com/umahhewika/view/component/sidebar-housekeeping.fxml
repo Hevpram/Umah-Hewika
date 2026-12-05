@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox styleClass="sidebar" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.umahhewika.controller.housekeeping.SidebarHousekeepingController">
+    <children>
+
+        <!-- Logo varian putih supaya terlihat di latar cokelat -->
+        <HBox styleClass="sidebar-logo">
+            <children>
+                <ImageView fitWidth="160.0" preserveRatio="true">
+                    <image>
+                        <Image url="@../../images/logo-putih.png" />
+                    </image>
+                </ImageView>
+            </children>
+        </HBox>
+
+        <!-- userData = kunci menu, dipakai setAktif() untuk menandai menu yang sedang dibuka -->
+        <Button fx:id="btnStatusKamar" text="Status Kamar" styleClass="sidebar-item" onAction="#bukaStatusKamar">
+            <userData><String fx:value="status-kamar" /></userData>
+        </Button>
+        <Button fx:id="btnKamarCheckout" text="Kamar Checkout" styleClass="sidebar-item" onAction="#bukaKamarCheckout">
+            <userData><String fx:value="kamar-checkout" /></userData>
+        </Button>
+        <Button fx:id="btnKonfirmasiKebersihan" text="Konfirmasi Kebersihan" styleClass="sidebar-item" onAction="#bukaKonfirmasiKebersihan">
+            <userData><String fx:value="konfirmasi-kebersihan" /></userData>
+        </Button>
+        <Button fx:id="btnLaporanKerusakan" text="Laporan Kerusakan" styleClass="sidebar-item" onAction="#bukaLaporanKerusakan">
+            <userData><String fx:value="laporan-kerusakan" /></userData>
+        </Button>
+
+        <!-- Pendorong supaya tombol Keluar turun ke dasar sidebar -->
+        <Region styleClass="sidebar-spacer" VBox.vgrow="ALWAYS" />
+
+        <Button text="Keluar" styleClass="sidebar-item, sidebar-keluar" onAction="#keluar" />
+    </children>
+</VBox>
