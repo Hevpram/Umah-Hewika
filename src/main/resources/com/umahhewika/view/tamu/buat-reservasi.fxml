@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+<BorderPane styleClass="page-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuBuatReservasiController">
+
+    <!-- Sidebar Tamu. Controllernya otomatis tersedia sebagai sidebarController -->
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-tamu.fxml" />
+    </left>
+
+    <center>
+        <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER">
+            <content>
+                <VBox styleClass="content-area" spacing="24.0">
+                    <children>
+
+                        <!-- Header halaman -->
+                        <VBox styleClass="page-header">
+                            <children>
+                                <Label styleClass="page-title" text="Buat Reservasi" />
+                                <Label styleClass="page-subtitle"
+                                       text="Periksa ringkasan pemesanan, lalu selesaikan pembayaran." />
+                            </children>
+                        </VBox>
+
+                        <!-- Dua kolom: kiri ringkasan dan voucher, kanan biaya dan pembayaran -->
+                        <HBox spacing="24.0">
+                            <children>
+
+                                <!-- ============ KOLOM KIRI ============ -->
+                                <VBox spacing="24.0" HBox.hgrow="ALWAYS">
+                                    <children>
+
+                                        <!-- Ringkasan pemesanan (diisi dari alur Detail Kamar) -->
+                                        <VBox styleClass="card" spacing="14.0">
+                                            <padding>
+                                                <javafx.geometry.Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+                                            </padding>
+                                            <children>
+                                                <Label styleClass="form-label" text="Ringkasan Pemesanan" />
+                                                <GridPane hgap="16.0" vgap="10.0">
+                                                    <columnConstraints>
+                                                        <ColumnConstraints minWidth="140.0" />
+                                                        <ColumnConstraints hgrow="ALWAYS" />
+                                                    </columnConstraints>
+                                                    <children>
+                                                        <Label styleClass="form-label" text="Tipe Kamar" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                        <Label fx:id="lblTipeKamar" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                        <Label styleClass="form-label" text="Check-in" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                        <Label fx:id="lblCheckin" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                        <Label styleClass="form-label" text="Check-out" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                        <Label fx:id="lblCheckout" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                        <Label styleClass="form-label" text="Jumlah Malam" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                        <Label fx:id="lblJumlahMalam" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                        <Label styleClass="form-label" text="Jumlah Tamu" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                        <Label fx:id="lblJumlahTamu" text="-" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                        <!-- Kalau tamu tidak memilih nomor, controller menulis keterangan auto-assign -->
+                                                        <Label styleClass="form-label" text="Nomor Kamar" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                                        <Label fx:id="lblNomorKamar" text="-" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                                                    </children>
+                                                </GridPane>
+                                            </children>
+                                        </VBox>
+
+                                        <!-- Voucher member (hanya voucher berstatus tersedia) -->
+                                        <VBox styleClass="card" spacing="12.0">
+                                            <padding>
+                                                <javafx.geometry.Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+                                            </padding>
+                                            <children>
+                                                <Label styleClass="form-label" text="Voucher Member" />
+                                                <ComboBox fx:id="cbVoucher" styleClass="input" maxWidth="Infinity"
+                                                          promptText="Tanpa voucher" />
+                                                <Label fx:id="lblInfoVoucher" styleClass="page-subtitle" text="" wrapText="true" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+
+                                <!-- ============ KOLOM KANAN ============ -->
+                                <VBox spacing="24.0" HBox.hgrow="ALWAYS">
+                                    <children>
+
+                                        <!-- Rincian biaya: subtotal - diskon = total -->
+                                        <VBox styleClass="card" spacing="12.0">
+                                            <padding>
+                                                <javafx.geometry.Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+                                            </padding>
+                                            <children>
+                                                <Label styleClass="form-label" text="Rincian Biaya" />
+                                                <GridPane hgap="16.0" vgap="10.0">
+                                                    <columnConstraints>
+                                                        <ColumnConstraints minWidth="140.0" />
+                                                        <ColumnConstraints hgrow="ALWAYS" />
+                                                    </columnConstraints>
+                                                    <children>
+                                                        <Label styleClass="form-label" text="Harga per malam" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                        <Label fx:id="lblHargaPerMalam" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                        <Label styleClass="form-label" text="Subtotal" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                        <Label fx:id="lblSubtotal" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                        <Label styleClass="form-label" text="Diskon" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                        <Label fx:id="lblDiskon" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                        <Label styleClass="form-label" text="Total" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                        <Label fx:id="lblTotal" text="-" style="-fx-font-weight: bold; -fx-font-size: 16px;"
+                                                               GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                                    </children>
+                                                </GridPane>
+                                            </children>
+                                        </VBox>
+
+                                        <!-- Pembayaran: metode, data pengirim, bukti transfer -->
+                                        <VBox styleClass="card" spacing="12.0">
+                                            <padding>
+                                                <javafx.geometry.Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+                                            </padding>
+                                            <children>
+                                                <Label styleClass="form-label" text="Pembayaran" />
+
+                                                <Label styleClass="form-label" text="Metode Pembayaran" />
+                                                <ComboBox fx:id="cbMetode" styleClass="input" maxWidth="Infinity"
+                                                          promptText="Pilih metode pembayaran" />
+
+                                                <!-- Data pengirim: ditampilkan resepsionis di layar Verifikasi -->
+                                                <VBox fx:id="boxDataTransfer" spacing="12.0">
+                                                    <children>
+                                                        <Label styleClass="form-label" text="Nama Pengirim" />
+                                                        <TextField fx:id="tfNamaPengirim" styleClass="input" promptText="Nama pemilik rekening" />
+
+                                                        <Label styleClass="form-label" text="Bank Pengirim" />
+                                                        <TextField fx:id="tfBankPengirim" styleClass="input" promptText="Contoh: BCA" />
+
+                                                        <Label styleClass="form-label" text="Nomor Rekening Pengirim" />
+                                                        <TextField fx:id="tfRekeningPengirim" styleClass="input" promptText="Nomor rekening" />
+
+                                                        <Label styleClass="form-label" text="Nomor Referensi (opsional)" />
+                                                        <TextField fx:id="tfNoReferensi" styleClass="input" promptText="Nomor referensi transfer" />
+
+                                                        <!-- Bukti transfer: FileChooser dibuka dari controller -->
+                                                        <Label styleClass="form-label" text="Bukti Transfer" />
+                                                        <HBox spacing="12.0">
+                                                            <children>
+                                                                <Button fx:id="btnPilihBukti" styleClass="btn-secondary"
+                                                                        text="Pilih File" onAction="#pilihBukti" />
+                                                                <Label fx:id="lblNamaFileBukti" text="Belum ada file dipilih" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- Pesan kesalahan validasi -->
+                                                <Label fx:id="lblError" styleClass="form-label" text="" wrapText="true" />
+
+                                                <HBox spacing="12.0" alignment="CENTER_RIGHT">
+                                                    <children>
+                                                        <Button fx:id="btnBatal" styleClass="btn-secondary"
+                                                                text="Kembali" onAction="#batal" />
+                                                        <Button fx:id="btnKirim" styleClass="btn-primary"
+                                                                text="Kirim Reservasi" onAction="#kirim" />
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>
