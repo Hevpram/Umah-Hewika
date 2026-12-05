@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import java.io.IOException;
 import java.util.List;
 
-
 public class SidebarTamuController {
 
     @FXML private Button btnCariKamar;
@@ -18,7 +17,6 @@ public class SidebarTamuController {
     @FXML private Button btnMembership;
     @FXML private Button btnProfil;
 
-    // Semua tombol menu, dipakai untuk mengatur kelas "active"
     private List<Button> semuaMenu;
 
     @FXML
@@ -27,7 +25,6 @@ public class SidebarTamuController {
                 btnRiwayat, btnMembership, btnProfil);
     }
 
- 
     public void setAktif(String kunci) {
         for (Button menu : semuaMenu) {
             menu.getStyleClass().remove("active");
@@ -37,7 +34,6 @@ public class SidebarTamuController {
         }
     }
 
-    // ===================== NAVIGASI MENU =====================
 
     @FXML
     private void bukaCariKamar() {
@@ -69,14 +65,12 @@ public class SidebarTamuController {
         pindah("tamu/profil");
     }
 
-    // Keluar: hapus sesi, lalu kembali ke layar login
     @FXML
     private void keluar() {
         Session.clear();
         pindah("auth/login");
     }
 
-    // Pindah layar lewat App.setRoot (path tanpa view/ dan tanpa .fxml)
     private void pindah(String path) {
         try {
             App.setRoot(path);
