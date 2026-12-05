@@ -8,6 +8,6 @@ import com.umahhewika.exception.TanggalReservasiTidakValidException;
 import com.umahhewika.model.member.Promo;
 
 public interface TabelValidasi {
-    void validasiReservasi(com.umahhewika.model.reservasi.Reservasi reservasi) throws TanggalReservasiTidakValidException, KamarTidakTersediaException, TamuDiblokirException;
+    void validasiReservasi(Reservasi reservasi) throws TanggalReservasiTidakValidException, KamarTidakTersediaException, TamuDiblokirException;
     void validasiPromo(Promo promo) throws TanggalPromoTidakValidException, HargaPromoTidakValidException;
 }
