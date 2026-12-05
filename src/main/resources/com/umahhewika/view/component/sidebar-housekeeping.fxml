@@ -1,22 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.lang.String?>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
-
-<VBox styleClass="sidebar" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="sidebar" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.umahhewika.controller.housekeeping.SidebarHousekeepingController">
-    <children>
 
-        <!-- Logo varian putih supaya terlihat di latar cokelat -->
-        <HBox styleClass="sidebar-logo">
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <children>
+        <HBox alignment="CENTER" styleClass="sidebar-logo">
             <children>
-                <ImageView fitWidth="160.0" preserveRatio="true">
+                <ImageView fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
                     <image>
                         <Image url="@../../images/logo-putih.png" />
                     </image>
@@ -24,23 +32,55 @@
             </children>
         </HBox>
 
-        <!-- userData = kunci menu, dipakai setAktif() untuk menandai menu yang sedang dibuka -->
-        <Button fx:id="btnStatusKamar" text="Status Kamar" styleClass="sidebar-item" onAction="#bukaStatusKamar">
+        <Separator styleClass="sidebar-divider">
+            <VBox.margin>
+                <Insets bottom="12.0" />
+            </VBox.margin>
+        </Separator>
+
+        <Label styleClass="sidebar-section" text="KAMAR" />
+        <Button fx:id="btnStatusKamar" graphicTextGap="12.0" onAction="#bukaStatusKamar" styleClass="sidebar-item" text="Status Kamar">
+            <graphic>
+                <SVGPath content="M15.8333 16.6665V15.4165M4.16666 16.6665V15.4165 M1.66666 12.5C1.66666 11.7234 1.66666 11.3352 1.79353 11.0288C1.96269 10.6205 2.28715 10.296 2.69552 10.1268C3.00181 10 3.3901 10 4.16666 10H15.8333C16.6099 10 16.9982 10 17.3045 10.1268C17.7128 10.296 18.0373 10.6205 18.2065 11.0288C18.3333 11.3352 18.3333 11.7234 18.3333 12.5C18.3333 13.2766 18.3333 13.6648 18.2065 13.9712C18.0373 14.3795 17.7128 14.704 17.3045 14.8732C16.9982 15 16.6099 15 15.8333 15H4.16666C3.3901 15 3.00181 15 2.69552 14.8732C2.28715 14.704 1.96269 14.3795 1.79353 13.9712C1.66667 13.6648 1.66666 13.2766 1.66666 12.5Z M17.5 9.99992C17.5 6.85722 17.5 5.28588 16.5237 4.30956C15.5474 3.33325 13.976 3.33325 10.8333 3.33325H9.16667C6.02397 3.33325 4.45262 3.33325 3.47631 4.30956C2.5 5.28588 2.5 6.85722 2.5 9.99992 M15.4167 9.99984V8.74984C15.4167 7.17849 15.4167 6.39281 14.9285 5.90466C14.4403 5.4165 13.6547 5.4165 12.0833 5.4165H7.91666C6.34531 5.4165 5.55964 5.4165 5.07149 5.90466C4.58333 6.39281 4.58333 7.17849 4.58333 8.74984V9.99984M9.99999 5.83317V9.99984"
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeWidth="1.4" />
+            </graphic>
             <userData><String fx:value="status-kamar" /></userData>
         </Button>
-        <Button fx:id="btnKamarCheckout" text="Kamar Checkout" styleClass="sidebar-item" onAction="#bukaKamarCheckout">
+        <Button fx:id="btnKamarCheckout" graphicTextGap="12.0" onAction="#bukaKamarCheckout" styleClass="sidebar-item" text="Kamar Checkout">
+            <graphic>
+                <SVGPath content="M18.3333 10.0001C18.3333 14.6025 14.6024 18.3334 10 18.3334C5.39762 18.3334 1.66666 14.6025 1.66666 10.0001C1.66666 5.39771 5.39762 1.66675 10 1.66675C14.6024 1.66675 18.3333 5.39771 18.3333 10.0001Z M10 6.66675V10.0001L12.0833 12.0834"
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4" />
+            </graphic>
             <userData><String fx:value="kamar-checkout" /></userData>
         </Button>
-        <Button fx:id="btnKonfirmasiKebersihan" text="Konfirmasi Kebersihan" styleClass="sidebar-item" onAction="#bukaKonfirmasiKebersihan">
+        <Button fx:id="btnKonfirmasiKebersihan" graphicTextGap="12.0" onAction="#bukaKonfirmasiKebersihan" styleClass="sidebar-item" text="Konfirmasi Kebersihan">
+            <graphic>
+                <SVGPath content="M6.69449 3.0482C6.98277 2.31727 8.01723 2.31727 8.30551 3.04821L9.19883 5.31332C9.28683 5.53648 9.4635 5.71313 9.68667 5.80114L11.9518 6.69449C12.6827 6.98277 12.6827 8.01723 11.9518 8.30551L9.68667 9.19883C9.4635 9.28683 9.28683 9.4635 9.19883 9.68667L8.30551 11.9518C8.01722 12.6827 6.98277 12.6827 6.69449 11.9518L5.80114 9.68667C5.71312 9.4635 5.53648 9.28683 5.31332 9.19883L3.0482 8.30551C2.31727 8.01722 2.31727 6.98277 3.04821 6.69449L5.31332 5.80114C5.53648 5.71312 5.71313 5.53648 5.80114 5.31332L6.69449 3.0482Z M13.7404 11.1233C13.8929 10.7366 14.4404 10.7366 14.5929 11.1233L15.2601 12.815C15.3067 12.9331 15.4002 13.0266 15.5182 13.0731L17.2099 13.7403C17.5967 13.8928 17.5967 14.4403 17.2099 14.5928L15.5182 15.26C15.4002 15.3066 15.3067 15.4001 15.2601 15.5181L14.5929 17.2098C14.4404 17.5966 13.8929 17.5966 13.7404 17.2098L13.0732 15.5181C13.0267 15.4001 12.9332 15.3066 12.8151 15.26L11.1234 14.5928C10.7367 14.4403 10.7367 13.8928 11.1234 13.7403L12.8151 13.0731C12.9332 13.0266 13.0267 12.9331 13.0732 12.815L13.7404 11.1233Z"
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeWidth="1.4" />
+            </graphic>
             <userData><String fx:value="konfirmasi-kebersihan" /></userData>
         </Button>
-        <Button fx:id="btnLaporanKerusakan" text="Laporan Kerusakan" styleClass="sidebar-item" onAction="#bukaLaporanKerusakan">
+        <Button fx:id="btnLaporanKerusakan" graphicTextGap="12.0" onAction="#bukaLaporanKerusakan" styleClass="sidebar-item" text="Laporan Kerusakan">
+            <graphic>
+                <SVGPath content="M4.42642 8.96792C6.85839 4.65597 8.07437 2.5 10 2.5C11.9256 2.5 13.1416 4.65597 15.5736 8.96792L15.8766 9.50525C17.8976 13.0884 18.9081 14.88 17.9947 16.19C17.0815 17.5 14.822 17.5 10.3031 17.5H9.69691C5.17796 17.5 2.91847 17.5 2.00521 16.19C1.09195 14.88 2.10242 13.0884 4.12337 9.50525L4.42642 8.96792Z M10 6.66675V10.8334 M10 13.75H10.008"
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeWidth="1.4" />
+            </graphic>
             <userData><String fx:value="laporan-kerusakan" /></userData>
         </Button>
 
-        <!-- Pendorong supaya tombol Keluar turun ke dasar sidebar -->
         <Region styleClass="sidebar-spacer" VBox.vgrow="ALWAYS" />
 
-        <Button text="Keluar" styleClass="sidebar-item, sidebar-keluar" onAction="#keluar" />
+        <Separator styleClass="sidebar-divider">
+            <VBox.margin>
+                <Insets bottom="8.0" top="8.0" />
+            </VBox.margin>
+        </Separator>
+
+        <Button graphicTextGap="12.0" onAction="#keluar" styleClass="sidebar-item, sidebar-keluar" text="Keluar">
+            <graphic>
+                <SVGPath content="M6.78428 3.75H6.66667C4.70248 3.75 3.72039 3.75 3.11019 4.36019C2.5 4.97039 2.5 5.95248 2.5 7.91667V12.0833C2.5 14.0475 2.5 15.0296 3.11019 15.6398C3.72039 16.25 4.70248 16.25 6.66667 16.25H6.78428 M6.66809 5.83341C6.67818 4.02089 6.75856 3.0393 7.39887 2.39898C8.13111 1.66675 9.30958 1.66675 11.6667 1.66675H12.5C14.857 1.66675 16.0355 1.66675 16.7677 2.39898C17.5 3.13121 17.5 4.30972 17.5 6.66675V13.3334C17.5 15.6904 17.5 16.8689 16.7677 17.6012C16.0355 18.3334 14.857 18.3334 12.5 18.3334H11.6667C9.30958 18.3334 8.13111 18.3334 7.39887 17.6012C6.75856 16.9608 6.67818 15.9792 6.66809 14.1667 M12.5 10.0002H5M6.66667 11.6668L5 10.0002L6.66667 8.3335 "
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4" />
+            </graphic>
+        </Button>
     </children>
 </VBox>
