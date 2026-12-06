@@ -1,0 +1,136 @@
+/* Warna Latar Utama */
+.page-bg {
+    -fx-background-color: #F4EFE6;
+}
+
+/* Topbar */
+.topbar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #EAE4DA;
+    -fx-border-width: 0 0 1 0;
+}
+
+.search-box {
+    -fx-background-color: #F7F4EE;
+    -fx-background-radius: 19;
+    -fx-border-color: #E5DEC9;
+    -fx-border-radius: 19;
+}
+
+.search-input {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3B2F2F;
+    -fx-prompt-text-fill: #9C8E80;
+    -fx-font-size: 12.5px;
+    -fx-padding: 0;
+}
+
+/* Kartu Putih (Detail Menginap, Data Tamu, Ringkasan) */
+.card-box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: #E8E1D5;
+    -fx-border-radius: 14;
+}
+
+/* Kotak Input Wrapper (Tinggi Seragam 42px) */
+.input-wrapper {
+    -fx-background-color: #FAF8F5;
+    -fx-background-radius: 8;
+    -fx-border-color: #E2D9C8;
+    -fx-border-radius: 8;
+    -fx-padding: 0 12 0 12;
+}
+
+.input-wrapper:focused-within {
+    -fx-border-color: #6B4E3D;
+    -fx-background-color: #FFFFFF;
+}
+
+/* Menghilangkan kotak putih bawaan TextField, ComboBox, dan DatePicker */
+.clean-field,
+.clean-combo,
+.clean-datepicker {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-text-fill: #2E241F;
+}
+
+.clean-datepicker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-text-fill: #2E241F;
+    -fx-prompt-text-fill: #9C8E80;
+}
+
+.clean-datepicker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.clean-combo .arrow-button {
+    -fx-background-color: transparent;
+}
+
+/* Menghilangkan garis ganda pada TextArea Permintaan Khusus */
+.textarea-wrapper {
+    -fx-background-color: #FAF8F5;
+    -fx-background-radius: 8;
+    -fx-border-color: #E2D9C8;
+    -fx-border-radius: 8;
+    -fx-padding: 6 10 6 10;
+}
+
+.clean-textarea,
+.clean-textarea .scroll-pane,
+.clean-textarea .scroll-pane .viewport,
+.clean-textarea .scroll-pane .content {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.clean-textarea {
+    -fx-font-size: 13px;
+    -fx-text-fill: #2E241F;
+    -fx-prompt-text-fill: #9C8E80;
+}
+
+/* Tombol Utama & Sekunder */
+.btn-primary {
+    -fx-background-color: #6B4E3D;
+    -fx-background-radius: 10;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #583F30;
+}
+
+.btn-outline {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #5C4332;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #3B2B20;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.btn-outline:hover {
+    -fx-background-color: #FAF6F0;
+}
+
+/* Badge Status Tersedia */
+.badge-tersedia {
+    -fx-background-color: #E6F4EA;
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+}
