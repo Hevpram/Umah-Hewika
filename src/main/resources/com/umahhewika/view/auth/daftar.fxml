@@ -1,0 +1,329 @@
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<GridPane xmlns="http://javafx.com/javafx/25"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="com.umahhewika.controller.auth.DaftarController"
+          prefWidth="1200" prefHeight="760">
+
+    <columnConstraints>
+        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints percentHeight="100" vgrow="ALWAYS" />
+    </rowConstraints>
+
+    <!-- =====================================================================
+         PANEL KIRI: FOTO CANDI BENTAR (source_auth/gate.png) & TAGLINE
+         ===================================================================== -->
+    <StackPane fx:id="heroPane"
+               GridPane.columnIndex="0"
+               GridPane.rowIndex="0">
+
+        <Region style="-fx-background-color: linear-gradient(to bottom, rgba(24, 19, 14, 0.28), rgba(24, 19, 14, 0.10) 45%, rgba(24, 19, 14, 0.82));" />
+
+        <BorderPane>
+            <padding>
+                <Insets top="36" right="40" bottom="40" left="40" />
+            </padding>
+
+            <!-- Pojok Kiri Atas: Logo Putih -->
+            <top>
+                <HBox alignment="CENTER_LEFT">
+                    <ImageView fitHeight="38" preserveRatio="true" pickOnBounds="true">
+                        <image>
+                            <Image url="@../../images/logo/logo-putih.png" />
+                        </image>
+                    </ImageView>
+                </HBox>
+            </top>
+
+            <!-- Pojok Kiri Bawah: Kutipan Utama & Lokasi -->
+            <bottom>
+                <VBox spacing="14">
+                    <Label text="Lebih dari sekadar tempat&#10;menginap, ini adalah rumah&#10;kedua."
+                           wrapText="true"
+                           style="-fx-font-family: 'Cormorant Garamond'; -fx-font-style: italic; -fx-font-size: 32px; -fx-text-fill: #FFFFFF; -fx-line-spacing: 2px;" />
+
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Region prefWidth="36" prefHeight="1.5" maxHeight="1.5"
+                                style="-fx-background-color: rgba(255, 255, 255, 0.65);" />
+                        <Label text="Umah Hewika  ·  Ubud, Bali"
+                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #E6D7C3;" />
+                    </HBox>
+                </VBox>
+            </bottom>
+        </BorderPane>
+    </StackPane>
+
+    <!-- =====================================================================
+         PANEL KANAN: FORM DAFTAR & MINI BANNER (source_auth/statue.png)
+         ===================================================================== -->
+    <StackPane GridPane.columnIndex="1"
+               GridPane.rowIndex="0"
+               style="-fx-background-color: #F7F3E9;">
+        <padding>
+            <Insets top="18" right="40" bottom="18" left="40" />
+        </padding>
+
+        <!-- Samakan prefWidth & maxWidth ini dengan VBox utama di login.fxml -->
+        <VBox prefWidth="400" maxWidth="400" alignment="CENTER" spacing="12">
+
+            <!-- KARTU UTAMA FORM DAFTAR -->
+            <VBox spacing="10"
+                  maxWidth="Infinity"
+                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-effect: dropshadow(gaussian, rgba(91, 58, 40, 0.08), 18, 0, 0, 4);">
+                <padding>
+                    <Insets top="18" right="24" bottom="18" left="24" />
+                </padding>
+
+                <!-- Logo Brand -->
+                <HBox alignment="CENTER">
+                    <ImageView fitHeight="36" preserveRatio="true" pickOnBounds="true">
+                        <image>
+                            <Image url="@../../images/logo/logo.png" />
+                        </image>
+                    </ImageView>
+                </HBox>
+
+                <!-- Tab Switcher: Masuk / Daftar -->
+                <HBox spacing="4"
+                      style="-fx-background-color: #F7F3E9; -fx-background-radius: 8px; -fx-padding: 4px;">
+                    <Button text="Masuk"
+                            onAction="#handleKeLogin"
+                            HBox.hgrow="ALWAYS"
+                            maxWidth="Infinity"
+                            style="-fx-background-color: transparent; -fx-text-fill: #5C554D; -fx-font-family: 'Montserrat'; -fx-font-weight: 600; -fx-font-size: 12.5px; -fx-background-radius: 6px; -fx-padding: 7px 12px; -fx-cursor: hand;" />
+                    <Button text="Daftar"
+                            HBox.hgrow="ALWAYS"
+                            maxWidth="Infinity"
+                            style="-fx-background-color: #FFFFFF; -fx-text-fill: #5B3A28; -fx-font-family: 'Montserrat'; -fx-font-weight: 600; -fx-font-size: 12.5px; -fx-background-radius: 6px; -fx-padding: 7px 12px; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 4, 0, 0, 1);" />
+                </HBox>
+
+                <!-- Heading & Subjudul -->
+                <VBox spacing="2">
+                    <Label text="Buat Akun Baru" styleClass="h2" />
+                    <Label text="Kelola homestay lebih mudah dengan Umah Hewika"
+                           styleClass="text-secondary"
+                           style=" -fx-font-size: 11.5px;" />
+                </VBox>
+
+                <!-- Input Nama Lengkap -->
+                <VBox spacing="4">
+                    <Label text="Nama Lengkap" styleClass="form-label" />
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="input" minWidth="0">
+                        <SVGPath content="M9.5625 3.5625C9.5625 5.21935 8.21935 6.5625 6.5625 6.5625C4.90565 6.5625 3.5625 5.21935 3.5625 3.5625C3.5625 1.90565 4.90565 0.5625 6.5625 0.5625C8.21935 0.5625 9.5625 1.90565 9.5625 3.5625Z M12.5625 12.1875C12.5625 14.0515 12.5625 15.5625 6.5625 15.5625C0.5625 15.5625 0.5625 14.0515 0.5625 12.1875C0.5625 10.3235 3.24879 8.8125 6.5625 8.8125C9.87623 8.8125 12.5625 10.3235 12.5625 12.1875Z"
+                                 fill="TRANSPARENT"
+                                 stroke="#8B6F4E"
+                                 strokeWidth="1.125"
+                                 strokeLineCap="ROUND" />
+                        <TextField fx:id="namaLengkapField"
+                                   promptText="Sarah Wijaya"
+                                   minWidth="0"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                    </HBox>
+                </VBox>
+
+                <!-- Input Email -->
+                <VBox spacing="4">
+                    <Label text="Email" styleClass="form-label" />
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="input" minWidth="0">
+                        <SVGPath content="M1.5 9C1.5 6.17157 1.5 4.75736 2.37868 3.87868C3.25736 3 4.67157 3 7.5 3H10.5C13.3284 3 14.7427 3 15.6213 3.87868C16.5 4.75736 16.5 6.17157 16.5 9C16.5 11.8284 16.5 13.2427 15.6213 14.1213C14.7427 15 13.3284 15 10.5 15H7.5C4.67157 15 3.25736 15 2.37868 14.1213C1.5 13.2427 1.5 11.8284 1.5 9Z M4.5 6L6.11918 7.34931C7.49665 8.4972 8.18543 9.07118 9 9.07118C9.81457 9.07118 10.5034 8.4972 11.8808 7.34931L13.5 6"
+                                 fill="TRANSPARENT"
+                                 stroke="#8B6F4E"
+                                 strokeWidth="1.125"
+                                 strokeLineCap="ROUND" />
+                        <TextField fx:id="emailField"
+                                   promptText="sarah.wijaya@gmail.com"
+                                   minWidth="0"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                    </HBox>
+                </VBox>
+
+                <!-- Input No. HP -->
+                <VBox spacing="4">
+                    <Label text="No. HP" styleClass="form-label" />
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="input" minWidth="0">
+                        <SVGPath content="M16.5 12.69v2.25a1.5 1.5 0 0 1-1.635 1.5 14.84 14.84 0 0 1-6.47-2.30 14.625 14.625 0 0 1-4.5-4.5 14.84 14.84 0 0 1-2.30-6.50A1.5 1.5 0 0 1 3.08 1.5h2.25a1.5 1.5 0 0 1 1.5 1.29 9.63 9.63 0 0 0 .525 2.11 1.5 1.5 0 0 1-.34 1.58L6.07 7.43a12 12 0 0 0 4.5 4.5l.95-.95a1.5 1.5 0 0 1 1.58-.34 9.63 9.63 0 0 0 2.11.525A1.5 1.5 0 0 1 16.5 12.69z"
+                                 fill="TRANSPARENT"
+                                 stroke="#8B6F4E"
+                                 strokeWidth="1.125"
+                                 strokeLineCap="ROUND" />
+                        <TextField fx:id="noTeleponField"
+                                   promptText="0812-3456-7890"
+                                   minWidth="0"
+                                   HBox.hgrow="ALWAYS"
+                                   style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                    </HBox>
+                </VBox>
+
+                <!-- Password | Konfirmasi Password (1 Baris 2 Kolom) -->
+                <GridPane hgap="10" minWidth="0" maxWidth="Infinity">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+                    </columnConstraints>
+
+                    <!-- Kolom Kiri: Password -->
+                    <VBox spacing="4" minWidth="0" GridPane.columnIndex="0">
+                        <Label text="Password" styleClass="form-label" />
+                        <HBox alignment="CENTER_LEFT" spacing="6" styleClass="input" minWidth="0">
+                            <SVGPath content="M0.5625 11.0625C0.5625 8.9412 0.5625 7.88055 1.22151 7.22153C1.88052 6.5625 2.94118 6.5625 5.0625 6.5625H11.0625C13.1838 6.5625 14.2444 6.5625 14.9035 7.22153C15.5625 7.88055 15.5625 8.9412 15.5625 11.0625C15.5625 13.1838 15.5625 14.2444 14.9035 14.9035C14.2444 15.5625 13.1838 15.5625 11.0625 15.5625H5.0625C2.94118 15.5625 1.88052 15.5625 1.22151 14.9035C0.5625 14.2444 0.5625 13.1838 0.5625 11.0625Z M9.5625 11.0625C9.5625 11.8909 8.89093 12.5625 8.0625 12.5625C7.23407 12.5625 6.5625 11.8909 6.5625 11.0625C6.5625 10.2341 7.23407 9.5625 8.0625 9.5625C8.89093 9.5625 9.5625 10.2341 9.5625 11.0625Z M3.5625 6.5625V5.0625C3.5625 2.57722 5.57722 0.5625 8.0625 0.5625C10.5478 0.5625 12.5625 2.57722 12.5625 5.0625V6.5625"
+                                     fill="TRANSPARENT"
+                                     stroke="#8B6F4E"
+                                     strokeWidth="1.125"
+                                     strokeLineCap="ROUND"
+                                     scaleX="0.9"
+                                     scaleY="0.9" />
+                            <StackPane HBox.hgrow="ALWAYS" minWidth="0">
+                                <PasswordField fx:id="passwordField"
+                                               promptText="******"
+                                               prefColumnCount="1"
+                                               minWidth="0"
+                                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                                <TextField fx:id="passwordVisibleField"
+                                           promptText="Min. 8 karakter"
+                                           prefColumnCount="1"
+                                           minWidth="0"
+                                           visible="false"
+                                           managed="false"
+                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                            </StackPane>
+                            <Button fx:id="togglePasswordBtn"
+                                    onAction="#handleTogglePassword"
+                                    focusTraversable="false"
+                                    style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-cursor: hand;">
+                                <graphic>
+                                    <SVGPath fx:id="eyePasswordIcon"
+                                             content="M1.51867 9.03428C0.88122 8.20613 0.5625 7.79205 0.5625 6.5625C0.5625 5.33295 0.88122 4.9189 1.51867 4.09075C2.79147 2.43717 4.92608 0.5625 8.0625 0.5625C11.1989 0.5625 13.3335 2.43717 14.6063 4.09075C15.2437 4.9189 15.5625 5.33295 15.5625 6.5625C15.5625 7.79205 15.2437 8.20613 14.6063 9.03428C13.3335 10.6878 11.1989 12.5625 8.0625 12.5625C4.92608 12.5625 2.79147 10.6878 1.51867 9.03428Z M10.3125 6.5625C10.3125 7.80518 9.30518 8.8125 8.0625 8.8125C6.81982 8.8125 5.8125 7.80518 5.8125 6.5625C5.8125 5.31982 6.81982 4.3125 8.0625 4.3125C9.30518 4.3125 10.3125 5.31982 10.3125 6.5625Z"
+                                             fill="TRANSPARENT"
+                                             stroke="#8B6F4E"
+                                             strokeWidth="1.125"
+                                             strokeLineCap="ROUND"
+                                             scaleX="0.9"
+                                             scaleY="0.9" />
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Kolom Kanan: Konfirmasi Password -->
+                    <VBox spacing="4" minWidth="0" GridPane.columnIndex="1">
+                        <Label text="Konfirmasi Password" styleClass="form-label" />
+                        <HBox alignment="CENTER_LEFT" spacing="6" styleClass="input" minWidth="0">
+                            <SVGPath content="M0.5625 11.0625C0.5625 8.9412 0.5625 7.88055 1.22151 7.22153C1.88052 6.5625 2.94118 6.5625 5.0625 6.5625H11.0625C13.1838 6.5625 14.2444 6.5625 14.9035 7.22153C15.5625 7.88055 15.5625 8.9412 15.5625 11.0625C15.5625 13.1838 15.5625 14.2444 14.9035 14.9035C14.2444 15.5625 13.1838 15.5625 11.0625 15.5625H5.0625C2.94118 15.5625 1.88052 15.5625 1.22151 14.9035C0.5625 14.2444 0.5625 13.1838 0.5625 11.0625Z M9.5625 11.0625C9.5625 11.8909 8.89093 12.5625 8.0625 12.5625C7.23407 12.5625 6.5625 11.8909 6.5625 11.0625C6.5625 10.2341 7.23407 9.5625 8.0625 9.5625C8.89093 9.5625 9.5625 10.2341 9.5625 11.0625Z M3.5625 6.5625V5.0625C3.5625 2.57722 5.57722 0.5625 8.0625 0.5625C10.5478 0.5625 12.5625 2.57722 12.5625 5.0625V6.5625"
+                                     fill="TRANSPARENT"
+                                     stroke="#8B6F4E"
+                                     strokeWidth="1.125"
+                                     strokeLineCap="ROUND"
+                                     scaleX="0.9"
+                                     scaleY="0.9" />
+                            <StackPane HBox.hgrow="ALWAYS" minWidth="0">
+                                <PasswordField fx:id="konfirmasiPasswordField"
+                                               promptText="******"
+                                               prefColumnCount="1"
+                                               minWidth="0"
+                                               onAction="#handleDaftar"
+                                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                                <TextField fx:id="konfirmasiPasswordVisibleField"
+                                           promptText="Ulangi password"
+                                           prefColumnCount="1"
+                                           minWidth="0"
+                                           onAction="#handleDaftar"
+                                           visible="false"
+                                           managed="false"
+                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;" />
+                            </StackPane>
+                            <Button fx:id="toggleKonfirmasiPasswordBtn"
+                                    onAction="#handleToggleKonfirmasiPassword"
+                                    focusTraversable="false"
+                                    style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-cursor: hand;">
+                                <graphic>
+                                    <SVGPath fx:id="eyeKonfirmasiIcon"
+                                             content="M1.51867 9.03428C0.88122 8.20613 0.5625 7.79205 0.5625 6.5625C0.5625 5.33295 0.88122 4.9189 1.51867 4.09075C2.79147 2.43717 4.92608 0.5625 8.0625 0.5625C11.1989 0.5625 13.3335 2.43717 14.6063 4.09075C15.2437 4.9189 15.5625 5.33295 15.5625 6.5625C15.5625 7.79205 15.2437 8.20613 14.6063 9.03428C13.3335 10.6878 11.1989 12.5625 8.0625 12.5625C4.92608 12.5625 2.79147 10.6878 1.51867 9.03428Z M10.3125 6.5625C10.3125 7.80518 9.30518 8.8125 8.0625 8.8125C6.81982 8.8125 5.8125 7.80518 5.8125 6.5625C5.8125 5.31982 6.81982 4.3125 8.0625 4.3125C9.30518 4.3125 10.3125 5.31982 10.3125 6.5625Z"
+                                             fill="TRANSPARENT"
+                                             stroke="#8B6F4E"
+                                             strokeWidth="1.125"
+                                             strokeLineCap="ROUND"
+                                             scaleX="0.9"
+                                             scaleY="0.9" />
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </VBox>
+                </GridPane>
+
+                <!-- Baris Persetujuan Syarat & Ketentuan -->
+                <HBox alignment="CENTER_LEFT" spacing="2">
+                    <CheckBox fx:id="setujuCheckBox"
+                              text="Saya setuju dengan"
+                              styleClass="checkbox-square"
+                              style="-fx-font-size: 11.5px; -fx-text-fill: #3D332B;" />
+                    <Hyperlink text="Syarat &amp; Ketentuan"
+                               onAction="#handleSyaratKetentuan"
+                               style="-fx-font-size: 11.5px; -fx-padding: 0 0 0 2;" />
+                </HBox>
+
+                <!-- Label Error / Notifikasi -->
+                <Label fx:id="errorLabel"
+                       text=""
+                       wrapText="true"
+                       visible="false"
+                       managed="false"
+                       styleClass="error-label" />
+
+                <!-- Tombol Daftar -->
+                <Button fx:id="daftarButton"
+                        text="Daftar"
+                        onAction="#handleDaftar"
+                        styleClass="btn-primary"
+                        maxWidth="Infinity" />
+
+                <!-- Tautan Bawah ke Masuk -->
+                <HBox alignment="CENTER" spacing="4">
+                    <Label text="Sudah punya akun?"
+                           styleClass="text-secondary"
+                           style="-fx-font-size: 12px;" />
+                    <Hyperlink text="Masuk sekarang"
+                               onAction="#handleKeLogin"
+                               style="-fx-font-size: 12px;" />
+                </HBox>
+            </VBox>
+
+            <!-- MINI BANNER DI BAWAH KARTU DAFTAR (source_auth/statue.png) -->
+            <StackPane fx:id="miniBannerPane"
+                       prefHeight="72"
+                       maxWidth="Infinity">
+                <Region style="-fx-background-color: linear-gradient(to right, rgba(24, 19, 14, 0.78), rgba(24, 19, 14, 0.25)); -fx-background-radius: 12px;" />
+                <HBox alignment="CENTER_LEFT">
+                    <padding>
+                        <Insets top="12" right="22" bottom="12" left="22" />
+                    </padding>
+                    <Label text="Nyaman menginap,&#10;berkesan selamanya."
+                           style="-fx-font-family: 'Cormorant Garamond'; -fx-font-style: italic; -fx-font-size: 17px; -fx-text-fill: #FFFFFF;" />
+                </HBox>
+            </StackPane>
+
+        </VBox>
+    </StackPane>
+
+</GridPane>

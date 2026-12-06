@@ -1,0 +1,528 @@
+.root {
+    -color-primary: #8B6F4E;
+    -color-primary-hover: #735A3E;
+    -color-surface: #F7F3E9;
+    -color-beige: #E6D7C3;
+    -color-gold: #C69C6D;
+    -color-sage: #6B8E6E;
+
+    -color-text-primary: #2C221E;
+    -color-text-secondary: #6E6259;
+    -color-text-light: #FFFFFF;
+
+    /* Status Badge Tokens */
+    -color-status-tersedia-bg: #E6F4EA;
+    -color-status-tersedia-text: #1E7E34;
+
+    -color-status-dipesan-bg: #E8F0FE;
+    -color-status-dipesan-text: #1967D2;
+
+    -color-status-terisi-bg: #F3E8FD;
+    -color-status-terisi-text: #7627BB;
+
+    -color-status-dibersihkan-bg: #E0F7FA;
+    -color-status-dibersihkan-text: #00796B;
+
+    -color-status-rusak-bg: #FCE8E6;
+    -color-status-rusak-text: #C5221F;
+
+    -color-status-menunggu-verifikasi-bg: #FEF7E0;
+    -color-status-menunggu-verifikasi-text: #B06000;
+
+    -color-status-dikonfirmasi-bg: #E6F4EA;
+    -color-status-dikonfirmasi-text: #137333;
+
+    -color-status-check-in-bg: #E1F5FE;
+    -color-status-check-in-text: #0277BD;
+
+    -color-status-check-out-bg: #F1F3F4;
+    -color-status-check-out-text: #4A5568;
+
+    -color-status-ditolak-bg: #FDE7E9;
+    -color-status-ditolak-text: #B91C1C;
+
+    -color-status-dibatalkan-bg: #F3E5E5;
+    -color-status-dibatalkan-text: #8C2D2D;
+
+    -color-status-selesai-bg: #EDF2EE;
+    -color-status-selesai-text: #3B6E4C;
+}
+
+/* ==========================================================================
+   1. BUTTONS (Primary, Secondary, Action, Danger)
+   ========================================================================== */
+.btn-primary,
+.btn-secondary,
+.btn-action,
+.btn-danger {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12px 24px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.btn-primary {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-text-light;
+}
+.btn-primary:hover {
+    -fx-background-color: -color-primary-hover;
+}
+.btn-primary:pressed {
+    -fx-background-color: derive(-color-primary, -22%);
+}
+
+.btn-secondary {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-primary;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 1px;
+}
+.btn-secondary:hover {
+    -fx-background-color: derive(-color-surface, -6%);
+}
+.btn-secondary:pressed {
+    -fx-background-color: derive(-color-surface, -12%);
+}
+
+.btn-action {
+    -fx-background-color: -color-sage;
+    -fx-text-fill: -color-text-light;
+}
+.btn-action:hover {
+    -fx-background-color: derive(-color-sage, -12%);
+}
+.btn-action:pressed {
+    -fx-background-color: derive(-color-sage, -22%);
+}
+
+.btn-danger {
+    -fx-background-color: -color-status-rusak-text;
+    -fx-text-fill: -color-text-light;
+}
+.btn-danger:hover {
+    -fx-background-color: derive(-color-status-rusak-text, -12%);
+}
+.btn-danger:pressed {
+    -fx-background-color: derive(-color-status-rusak-text, -22%);
+}
+
+/* ==========================================================================
+   2. STATUS BADGES 
+   ========================================================================== */
+.badge {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 999px;
+    -fx-graphic-text-gap: 6px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.badge .badge-dot {
+    -fx-min-width: 6px;
+    -fx-pref-width: 6px;
+    -fx-max-width: 6px;
+    -fx-min-height: 6px;
+    -fx-pref-height: 6px;
+    -fx-max-height: 6px;
+    -fx-background-radius: 999px;
+}
+
+.badge-tersedia {
+    -fx-background-color: -color-status-tersedia-bg;
+    -fx-text-fill: -color-status-tersedia-text;
+}
+.badge-tersedia .badge-dot { -fx-background-color: -color-status-tersedia-text; }
+
+.badge-dipesan {
+    -fx-background-color: -color-status-dipesan-bg;
+    -fx-text-fill: -color-status-dipesan-text;
+}
+.badge-dipesan .badge-dot { -fx-background-color: -color-status-dipesan-text; }
+
+.badge-terisi {
+    -fx-background-color: -color-status-terisi-bg;
+    -fx-text-fill: -color-status-terisi-text;
+}
+.badge-terisi .badge-dot { -fx-background-color: -color-status-terisi-text; }
+
+.badge-dibersihkan {
+    -fx-background-color: -color-status-dibersihkan-bg;
+    -fx-text-fill: -color-status-dibersihkan-text;
+}
+.badge-dibersihkan .badge-dot { -fx-background-color: -color-status-dibersihkan-text; }
+
+.badge-rusak {
+    -fx-background-color: -color-status-rusak-bg;
+    -fx-text-fill: -color-status-rusak-text;
+}
+.badge-rusak .badge-dot { -fx-background-color: -color-status-rusak-text; }
+
+.badge-menunggu-verifikasi {
+    -fx-background-color: -color-status-menunggu-verifikasi-bg;
+    -fx-text-fill: -color-status-menunggu-verifikasi-text;
+}
+.badge-menunggu-verifikasi .badge-dot { -fx-background-color: -color-status-menunggu-verifikasi-text; }
+
+.badge-dikonfirmasi {
+    -fx-background-color: -color-status-dikonfirmasi-bg;
+    -fx-text-fill: -color-status-dikonfirmasi-text;
+}
+.badge-dikonfirmasi .badge-dot { -fx-background-color: -color-status-dikonfirmasi-text; }
+
+.badge-check-in {
+    -fx-background-color: -color-status-check-in-bg;
+    -fx-text-fill: -color-status-check-in-text;
+}
+.badge-check-in .badge-dot { -fx-background-color: -color-status-check-in-text; }
+
+.badge-check-out {
+    -fx-background-color: -color-status-check-out-bg;
+    -fx-text-fill: -color-status-check-out-text;
+}
+.badge-check-out .badge-dot { -fx-background-color: -color-status-check-out-text; }
+
+.badge-ditolak {
+    -fx-background-color: -color-status-ditolak-bg;
+    -fx-text-fill: -color-status-ditolak-text;
+}
+.badge-ditolak .badge-dot { -fx-background-color: -color-status-ditolak-text; }
+
+.badge-dibatalkan {
+    -fx-background-color: -color-status-dibatalkan-bg;
+    -fx-text-fill: -color-status-dibatalkan-text;
+}
+.badge-dibatalkan .badge-dot { -fx-background-color: -color-status-dibatalkan-text; }
+
+.badge-selesai {
+    -fx-background-color: -color-status-selesai-bg;
+    -fx-text-fill: -color-status-selesai-text;
+}
+.badge-selesai .badge-dot { -fx-background-color: -color-status-selesai-text; }
+
+/* ==========================================================================
+   3. INPUT FIELD & FORM LABEL
+   ========================================================================== */
+.input-label {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-primary;
+}
+
+.input-field,
+.text-field,
+.password-field {
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 0 16px;
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8px;
+    -fx-border-color: -color-beige;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-primary;
+    -fx-prompt-text-fill: -color-text-secondary;
+}
+
+.input-field:focused,
+.text-field:focused,
+.password-field:focused {
+    -fx-border-color: -color-gold;
+    -fx-border-width: 2px;
+    -fx-padding: 0 15px;
+}
+
+/* ==========================================================================
+   4. SIDEBAR NAV ITEM
+   ========================================================================== */
+.sidebar-nav-item {
+    -fx-pref-width: 224px;
+    -fx-pref-height: 40px;
+    -fx-padding: 8px 16px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-graphic-text-gap: 12px;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-text-light;
+    -fx-cursor: hand;
+}
+
+.sidebar-nav-item:hover {
+    -fx-background-color: derive(-color-primary-hover, 8%);
+}
+
+.sidebar-nav-item .sidebar-nav-icon {
+    -fx-min-width: 16px;
+    -fx-pref-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 16px;
+    -fx-pref-height: 16px;
+    -fx-max-height: 16px;
+    -fx-background-color: -color-beige;
+    -fx-background-radius: 2px;
+    -fx-opacity: 0.7;
+}
+
+.sidebar-nav-item-active {
+    -fx-pref-width: 224px;
+    -fx-pref-height: 40px;
+    -fx-padding: 8px 16px;
+    -fx-background-color: -color-primary-hover;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-graphic-text-gap: 12px;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-text-light;
+    -fx-cursor: hand;
+}
+
+.sidebar-nav-item-active .sidebar-nav-icon {
+    -fx-min-width: 16px;
+    -fx-pref-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 16px;
+    -fx-pref-height: 16px;
+    -fx-max-height: 16px;
+    -fx-background-color: -color-gold;
+    -fx-background-radius: 2px;
+    -fx-opacity: 1.0;
+}
+
+/* ==========================================================================
+   5. STAT CARD
+   ========================================================================== */
+.stat-card {
+    -fx-pref-width: 256px;
+    -fx-padding: 24px;
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -color-beige;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-spacing: 8px;
+}
+
+.stat-card-title {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.stat-card-icon {
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+    -fx-max-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-background-color: -color-beige;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+.stat-card-value {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 30px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-primary;
+}
+
+.stat-card-trend {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-sage;
+}
+
+/* ==========================================================================
+   6. ROOM CARD
+   ========================================================================== */
+.room-card {
+    -fx-pref-width: 320px;
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -color-beige;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+}
+
+.room-card-image {
+    -fx-pref-height: 176px;
+    -fx-min-height: 176px;
+    -fx-background-color: -color-beige;
+    -fx-background-radius: 12px 12px 0 0;
+}
+
+.room-card-body {
+    -fx-padding: 16px;
+    -fx-spacing: 8px;
+}
+
+.room-card-title {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 24px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-text-primary;
+}
+
+.room-card-tag {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-gold;
+}
+
+.room-card-meta {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.room-card-price {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-primary;
+}
+
+.room-card-unit {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.room-card-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-sage;
+    -fx-cursor: hand;
+}
+.room-card-link:hover {
+    -fx-underline: true;
+}
+
+/* ==========================================================================
+   7. TABLE ROW & NATIVE TABLEVIEW
+   ========================================================================== */
+.table-row {
+    -fx-min-height: 56px;
+    -fx-pref-height: 56px;
+    -fx-padding: 0 24px;
+    -fx-background-color: -color-surface;
+    -fx-border-color: transparent transparent -color-beige transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 16px;
+}
+
+.table-row:hover {
+    -fx-background-color: derive(-color-surface, -3%);
+}
+
+.table-cell-text {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-primary;
+}
+
+/* Dukungan otomatis jika tim memakai komponen JavaFX TableView */
+.table-view {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-beige;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: derive(-color-surface, -4%);
+    -fx-background-radius: 12px 12px 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-pref-height: 48px;
+    -fx-border-color: transparent transparent -color-beige transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .column-header .label {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-secondary;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-view .table-row-cell {
+    -fx-pref-height: 56px;
+    -fx-background-color: -color-surface;
+    -fx-border-color: transparent transparent -color-beige transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .table-row-cell:hover {
+    -fx-background-color: derive(-color-surface, -3%);
+}
+
+.table-view .table-cell {
+    -fx-padding: 0 16px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-primary;
+}
+
+/* ==========================================================================
+   8. MODAL DIALOG
+   ========================================================================== */
+.modal-card {
+    -fx-pref-width: 520px;
+    -fx-padding: 32px;
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12px;
+    -fx-spacing: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(61, 51, 43, 0.18), 40, 0, 0, 12);
+}
+
+.modal-title {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-size: 30px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-primary;
+}
+
+.modal-desc {
+    -fx-font-family: "Montserrat";
+    -fx-font-size: 14px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text-secondary;
+    -fx-wrap-text: true;
+}
+
+.modal-actions {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-spacing: 12px;
+}
