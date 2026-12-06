@@ -124,7 +124,7 @@
 .h2,
 .h3 {
     -fx-font-family: "Cormorant Garamond";
-    /* -fx-font-weight: bold; */
+    -fx-font-weight: bold;
     -fx-text-fill: -fx-color-primary;
 }
 
