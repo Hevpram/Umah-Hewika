@@ -27,7 +27,7 @@
             <children>
                 <ImageView fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
                     <image>
-                        <Image url="@../../images/logo-putih.png" />
+                        <Image url="@../../images/logo/logo-putih.png" />
                     </image>
                 </ImageView>
             </children>

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="900.0" prefWidth="1440.0" style="-fx-background-color: #F7F3E9;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.resepsionis.ResepsionisKonfirmasiController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-resepsionis.fxml"/>
+    </left>
+
+    <center>
+        <VBox VBox.vgrow="ALWAYS">
+
+            <HBox alignment="CENTER_LEFT" maxHeight="68.0" minHeight="68.0" prefHeight="68.0" spacing="16.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="32.0"/>
+                </padding>
+
+                <Button fx:id="btnToggleSidebar" mnemonicParsing="false" onAction="#toggleSidebar"
+                        style="-fx-background-color: transparent; -fx-font-size: 18px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="☰"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnNotifikasi" mnemonicParsing="false"
+                        style="-fx-background-color: transparent; -fx-font-size: 16px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="🔔"/>
+
+                <HBox alignment="CENTER_RIGHT" maxHeight="42.0" spacing="10.0" style="-fx-cursor: hand;">
+                    <StackPane maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" prefHeight="36.0" prefWidth="36.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 18;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" preserveRatio="true"/>
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Made Ayu"/>
+                        <Label fx:id="lblRoleTopbar" style="-fx-font-size: 11px; -fx-text-fill: #5C554D;" text="Resepsionis"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #F7F3E9;" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="20.0">
+                        <padding>
+                            <Insets bottom="36.0" left="36.0" right="36.0" top="26.0"/>
+                        </padding>
+
+                        <VBox spacing="4.0">
+                            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Konfirmasi Reservasi"/>
+                            <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="Kamar ditetapkan otomatis (kamar pertama yang tersedia) — pindahkan bila perlu."/>
+                        </VBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <fx:define>
+                                <ToggleGroup fx:id="groupFilterStatus"/>
+                            </fx:define>
+
+                            <ToggleButton fx:id="btnFilterMenunggu" mnemonicParsing="false" onAction="#filterStatus" selected="true"
+                                          style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-cursor: hand;"
+                                          text="Menunggu (4)" toggleGroup="$groupFilterStatus"/>
+
+                            <ToggleButton fx:id="btnFilterDikonfirmasi" mnemonicParsing="false" onAction="#filterStatus"
+                                          style="-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;"
+                                          text="Dikonfirmasi" toggleGroup="$groupFilterStatus"/>
+
+                            <ToggleButton fx:id="btnFilterDitolak" mnemonicParsing="false" onAction="#filterStatus"
+                                          style="-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;"
+                                          text="Ditolak" toggleGroup="$groupFilterStatus"/>
+                        </HBox>
+
+                        <!-- CARD TABEL RESERVASI MASUK -->
+                        <VBox spacing="14.0" styleClass="card"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14;">
+                            <padding>
+                                <Insets bottom="22.0" left="24.0" right="24.0" top="20.0"/>
+                            </padding>
+
+                            <HBox alignment="CENTER_LEFT">
+                                <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Reservasi Masuk"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="btnLihatSemua" mnemonicParsing="false" onAction="#lihatSemua"
+                                        style="-fx-background-color: transparent; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-underline: true; -fx-cursor: hand;"
+                                        text="Lihat Semua"/>
+                            </HBox>
+
+                            <!-- HEADER KOLOM TABEL -->
+                            <HBox alignment="CENTER_LEFT" spacing="12.0"
+                                  style="-fx-background-color: #FAF6F0; -fx-background-radius: 8; -fx-padding: 10 16;">
+                                <Label minWidth="210.0" prefWidth="220.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Tamu"/>
+                                <Label alignment="CENTER" minWidth="110.0" prefWidth="120.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Tipe Kamar"/>
+                                <Label alignment="CENTER" minWidth="135.0" prefWidth="145.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="No. Kamar"/>
+                                <Label alignment="CENTER" minWidth="115.0" prefWidth="125.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Tanggal"/>
+                                <Label alignment="CENTER" minWidth="125.0" prefWidth="135.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Status"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label alignment="CENTER" minWidth="165.0" prefWidth="175.0" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Aksi"/>
+                            </HBox>
+
+                            <!-- PESAN KOSONG -->
+                            <VBox fx:id="boxKosong" alignment="CENTER" managed="false" spacing="6.0" visible="false">
+                                <padding>
+                                    <Insets bottom="28.0" left="16.0" right="16.0" top="28.0"/>
+                                </padding>
+                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tidak ada reservasi pada kategori ini"/>
+                                <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Data reservasi baru dari tamu akan muncul di daftar ini."/>
+                            </VBox>
+
+                            <!-- DAFTAR BARIS RESERVASI (DIISI DINAMIS OLEH CONTROLLER) -->
+                            <VBox fx:id="vboxDaftarReservasi" spacing="10.0">
+
+                                <!-- Contoh Baris Pratinjau -->
+                                <HBox alignment="CENTER_LEFT" spacing="12.0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 16;">
+                                    <HBox alignment="CENTER_LEFT" minWidth="210.0" prefWidth="220.0" spacing="10.0">
+                                        <StackPane maxHeight="34.0" maxWidth="34.0" minHeight="34.0" minWidth="34.0" prefHeight="34.0" prefWidth="34.0"
+                                                   style="-fx-background-color: #E6D7C3; -fx-background-radius: 17;">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;" text="AP"/>
+                                        </StackPane>
+                                        <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Andi Pratama"/>
+                                    </HBox>
+
+                                    <Label alignment="CENTER" minWidth="110.0" prefWidth="120.0" style="-fx-font-size: 13px; -fx-text-fill: #3D332B;" text="Deluxe"/>
+
+                                    <HBox alignment="CENTER" minWidth="135.0" prefWidth="145.0" spacing="8.0">
+                                        <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="202"/>
+                                        <Button mnemonicParsing="false"
+                                                style="-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 3 10; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;"
+                                                text="Pindah"/>
+                                    </HBox>
+
+                                    <Label alignment="CENTER" minWidth="115.0" prefWidth="125.0" style="-fx-font-size: 12.5px; -fx-text-fill: #5C554D;" text="3 – 6 Nov"/>
+
+                                    <HBox alignment="CENTER" minWidth="125.0" prefWidth="135.0">
+                                        <HBox alignment="CENTER" spacing="5.0" style="-fx-background-color: #F7EFE0; -fx-background-radius: 12; -fx-padding: 4 12;">
+                                            <Circle fill="#B99A62" radius="3.5"/>
+                                            <Label style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #8C6D32;" text="Menunggu"/>
+                                        </HBox>
+                                    </HBox>
+
+                                    <Region HBox.hgrow="ALWAYS"/>
+
+                                    <HBox alignment="CENTER" minWidth="165.0" prefWidth="175.0" spacing="8.0">
+                                        <Button mnemonicParsing="false"
+                                                style="-fx-background-color: #F1F8F1; -fx-border-color: #9CC59C; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E; -fx-cursor: hand;"
+                                                text="Konfirmasi"/>
+                                        <Button mnemonicParsing="false"
+                                                style="-fx-background-color: #FDF2F2; -fx-border-color: #E2A9A9; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #B71C1C; -fx-cursor: hand;"
+                                                text="Tolak"/>
+                                    </HBox>
+                                </HBox>
+
+                            </VBox>
+                        </VBox>
+
+                        <!-- PANEL BAWAH: PINDAH KAMAR & PENETAPAN OTOMATIS -->
+                        <HBox alignment="TOP_LEFT" spacing="20.0">
+
+                            <!-- KARTU KIRI: PINDAH KAMAR -->
+                            <VBox fx:id="boxPanelPindahKamar" spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14;">
+                                <padding>
+                                    <Insets bottom="22.0" left="24.0" right="24.0" top="20.0"/>
+                                </padding>
+
+                                <Label fx:id="lblJudulPindahKamar" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Pindah Kamar · Andi Pratama"/>
+
+                                <HBox alignment="BOTTOM_LEFT" spacing="16.0">
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                        <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Kamar Saat Ini"/>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0"
+                                              style="-fx-background-color: #FAF7F2; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12;">
+                                            <Label style="-fx-font-size: 13px; -fx-text-fill: #5B3A28;" text="🛏"/>
+                                            <Label fx:id="lblKamarSaatIni" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Deluxe · Kamar 202"/>
+                                        </HBox>
+                                    </VBox>
+
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                        <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="Pindah ke"/>
+                                        <ComboBox fx:id="cbKamarPengganti" maxWidth="1.7976931348623157E308"
+                                                  promptText="Pilih kamar tersedia"
+                                                  style="-fx-background-color: #FFFFFF; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 5 8;"/>
+                                    </VBox>
+
+                                    <Button fx:id="btnSimpanPindahKamar" mnemonicParsing="false" onAction="#simpanPindahKamar"
+                                            style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 10 22; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-cursor: hand;"
+                                            text="Simpan"/>
+                                </HBox>
+
+                                <Label fx:id="lblPesanPindahKamar" managed="false" style="-fx-font-size: 12px; -fx-text-fill: #2E5E2E;" visible="false"/>
+                            </VBox>
+
+                            <!-- KARTU KANAN: PENETAPAN OTOMATIS -->
+                            <VBox maxWidth="470.0" minWidth="380.0" prefWidth="440.0" spacing="10.0" styleClass="card"
+                                  style="-fx-background-color: #F6EFE2; -fx-background-radius: 14; -fx-border-color: #E3D7C3; -fx-border-radius: 14;">
+                                <padding>
+                                    <Insets bottom="22.0" left="22.0" right="22.0" top="20.0"/>
+                                </padding>
+
+                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                    <Label style="-fx-font-size: 15px; -fx-text-fill: #5B3A28;" text="🔔"/>
+                                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Penetapan Otomatis"/>
+                                </HBox>
+
+                                <Label style="-fx-font-size: 12.5px; -fx-text-fill: #5C554D;"
+                                       text="Sistem memilih kamar tersedia dengan nomor terkecil untuk tipe yang dipesan." wrapText="true"/>
+
+                                <Button fx:id="btnAturAturan" mnemonicParsing="false" onAction="#aturAturanOtomatis"
+                                        style="-fx-background-color: transparent; -fx-padding: 2 0 0 0; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                                        text="Atur Aturan  ›"/>
+                            </VBox>
+
+                        </HBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+
+</BorderPane>
