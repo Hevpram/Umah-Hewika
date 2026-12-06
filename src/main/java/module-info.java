@@ -2,6 +2,7 @@ module com.umahhewika {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.prefs;
 
     opens com.umahhewika to javafx.fxml;
     opens com.umahhewika.controller to javafx.fxml;
@@ -43,4 +44,10 @@ module com.umahhewika {
     // EXPORT SERVICE
     exports com.umahhewika.service;
     exports com.umahhewika.service.kontrak;
+
+    opens com.umahhewika.controller.auth to javafx.fxml;
+    opens com.umahhewika.controller.owner to javafx.fxml;
+    opens com.umahhewika.controller.resepsionis to javafx.fxml;
+    opens com.umahhewika.controller.tamu to javafx.fxml;
+    opens com.umahhewika.controller.housekeeping to javafx.fxml;
 }
