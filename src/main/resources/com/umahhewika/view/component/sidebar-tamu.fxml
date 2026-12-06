@@ -22,6 +22,7 @@
     </stylesheets>
 
     <children>
+        <!-- 1. Bagian Logo Atas (Sudah mencakup ikon dan teks) -->
         <HBox alignment="CENTER" styleClass="sidebar-logo">
             <children>
                 <ImageView fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
