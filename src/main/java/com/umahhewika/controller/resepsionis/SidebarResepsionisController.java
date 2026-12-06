@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import java.io.IOException;
 import java.util.List;
 
-
 public class SidebarResepsionisController {
 
     @FXML private Button btnKetersediaan;
@@ -19,19 +18,26 @@ public class SidebarResepsionisController {
     @FXML private Button btnBarangTertinggal;
     @FXML private Button btnAjukanBlacklist;
 
+    private static String menuAktifSaatIni = "ketersediaan";
     private List<Button> semuaMenu;
 
     @FXML
     private void initialize() {
         semuaMenu = List.of(btnKetersediaan, btnKonfirmasi, btnWalkin, btnCheckin,
                 btnVerifikasi, btnBarangTertinggal, btnAjukanBlacklist);
+        setAktif(menuAktifSaatIni);
     }
 
-
     public void setAktif(String kunci) {
+        if (kunci != null && !kunci.isBlank()) {
+            menuAktifSaatIni = kunci;
+        }
+        if (semuaMenu == null) {
+            return;
+        }
         for (Button menu : semuaMenu) {
             menu.getStyleClass().remove("active");
-            if (kunci != null && kunci.equals(menu.getUserData())) {
+            if (menuAktifSaatIni.equals(menu.getUserData())) {
                 menu.getStyleClass().add("active");
             }
         }
@@ -39,46 +45,48 @@ public class SidebarResepsionisController {
 
     @FXML
     private void bukaKetersediaan() {
-        pindah("resepsionis/dashboard");
+        pindah("resepsionis/dashboard", "ketersediaan");
     }
 
     @FXML
     private void bukaKonfirmasi() {
-        pindah("resepsionis/konfirmasi");
+        pindah("resepsionis/konfirmasi", "konfirmasi");
     }
 
     @FXML
     private void bukaWalkin() {
-        pindah("resepsionis/walkin");
+        pindah("resepsionis/walkin", "walkin");
     }
 
     @FXML
     private void bukaCheckin() {
-        pindah("resepsionis/checkin");
+        pindah("resepsionis/checkin", "checkin");
     }
 
     @FXML
     private void bukaVerifikasi() {
-        pindah("resepsionis/verifikasi");
+        pindah("resepsionis/verifikasi", "verifikasi");
     }
 
     @FXML
     private void bukaBarangTertinggal() {
-        pindah("resepsionis/barang-tertinggal");
+        pindah("resepsionis/barang-tertinggal", "barang-tertinggal");
     }
 
     @FXML
     private void bukaAjukanBlacklist() {
-        pindah("resepsionis/ajukan-blacklist");
+        pindah("resepsionis/ajukan-blacklist", "ajukan-blacklist");
     }
 
     @FXML
     private void keluar() {
         Session.clear();
-        pindah("auth/login");
+        menuAktifSaatIni = "ketersediaan";
+        pindah("auth/login", "ketersediaan");
     }
 
-    private void pindah(String path) {
+    private void pindah(String path, String kunciMenu) {
+        menuAktifSaatIni = kunciMenu;
         try {
             App.setRoot(path);
         } catch (IOException e) {
