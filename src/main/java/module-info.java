@@ -3,6 +3,7 @@ module com.umahhewika {
     requires javafx.fxml;
     requires java.sql;
     requires java.prefs;
+    requires java.desktop;
 
     opens com.umahhewika to javafx.fxml;
     opens com.umahhewika.controller to javafx.fxml;
@@ -50,4 +51,5 @@ module com.umahhewika {
     opens com.umahhewika.controller.resepsionis to javafx.fxml;
     opens com.umahhewika.controller.tamu to javafx.fxml;
     opens com.umahhewika.controller.housekeeping to javafx.fxml;
+    
 }

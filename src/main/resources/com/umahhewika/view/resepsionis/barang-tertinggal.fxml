@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="960.0" prefWidth="1440.0" styleClass="page-root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.resepsionis.ResepsionisBarangTertinggalController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/components.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <!-- SIDEBAR RESEPSIONIS -->
+    <left>
+        <fx:include fx:id="sidebarResepsionis" source="../component/sidebar-resepsionis.fxml" />
+    </left>
+
+    <!-- AREA UTAMA -->
+    <center>
+        <VBox styleClass="page-root">
+            <children>
+                <!-- TOP HEADER BAR -->
+                <HBox alignment="CENTER_LEFT" minHeight="78.0" prefHeight="78.0" spacing="24.0"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E6D7C3 transparent; -fx-border-width: 0 0 1 0;">
+                    <padding>
+                        <Insets bottom="16.0" left="40.0" right="40.0" top="16.0" />
+                    </padding>
+                    <children>
+                        <!-- Search Pill -->
+                        <HBox alignment="CENTER_LEFT" maxWidth="400.0" minHeight="42.0" prefHeight="42.0" prefWidth="400.0" spacing="10.0"
+                              style="-fx-background-color: #F7F3E9; -fx-background-radius: 999; -fx-border-color: #E6D7C3; -fx-border-radius: 999; -fx-border-width: 1;">
+                            <padding>
+                                <Insets left="18.0" right="18.0" />
+                            </padding>
+                            <children>
+                                <SVGPath content="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8Z M12.8 12.8L15.5 15.5"
+                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.3" />
+                                <TextField fx:id="searchField" promptText="Cari sesuatu..."
+                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-min-height: 36px; -fx-pref-height: 36px; -fx-font-size: 13px;"
+                                           HBox.hgrow="ALWAYS" />
+                            </children>
+                        </HBox>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <!-- Area Notifikasi & Profil Kanan -->
+                        <HBox alignment="CENTER_RIGHT" spacing="22.0">
+                            <children>
+                                <StackPane fx:id="btnNotifikasi" maxHeight="42.0" maxWidth="42.0" minHeight="42.0" minWidth="42.0" prefHeight="42.0" prefWidth="42.0"
+                                           style="-fx-background-color: #F7F3E9; -fx-background-radius: 999; -fx-cursor: hand;">
+                                    <children>
+                                        <SVGPath content="M10 2.5C7.23858 2.5 5 4.73858 5 7.5V10.8C5 11.4 4.7 12 4.2 12.4L3.5 13C3.1 13.3 3.3 14 3.8 14H16.2C16.7 14 16.9 13.3 16.5 13L15.8 12.4C15.3 12 15 11.4 15 10.8V7.5C15 4.73858 12.7614 2.5 10 2.5Z M8 15.5C8.4 16.4 9.1 17 10 17C10.9 17 11.6 16.4 12 15.5"
+                                                 fill="TRANSPARENT" stroke="#3D332B" strokeLineCap="ROUND" strokeWidth="1.4" />
+                                    </children>
+                                </StackPane>
+
+                                <HBox fx:id="boxProfilUser" alignment="CENTER_LEFT" spacing="12.0" style="-fx-cursor: hand;">
+                                    <children>
+                                        <StackPane maxHeight="42.0" maxWidth="42.0" minHeight="42.0" minWidth="42.0" prefHeight="42.0" prefWidth="42.0"
+                                                   style="-fx-background-color: #E6D7C3; -fx-background-radius: 999; -fx-border-color: #E6D7C3; -fx-border-radius: 999; -fx-border-width: 2;">
+                                            <children>
+                                                <Label fx:id="avatarInitialLabel" text="MA"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #5B3A28;" />
+                                                <ImageView fx:id="avatarImageView" fitHeight="38.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="true" />
+                                            </children>
+                                        </StackPane>
+                                        <VBox alignment="CENTER_LEFT" spacing="2.0">
+                                            <children>
+                                                <Label fx:id="namaUserLabel" text="Made Ayu"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                <Label fx:id="roleUserLabel" text="Resepsionis"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 11px; -fx-text-fill: #5C554D;" />
+                                            </children>
+                                        </VBox>
+                                        <SVGPath content="M3.75 6.75 L8 10.75 L12.25 6.75"
+                                                 fill="TRANSPARENT" stroke="#5C554D" strokeLineCap="ROUND" strokeWidth="1.4" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </HBox>
+
+                <!-- KONTEN SCROLLABLE -->
+                <ScrollPane fx:id="mainScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox spacing="22.0" styleClass="content-area">
+                            <children>
+                                <!-- PAGE HEADER + TOMBOL CATAT BARANG -->
+                                <HBox alignment="CENTER_LEFT" spacing="16.0">
+                                    <children>
+                                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label styleClass="page-title" text="Data Barang Tertinggal" />
+                                                <Label text="Catat barang temuan dan kabari pemilik lewat WhatsApp."
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13.5px; -fx-text-fill: #6E6259;" />
+                                            </children>
+                                        </VBox>
+
+                                        <Button fx:id="btnCatatBarangHeader" graphicTextGap="8.0" minHeight="42.0" onAction="#handleFokusFormCatat"
+                                                prefHeight="42.0" styleClass="btn-primary" text="Catat Barang"
+                                                style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-background-radius: 8; -fx-padding: 0 18 0 16; -fx-cursor: hand;">
+                                            <graphic>
+                                                <SVGPath content="M8 2.5A5.5 5.5 0 1 0 13.5 8A5.5 5.5 0 0 0 8 2.5Z M8 5.5V10.5 M5.5 8H10.5"
+                                                         fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.4" />
+                                            </graphic>
+                                        </Button>
+                                    </children>
+                                </HBox>
+
+                                <!-- 3 KARTU RINGKASAN STATISTIK -->
+                                <HBox spacing="18.0">
+                                    <children>
+                                        <!-- Card 1: Total Barang -->
+                                        <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="16.0" styleClass="card" HBox.hgrow="ALWAYS"
+                                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-padding: 18 22 18 22;">
+                                            <children>
+                                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0" prefHeight="48.0" prefWidth="48.0"
+                                                           style="-fx-background-color: #5C7346; -fx-background-radius: 999;">
+                                                    <children>
+                                                        <SVGPath content="M10 2.5L16.5 6V14L10 17.5L3.5 14V6L10 2.5Z M3.5 6L10 9.5L16.5 6 M10 9.5V17.5"
+                                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.45" />
+                                                    </children>
+                                                </StackPane>
+                                                <VBox spacing="2.0">
+                                                    <children>
+                                                        <Label text="Total Barang"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #6E6259;" />
+                                                        <Label fx:id="lblTotalBarang" text="0"
+                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                        <Label fx:id="lblDeltaTotalBarang" text="↑ 3 bulan ini"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 11.5px; -fx-text-fill: #4E7A4A;" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+
+                                        <!-- Card 2: Belum Diambil -->
+                                        <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="16.0" styleClass="card" HBox.hgrow="ALWAYS"
+                                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-padding: 18 22 18 22;">
+                                            <children>
+                                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0" prefHeight="48.0" prefWidth="48.0"
+                                                           style="-fx-background-color: #5C7346; -fx-background-radius: 999;">
+                                                    <children>
+                                                        <SVGPath content="M5.5 3H14.5 M5.5 17H14.5 M6.5 3C6.5 6.5 10 8.5 10 10C10 11.5 6.5 13.5 6.5 17 M13.5 3C13.5 6.5 10 8.5 10 10C10 11.5 13.5 13.5 13.5 17"
+                                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.45" />
+                                                    </children>
+                                                </StackPane>
+                                                <VBox spacing="2.0">
+                                                    <children>
+                                                        <Label text="Belum Diambil"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #6E6259;" />
+                                                        <Label fx:id="lblBelumDiambil" text="0"
+                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                        <Label fx:id="lblDeltaBelumDiambil" text="↑ 1 dari minggu lalu"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 11.5px; -fx-text-fill: #4E7A4A;" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+
+                                        <!-- Card 3: Sudah Diambil -->
+                                        <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="16.0" styleClass="card" HBox.hgrow="ALWAYS"
+                                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-padding: 18 22 18 22;">
+                                            <children>
+                                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0" prefHeight="48.0" prefWidth="48.0"
+                                                           style="-fx-background-color: #5C7346; -fx-background-radius: 999;">
+                                                    <children>
+                                                        <SVGPath content="M10 3A7 7 0 1 0 17 10A7 7 0 0 0 10 3Z M7 10.2L9 12.2L13.2 8"
+                                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.5" />
+                                                    </children>
+                                                </StackPane>
+                                                <VBox spacing="2.0">
+                                                    <children>
+                                                        <Label text="Sudah Diambil"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #6E6259;" />
+                                                        <Label fx:id="lblSudahDiambil" text="0"
+                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                        <Label fx:id="lblDeltaSudahDiambil" text="↑ 2 dari minggu lalu"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 11.5px; -fx-text-fill: #4E7A4A;" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </HBox>
+
+                                <!-- BANNER PESAN VALIDASI / FEEDBACK -->
+                                <HBox fx:id="boxPesanStatus" alignment="CENTER_LEFT" managed="false" spacing="12.0" visible="false"
+                                      style="-fx-background-color: #FCE8E6; -fx-border-color: #F5C2C0; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 18 12 18;">
+                                    <children>
+                                        <Circle fx:id="dotPesanStatus" fill="#C5221F" radius="4.5" />
+                                        <Label fx:id="lblPesanStatus" wrapText="true" HBox.hgrow="ALWAYS"
+                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #C5221F;" />
+                                        <Button onAction="#handleTutupPesan" text="✕"
+                                                style="-fx-background-color: transparent; -fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #6E6259; -fx-cursor: hand;" />
+                                    </children>
+                                </HBox>
+
+                                <!-- CARD DAFTAR BARANG TERTINGGAL -->
+                                <VBox spacing="16.0" styleClass="card"
+                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-padding: 22 24 24 24;">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label text="Daftar Barang Tertinggal"
+                                                       style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="btnLihatSemuaBarang" onAction="#handleToggleLihatSemua" text="Lihat Semua"
+                                                        style="-fx-background-color: transparent; -fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #5B3A28; -fx-underline: true; -fx-cursor: hand;" />
+                                            </children>
+                                        </HBox>
+
+                                        <TableView fx:id="tblBarangTertinggal" styleClass="table"
+                                                   style="-fx-background-color: #FFFFFF; -fx-border-color: transparent; -fx-table-cell-border-color: transparent; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;">
+                                            <columns>
+                                                <TableColumn fx:id="colFoto" prefWidth="90.0" sortable="false" text="Foto" />
+                                                <TableColumn fx:id="colNamaBarang" prefWidth="170.0" sortable="false" text="Barang" />
+                                                <TableColumn fx:id="colLokasiKamar" prefWidth="150.0" sortable="false" text="Kamar / Lokasi" />
+                                                <TableColumn fx:id="colWaktuDitemukan" prefWidth="135.0" sortable="false" text="Ditemukan" />
+                                                <TableColumn fx:id="colPemilik" prefWidth="150.0" sortable="false" text="Pemilik" />
+                                                <TableColumn fx:id="colStatus" prefWidth="145.0" sortable="false" text="Status" />
+                                                <TableColumn fx:id="colAksi" prefWidth="245.0" sortable="false" text="Aksi" />
+                                            </columns>
+                                            <columnResizePolicy>
+                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                            </columnResizePolicy>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+
+                                <!-- CARD FORM CATAT BARANG BARU -->
+                                <VBox fx:id="cardCatatBarang" spacing="18.0" styleClass="card"
+                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-padding: 24 26 26 26;">
+                                    <children>
+                                        <Label text="Catat Barang Baru"
+                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+
+                                        <GridPane fx:id="gridFormBarang" hgap="20.0" vgap="16.0">
+                                            <columnConstraints>
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="37.0" />
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="37.0" />
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="26.0" />
+                                            </columnConstraints>
+                                            <rowConstraints>
+                                                <RowConstraints vgrow="NEVER" />
+                                                <RowConstraints vgrow="NEVER" />
+                                                <RowConstraints vgrow="NEVER" />
+                                            </rowConstraints>
+                                            <children>
+                                                <!-- BARIS 0, KOLOM 0: NAMA BARANG -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Nama Barang" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="10.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 12 0 12;">
+                                                            <children>
+                                                                <SVGPath content="M8 2L13.5 5V11L8 14L2.5 11V5L8 2Z M2.5 5L8 8L13.5 5 M8 8V14"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.2" />
+                                                                <TextField fx:id="txtNamaBarang" promptText="Contoh: Kacamata hitam"
+                                                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;"
+                                                                           HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 0, KOLOM 1: PEMILIK (TAMU / RESERVASI) · OPSIONAL -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Pemilik (Tamu / Reservasi) · opsional" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="8.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 10 0 12;">
+                                                            <children>
+                                                                <SVGPath content="M8 7.5A2.5 2.5 0 1 0 8 2.5A2.5 2.5 0 0 0 8 7.5Z M3 14C3 11.8 5.2 10.5 8 10.5C10.8 10.5 13 11.8 13 14"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <ComboBox fx:id="cbPemilikReservasi" maxWidth="Infinity" promptText="Pilih tamu / reservasi (opsional)"
+                                                                          style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;"
+                                                                          HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 0-1, KOLOM 2 (ROWSPAN 2): FOTO BARANG -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.rowSpan="2">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Foto Barang" />
+                                                        <StackPane fx:id="paneUploadFoto" maxHeight="134.0" minHeight="128.0" onMouseClicked="#handlePilihFoto"
+                                                                   prefHeight="132.0" VBox.vgrow="ALWAYS"
+                                                                   style="-fx-background-color: #F7F3E9; -fx-border-color: #D2C2AC; -fx-border-style: dashed; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-background-radius: 10; -fx-cursor: hand;">
+                                                            <children>
+                                                                <VBox fx:id="boxPlaceholderFoto" alignment="CENTER" spacing="4.0">
+                                                                    <children>
+                                                                        <SVGPath content="M3 4.5H13C14.1 4.5 15 5.4 15 6.5V12.5C15 13.6 14.1 14.5 13 14.5H3C1.9 14.5 1 13.6 1 12.5V6.5C1 5.4 1.9 4.5 3 4.5Z M5.5 8A1.2 1.2 0 1 0 5.5 5.6 M1.5 13L5.5 9.5L8.5 12L11 10L14.5 13"
+                                                                                 fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.3" />
+                                                                        <Label text="Unggah foto barang"
+                                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12.5px; -fx-font-weight: 700; -fx-text-fill: #3D332B;" />
+                                                                        <Label text="JPG/PNG, maks. 5 MB"
+                                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 11px; -fx-text-fill: #6E6259;" />
+                                                                    </children>
+                                                                </VBox>
+
+                                                                <VBox fx:id="boxPreviewFoto" alignment="CENTER" managed="false" spacing="4.0" visible="false">
+                                                                    <children>
+                                                                        <ImageView fx:id="imgPreviewFoto" fitHeight="94.0" fitWidth="210.0" pickOnBounds="true" preserveRatio="true" />
+                                                                        <Label fx:id="lblNamaFileFoto" text="Klik untuk ganti foto"
+                                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 10.5px; -fx-text-fill: #5B3A28;" />
+                                                                    </children>
+                                                                </VBox>
+                                                            </children>
+                                                        </StackPane>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 1, KOLOM 0: LOKASI DITEMUKAN / KAMAR -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Lokasi Ditemukan / Kamar" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="8.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 10 0 12;">
+                                                            <children>
+                                                                <SVGPath content="M2 11V8C2 6.9 2.9 6 4 6H12C13.1 6 14 6.9 14 8V11 M2 11H14V13.5H2V11Z M4 6V4.5C4 3.7 4.7 3 5.5 3H10.5C11.3 3 12 3.7 12 4.5V6"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <ComboBox fx:id="cbLokasiKamar" editable="true" maxWidth="Infinity"
+                                                                          promptText="Pilih kamar atau ketik lokasi..."
+                                                                          style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;"
+                                                                          HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 1, KOLOM 1: NO. WHATSAPP PEMILIK -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="No. WhatsApp Pemilik" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="10.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 12 0 12;">
+                                                            <children>
+                                                                <SVGPath content="M8 2A6 6 0 0 0 2.8 11L2 14L5.1 13.2A6 6 0 1 0 8 2Z M6 6.2C6.3 7.5 7.5 8.7 8.8 9L9.8 8.2L11 8.8V10C9.5 10.5 6.2 8.2 5.8 6.5L6.5 5.5L7.2 6.5"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.2" />
+                                                                <TextField fx:id="txtNoWaPemilik" promptText="+62 812-3456-7890"
+                                                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;"
+                                                                           HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 2, KOLOM 0-1 (COLSPAN 2): CATATAN -->
+                                                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Catatan" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="10.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 12 0 12;">
+                                                            <children>
+                                                                <SVGPath content="M3 2.5H11L13.5 5V13.5H3V2.5Z M5.5 6.5H11 M5.5 9H11 M5.5 11.5H8.5"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <TextField fx:id="txtCatatan" promptText="Ditemukan di laci meja samping tempat tidur"
+                                                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;"
+                                                                           HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- BARIS 2, KOLOM 2: TOMBOL BATAL & SIMPAN BARANG -->
+                                                <HBox alignment="BOTTOM_RIGHT" spacing="10.0" GridPane.columnIndex="2" GridPane.rowIndex="2">
+                                                    <children>
+                                                        <Button fx:id="btnBatalForm" minHeight="42.0" onAction="#handleBatalForm" prefHeight="42.0"
+                                                                prefWidth="92.0" text="Batal"
+                                                                style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B; -fx-cursor: hand;" />
+
+                                                        <Button fx:id="btnSimpanBarang" minHeight="42.0" onAction="#handleSimpanBarang" prefHeight="42.0"
+                                                                styleClass="btn-primary" text="Simpan Barang" HBox.hgrow="ALWAYS"
+                                                                style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-background-radius: 8; -fx-padding: 0 16 0 16; -fx-cursor: hand;" />
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </GridPane>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

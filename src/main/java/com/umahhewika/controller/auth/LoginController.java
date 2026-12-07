@@ -17,12 +17,21 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 
+import java.sql.SQLException;
+import com.umahhewika.dao.pengguna.PenggunaDao;
+import com.umahhewika.exception.AkunDiblokirException;
+import com.umahhewika.exception.LoginGagalException;
+import com.umahhewika.model.pengguna.Pengguna;
+import com.umahhewika.util.Session;
+
 public class LoginController {
 
     private static final String PREF_REMEMBER_CHECKED = "login_remember_checked";
     private static final String PREF_REMEMBER_EMAIL = "login_remember_email";
 
     private final Preferences prefs = Preferences.userNodeForPackage(LoginController.class);
+
+    private final PenggunaDao penggunaDao = new PenggunaDao();
 
     @FXML
     private StackPane heroPane;
@@ -141,41 +150,19 @@ public class LoginController {
             return;
         }
 
-        simpanPreferensiIngatSaya(email);
-
-        // TODO: Ganti blok preview di bawah dengan AuthService & Session setelah di-merge:
-        // Pengguna user = authService.login(email, password);
-        // Session.setPenggunaAktif(user);
-        // arahkanSesuaiRole(user.getRole());
-
-        String lowerEmail = email.toLowerCase();
-        if (lowerEmail.startsWith("owner")) {
-            arahkanSesuaiRole("OWNER");
-        } else if (lowerEmail.startsWith("resepsionis")) {
-            arahkanSesuaiRole("RESEPSIONIS");
-        } else if (lowerEmail.startsWith("housekeeping")) {
-            arahkanSesuaiRole("HOUSEKEEPING");
-        } else {
-            arahkanSesuaiRole("TAMU");
-        }
-    }
-
-    private void arahkanSesuaiRole(String role) {
         try {
-            if (role == null) {
-                tampilkanError("Role pengguna tidak dikenali.");
-                return;
-            }
-            switch (role.trim().toUpperCase()) {
-                case "OWNER" -> App.setRoot("owner/dashboard");
-                case "RESEPSIONIS" -> App.setRoot("resepsionis/dashboard");
-                case "HOUSEKEEPING" -> App.setRoot("housekeeping/dashboard");
-                case "TAMU" -> App.setRoot("tamu/dashboard");
-                default -> tampilkanError("Role tidak valid: " + role);
-            }
+            Pengguna user = penggunaDao.login(email, password);
+            simpanPreferensiIngatSaya(email);
+            Session.setUser(user);
+            App.setRoot(user.getDashboardFxml());
+        } catch (LoginGagalException | AkunDiblokirException e) {
+            tampilkanError(e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            tampilkanError("Gagal terhubung ke database. Periksa koneksi MySQL Anda.");
         } catch (Exception e) {
             e.printStackTrace();
-            tampilkanError("Gagal membuka halaman Dashboard " + role + ".");
+            tampilkanError("Gagal membuka halaman Dashboard.");
         }
     }
 

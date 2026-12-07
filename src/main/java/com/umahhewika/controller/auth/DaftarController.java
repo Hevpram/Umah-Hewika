@@ -16,6 +16,16 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 
+import java.sql.SQLException;
+import java.util.concurrent.ThreadLocalRandom;
+import com.umahhewika.dao.pengguna.PenggunaDao;
+import com.umahhewika.dao.pengguna.TamuDao;
+import com.umahhewika.exception.DataTidakDitemukanException;
+import com.umahhewika.exception.ValidasiException;
+import com.umahhewika.model.pengguna.Tamu;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+
 public class DaftarController {
 
     private static final String SVG_EYE_HIDDEN =
@@ -23,6 +33,9 @@ public class DaftarController {
             + "M10.3125 6.5625C10.3125 7.80518 9.30518 8.8125 8.0625 8.8125C6.81982 8.8125 5.8125 7.80518 5.8125 6.5625C5.8125 5.31982 6.81982 4.3125 8.0625 4.3125C9.30518 4.3125 10.3125 5.31982 10.3125 6.5625Z";
 
     private static final String SVG_EYE_VISIBLE = SVG_EYE_HIDDEN + " M1.8 12.0 L14.3 1.1";
+
+    private final PenggunaDao penggunaDao = new PenggunaDao();
+    private final TamuDao tamuDao = new TamuDao();
 
     @FXML
     private StackPane heroPane;
@@ -143,53 +156,92 @@ public class DaftarController {
 
     @FXML
     private void handleDaftar() {
-        String namaLengkap = ambilTeks(namaLengkapField);
-        String email = ambilTeks(emailField);
-        String noTelepon = ambilTeks(noTeleponField);
-        String password = passwordField.getText() != null ? passwordField.getText() : "";
-        String konfirmasi = konfirmasiPasswordField.getText() != null ? konfirmasiPasswordField.getText() : "";
+    String namaLengkap = ambilTeks(namaLengkapField);
+    String email = ambilTeks(emailField).toLowerCase();
+    String noTelepon = ambilTeks(noTeleponField);
+    String password = passwordField.getText() != null ? passwordField.getText() : "";
+    String konfirmasi = konfirmasiPasswordField.getText() != null ? konfirmasiPasswordField.getText() : "";
 
-        if (namaLengkap.isEmpty() || email.isEmpty() || noTelepon.isEmpty() || password.isEmpty() || konfirmasi.isEmpty()) {
-            tampilkanError("Semua kolom wajib diisi.");
-            return;
+    try {
+        validasiPendaftaran(namaLengkap, email, noTelepon, password, konfirmasi);
+
+        String digitTelepon = normalisasiNoHp(noTelepon);
+        String prefixUsername = email.split("@")[0].replaceAll("[^a-zA-Z0-9._]", "");
+        if (prefixUsername.isEmpty()) {
+            prefixUsername = "tamu";
         }
+        String usernameUnik = prefixUsername + "_" + ThreadLocalRandom.current().nextInt(1000, 9999);
 
+        Tamu tamuBaru = new Tamu();
+        tamuBaru.setUsername(usernameUnik);
+        tamuBaru.setEmail(email);
+        tamuBaru.setPassword(password);
+        tamuBaru.setNamaLengkap(namaLengkap);
+        tamuBaru.setNoHp(digitTelepon);
+        tamuBaru.setActive(true);
+        tamuBaru.setBlacklisted(false);
+
+        tamuDao.insert(tamuBaru);
+
+        daftarButton.setDisable(true);
+        tampilkanInfo("Pendaftaran berhasil! Silakan masuk dengan akun Anda...");
+
+        PauseTransition jeda = new PauseTransition(Duration.seconds(1.2));
+        jeda.setOnFinished(e -> handleKeLogin());
+        jeda.play();
+        
+        } catch (ValidasiException e) {
+            tampilkanError(e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            tampilkanError("Gagal menyimpan data pendaftaran ke database.");
+        }
+    }
+
+    private void validasiPendaftaran(String namaLengkap, String email, String noTelepon,
+                                    String password, String konfirmasi)
+            throws ValidasiException, SQLException {
+        if (namaLengkap.isEmpty() || email.isEmpty() || noTelepon.isEmpty()
+                || password.isEmpty() || konfirmasi.isEmpty()) {
+            throw new ValidasiException("Semua kolom wajib diisi.");
+        }
         if (namaLengkap.length() < 3) {
-            tampilkanError("Nama lengkap minimal 3 karakter.");
-            return;
+            throw new ValidasiException("Nama lengkap minimal 3 karakter.");
         }
-
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-            tampilkanError("Format email tidak valid.");
-            return;
+            throw new ValidasiException("Format email tidak valid.");
         }
-
         String digitTelepon = noTelepon.replaceAll("[\\s-]", "");
         if (!digitTelepon.matches("^(\\+62|62|0)\\d{8,13}$")) {
-            tampilkanError("Format no. telepon tidak valid (contoh: 0812-3456-7890).");
-            return;
+            throw new ValidasiException("Format no. telepon tidak valid (contoh: 0812-3456-7890).");
         }
-
         if (password.length() < 8) {
-            tampilkanError("Password minimal 8 karakter.");
-            return;
+            throw new ValidasiException("Password minimal 8 karakter.");
         }
-
         if (!password.equals(konfirmasi)) {
-            tampilkanError("Konfirmasi password tidak cocok.");
-            return;
+            throw new ValidasiException("Konfirmasi password tidak cocok.");
         }
-
         if (!setujuCheckBox.isSelected()) {
-            tampilkanError("Anda harus menyetujui Syarat & Ketentuan.");
-            return;
+            throw new ValidasiException("Anda harus menyetujui Syarat & Ketentuan.");
         }
 
-        // TODO: Sambungkan ke AuthService setelah branch service di-merge:
-        // authService.daftar(namaLengkap, email, digitTelepon, password);
-        // App.setRoot("auth/login");
+        try {
+            penggunaDao.findByEmail(email);
+            throw new ValidasiException("Email sudah terdaftar. Silakan gunakan email lain atau masuk.");
+        } catch (DataTidakDitemukanException ignored) {
+            // Email belum terdaftar, aman dilanjutkan
+        }
+    }
 
-        tampilkanInfo("Preview berhasil! Siap disambungkan ke AuthService untuk: " + namaLengkap);
+    private String normalisasiNoHp(String noHp) {
+        String bersih = noHp.replaceAll("[\\s-]", "");
+        if (bersih.startsWith("+62")) {
+            return "0" + bersih.substring(3);
+        }
+        if (bersih.startsWith("62")) {
+            return "0" + bersih.substring(2);
+        }
+        return bersih;
     }
 
     @FXML

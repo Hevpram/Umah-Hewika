@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="860.0" prefWidth="1440.0" styleClass="page-root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuDetailKamarController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/components.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <!-- SIDEBAR TAMU -->
+    <left>
+        <fx:include fx:id="sidebarTamu" source="../component/sidebar-tamu.fxml" />
+    </left>
+
+    <!-- AREA UTAMA -->
+    <center>
+        <VBox styleClass="page-root">
+            <children>
+                <!-- TOP HEADER BAR -->
+                <HBox alignment="CENTER_LEFT" minHeight="78.0" prefHeight="78.0" spacing="24.0"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E6D7C3 transparent; -fx-border-width: 0 0 1 0;">
+                    <padding>
+                        <Insets bottom="16.0" left="40.0" right="40.0" top="16.0" />
+                    </padding>
+                    <children>
+                        <!-- Search Pill -->
+                        <HBox alignment="CENTER_LEFT" maxWidth="400.0" minHeight="42.0" prefHeight="42.0" prefWidth="400.0" spacing="10.0"
+                              style="-fx-background-color: #F7F3E9; -fx-background-radius: 999; -fx-border-color: #E6D7C3; -fx-border-radius: 999; -fx-border-width: 1;">
+                            <padding>
+                                <Insets left="18.0" right="18.0" />
+                            </padding>
+                            <children>
+                                <SVGPath content="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8Z M12.8 12.8L15.5 15.5"
+                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.3" />
+                                <TextField fx:id="searchField" promptText="Cari sesuatu..."
+                                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-min-height: 36px; -fx-pref-height: 36px; -fx-font-size: 13px;"
+                                           HBox.hgrow="ALWAYS" />
+                            </children>
+                        </HBox>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <!-- Area Notifikasi & Profil Kanan -->
+                        <HBox alignment="CENTER_RIGHT" spacing="22.0">
+                            <children>
+                                <StackPane minHeight="42.0" minWidth="42.0" prefHeight="42.0" prefWidth="42.0"
+                                           style="-fx-background-color: #F7F3E9; -fx-background-radius: 999; -fx-cursor: hand;">
+                                    <children>
+                                        <SVGPath content="M10 2.5C7.23858 2.5 5 4.73858 5 7.5V10.8C5 11.4 4.7 12 4.2 12.4L3.5 13C3.1 13.3 3.3 14 3.8 14H16.2C16.7 14 16.9 13.3 16.5 13L15.8 12.4C15.3 12 15 11.4 15 10.8V7.5C15 4.73858 12.7614 2.5 10 2.5Z M8 15.5C8.4 16.4 9.1 17 10 17C10.9 17 11.6 16.4 12 15.5"
+                                                 fill="TRANSPARENT" stroke="#3D332B" strokeLineCap="ROUND" strokeWidth="1.4" />
+                                    </children>
+                                </StackPane>
+
+                                <HBox fx:id="boxProfilUser" alignment="CENTER_LEFT" onMouseClicked="#handleBukaProfil" spacing="12.0" style="-fx-cursor: hand;">
+                                    <children>
+                                        <StackPane minHeight="42.0" minWidth="42.0" prefHeight="42.0" prefWidth="42.0"
+                                                   style="-fx-background-color: #E6D7C3; -fx-background-radius: 999; -fx-border-color: #E6D7C3; -fx-border-radius: 999; -fx-border-width: 2;">
+                                            <children>
+                                                <Label fx:id="avatarInitialLabel" text="AW"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #5B3A28;" />
+                                                <ImageView fx:id="avatarImageView" fitHeight="38.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="true" />
+                                            </children>
+                                        </StackPane>
+                                        <VBox alignment="CENTER_LEFT" spacing="2.0">
+                                            <children>
+                                                <Label fx:id="namaUserLabel" text="Tamu Umah Hewika"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                <Label fx:id="statusMemberLabel" text="Member Regular"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 11px; -fx-text-fill: #5C554D;" />
+                                            </children>
+                                        </VBox>
+                                        <SVGPath content="M3.75 6.75 L8 10.75 L12.25 6.75"
+                                                 fill="TRANSPARENT" stroke="#5C554D" strokeLineCap="ROUND" strokeWidth="1.4" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </HBox>
+                
+                <!-- KONTEN SCROLLABLE -->
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox spacing="20.0" styleClass="content-area">
+                            <children>
+                                <!-- HEADER DETAIL KAMAR + BREADCRUMB + AKSI KANAN -->
+                                <HBox alignment="CENTER_LEFT" spacing="16.0">
+                                    <children>
+                                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label fx:id="lblJudulKamar" styleClass="page-title" text="Kamar Deluxe" />
+                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                    <children>
+                                                        <Label fx:id="lblBreadcrumbBack" onMouseClicked="#handleKembaliCariKamar" text="Cari Kamar"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #6E6259; -fx-cursor: hand;" />
+                                                        <Label text="›"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #6E6259;" />
+                                                        <Label fx:id="lblBreadcrumbTipe" text="Deluxe"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                        <Label text="·"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #6E6259;" />
+                                                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                                                            <children>
+                                                                <SVGPath content="M6.5 1.2L8.1 4.4L11.6 4.9L9.05 7.4L9.65 10.9L6.5 9.25L3.35 10.9L3.95 7.4L1.4 4.9L4.9 4.4L6.5 1.2Z"
+                                                                         fill="#D49A3A" stroke="#D49A3A" strokeWidth="0.8" />
+                                                                <Label fx:id="lblRatingUlasan" text="4.9 (218 ulasan)"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </VBox>
+
+                                        <!-- Kanan: Pill Status Persegi Panjang Lonjong + Jumlah Kamar + Tombol Simpan -->
+                                        <HBox alignment="CENTER_RIGHT" spacing="14.0">
+                                            <children>
+                                                <HBox fx:id="badgeStatusHeader" alignment="CENTER" maxHeight="28.0" minHeight="28.0" prefHeight="28.0" spacing="7.0"
+                                                      style="-fx-background-color: #EBF5EC; -fx-background-radius: 999; -fx-padding: 0 14 0 11;">
+                                                    <children>
+                                                        <Circle fx:id="dotStatusHeader" fill="#2E7D32" radius="3.5" />
+                                                        <Label fx:id="lblStatusHeader" text="Tersedia"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #2E7D32;" />
+                                                    </children>
+                                                </HBox>
+
+                                                <Label fx:id="lblJumlahKamarHeader" text="3 kamar"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+
+                                                <Button fx:id="btnSimpan" graphicTextGap="7.0" minHeight="38.0" onAction="#handleToggleSimpan"
+                                                        prefHeight="38.0" text="Simpan"
+                                                        style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 16 0 16; -fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B; -fx-cursor: hand;">
+                                                    <graphic>
+                                                        <SVGPath fx:id="iconSimpan"
+                                                                 content="M7.5 13.2C7.5 13.2 1.5 9.3 1.5 4.9C1.5 2.9 3.0 1.5 4.9 1.5C6.0 1.5 7.0 2.0 7.5 2.9C8.0 2.0 9.0 1.5 10.1 1.5C12.0 1.5 13.5 2.9 13.5 4.9C13.5 9.3 7.5 13.2 7.5 13.2Z"
+                                                                 fill="TRANSPARENT" stroke="#3D332B" strokeLineCap="ROUND" strokeWidth="1.3" />
+                                                    </graphic>
+                                                </Button>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </HBox>
+
+                                <!-- GALERI FOTO LEBIH TINGGI (480px) AGAR TEMPAT TIDUR TIDAK TERPOTONG -->
+                                <HBox maxHeight="480.0" minHeight="480.0" prefHeight="480.0" spacing="16.0">
+                                    <children>
+                                        <StackPane fx:id="paneFotoUtama" minHeight="480.0" prefHeight="480.0"
+                                                   style="-fx-background-color: #E6D7C3; -fx-background-radius: 12;"
+                                                   HBox.hgrow="ALWAYS" />
+
+                                        <VBox maxWidth="390.0" minWidth="360.0" prefWidth="380.0" spacing="16.0">
+                                            <children>
+                                                <StackPane fx:id="paneFotoKananAtas" minHeight="232.0" prefHeight="232.0"
+                                                           style="-fx-background-color: #DFCBB2; -fx-background-radius: 12;"
+                                                           VBox.vgrow="ALWAYS" />
+
+                                                <StackPane fx:id="paneFotoKananBawah" minHeight="232.0" prefHeight="232.0"
+                                                           style="-fx-background-color: #D6BFA2; -fx-background-radius: 12;"
+                                                           VBox.vgrow="ALWAYS" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+
+                                <!-- KONTEN UTAMA 2 KOLOM: KIRI (DESKRIPSI & PILIH NOMOR KAMAR) | KANAN (BOOKING CARD) -->
+                                <HBox alignment="TOP_LEFT" spacing="24.0">
+                                    <children>
+                                        <!-- KOLOM KIRI -->
+                                        <VBox spacing="20.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <!-- CARD TENTANG KAMAR & FASILITAS -->
+                                                <VBox spacing="14.0"
+                                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(92,59,41,0.05), 14, 0, 0, 3);">
+                                                    <padding>
+                                                        <Insets bottom="22.0" left="24.0" right="24.0" top="22.0" />
+                                                    </padding>
+                                                    <children>
+                                                        <Label fx:id="lblTentangJudul" text="Tentang Kamar Deluxe"
+                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+
+                                                        <Label fx:id="lblDeskripsiKamar" wrapText="true"
+                                                               text="Kamar Deluxe seluas 28 m² dengan queen bed, balkon pribadi menghadap sawah Ubud, dan sentuhan ukiran kayu jati khas Bali."
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13.5px; -fx-line-spacing: 3; -fx-text-fill: #5C554D;" />
+
+                                                        <Label text="Fasilitas"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #3D332B; -fx-padding: 4 0 0 0;" />
+
+                                                        <FlowPane fx:id="flowFasilitas" hgap="10.0" vgap="10.0" />
+                                                    </children>
+                                                </VBox>
+
+                                                <!-- CARD KETERSEDIAAN NOMOR KAMAR -->
+                                                <VBox spacing="16.0"
+                                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(92,59,41,0.05), 14, 0, 0, 3);">
+                                                    <padding>
+                                                        <Insets bottom="22.0" left="24.0" right="24.0" top="22.0" />
+                                                    </padding>
+                                                    <children>
+                                                        <!-- Header Ketersediaan + Legend Bulat -->
+                                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                                            <children>
+                                                                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                                                    <children>
+                                                                        <Label text="Ketersediaan Kamar"
+                                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                                        <Label fx:id="lblSubKetersediaan" text="Deluxe · 3–6 Nov 2026 · 3 kamar tersedia"
+                                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12.5px; -fx-text-fill: #6E6259;" />
+                                                                    </children>
+                                                                </VBox>
+
+                                                                <!-- Legend dengan Circle bulat -->
+                                                                <HBox alignment="CENTER_RIGHT" spacing="16.0">
+                                                                    <children>
+                                                                        <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                                                            <children>
+                                                                                <Circle fill="#4E7A4A" radius="4.0" />
+                                                                                <Label text="Tersedia"
+                                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #5C554D;" />
+                                                                            </children>
+                                                                        </HBox>
+                                                                        <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                                                            <children>
+                                                                                <Circle fill="#5B3A28" radius="4.0" />
+                                                                                <Label text="Dipilih"
+                                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #5C554D;" />
+                                                                            </children>
+                                                                        </HBox>
+                                                                        <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                                                            <children>
+                                                                                <Circle fill="#A89F96" radius="4.0" />
+                                                                                <Label text="Tidak tersedia"
+                                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #5C554D;" />
+                                                                            </children>
+                                                                        </HBox>
+                                                                    </children>
+                                                                </HBox>
+                                                            </children>
+                                                        </HBox>
+
+                                                        <!-- Flow Kartu Nomor Kamar -->
+                                                        <FlowPane fx:id="flowNomorKamar" hgap="12.0" vgap="12.0" />
+
+                                                        <!-- Catatan Bawah -->
+                                                        <HBox alignment="CENTER_LEFT" spacing="7.0">
+                                                            <children>
+                                                                <SVGPath content="M7 13C10.3137 13 13 10.3137 13 7C13 3.68629 10.3137 1 7 1C3.68629 1 1 3.68629 1 7C1 10.3137 3.68629 13 7 13Z M7 6.4V9.8 M7 4.2H7.01"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <Label text="Pilih nomor kamar, atau biarkan kosong agar sistem memilihkan kamar pertama yang tersedia."
+                                                                       wrapText="true"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-text-fill: #6E6259;" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </VBox>
+
+                                        <!-- KOLOM KANAN: PANEL RINGKASAN PEMESANAN -->
+                                        <VBox maxWidth="360.0" minWidth="340.0" prefWidth="360.0" spacing="14.0"
+                                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E6D7C3; -fx-border-radius: 12; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(92,59,41,0.07), 18, 0, 0, 4);">
+                                            <padding>
+                                                <Insets bottom="24.0" left="22.0" right="22.0" top="22.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox alignment="BASELINE_LEFT" spacing="5.0">
+                                                    <children>
+                                                        <Label fx:id="lblHargaPerMalam" text="Rp 650.000"
+                                                               style="-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                        <Label text="/ malam"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #6E6259;" />
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="5.0">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Check-in" />
+                                                        <HBox fx:id="boxCheckIn" alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="8.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 10 0 12; -fx-cursor: hand;">
+                                                            <children>
+                                                                <SVGPath content="M2 4.5C2 3.67157 2.67157 3 3.5 3H12.5C13.3284 3 14 3.67157 14 4.5V12.5C14 13.3284 13.3284 14 12.5 14H3.5C2.67157 14 2 13.3284 2 12.5V4.5Z M5 1.8V4.2 M11 1.8V4.2 M2 6.5H14"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <DatePicker fx:id="dpCheckIn" editable="false" maxWidth="Infinity" minHeight="38.0" prefHeight="38.0"
+                                                                            style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-family: 'Montserrat'; -fx-font-size: 13px;"
+                                                                            HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="5.0">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Check-out" />
+                                                        <HBox fx:id="boxCheckOut" alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="8.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 10 0 12; -fx-cursor: hand;">
+                                                            <children>
+                                                                <SVGPath content="M2 4.5C2 3.67157 2.67157 3 3.5 3H12.5C13.3284 3 14 3.67157 14 4.5V12.5C14 13.3284 13.3284 14 12.5 14H3.5C2.67157 14 2 13.3284 2 12.5V4.5Z M5 1.8V4.2 M11 1.8V4.2 M2 6.5H14"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <DatePicker fx:id="dpCheckOut" editable="false" maxWidth="Infinity" minHeight="38.0" prefHeight="38.0"
+                                                                            style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-family: 'Montserrat'; -fx-font-size: 13px;"
+                                                                            HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="5.0">
+                                                    <children>
+                                                        <Label styleClass="input-label" text="Tamu" />
+                                                        <HBox alignment="CENTER_LEFT" minHeight="42.0" prefHeight="42.0" spacing="8.0"
+                                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 8 0 12; -fx-cursor: hand;">
+                                                            <children>
+                                                                <SVGPath content="M8 7.5C9.65685 7.5 11 6.15685 11 4.5C11 2.84315 9.65685 1.5 8 1.5C6.34315 1.5 5 2.84315 5 4.5C5 6.15685 6.34315 7.5 8 7.5Z M2.5 13.8C2.5 11.4 4.9 9.8 8 9.8C11.1 9.8 13.5 11.4 13.5 13.8"
+                                                                         fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                                <ComboBox fx:id="cbJumlahTamu" maxWidth="Infinity" minHeight="38.0" prefHeight="38.0"
+                                                                          style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-family: 'Montserrat'; -fx-font-size: 13px;"
+                                                                          HBox.hgrow="ALWAYS" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <HBox alignment="CENTER_LEFT" spacing="8.0"
+                                                      style="-fx-background-color: #F7F3E9; -fx-border-color: #E6D7C3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10 12 10 12;">
+                                                    <children>
+                                                        <SVGPath content="M7 13C10.3137 13 13 10.3137 13 7C13 3.68629 10.3137 1 7 1C3.68629 1 1 3.68629 1 7C1 10.3137 3.68629 13 7 13Z M4.6 7.1L6.2 8.7L9.5 5.4"
+                                                                 fill="TRANSPARENT" stroke="#6E6259" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                                        <Label fx:id="lblKamarTerpilihPill" text="Deluxe · Kamar 201 (Otomatis)"
+                                                               style="-fx-font-family: 'Montserrat'; -fx-font-size: 12.5px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="10.0" style="-fx-padding: 4 0 0 0;">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT">
+                                                            <children>
+                                                                <Label fx:id="lblRincianMalam" text="Rp 650.000 × 1 malam"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #5C554D;" />
+                                                                <Region HBox.hgrow="ALWAYS" />
+                                                                <Label fx:id="lblSubtotalMalam" text="Rp 650.000"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                            </children>
+                                                        </HBox>
+
+                                                        <HBox alignment="CENTER_LEFT">
+                                                            <children>
+                                                                <Label text="Biaya layanan"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #5C554D;" />
+                                                                <Region HBox.hgrow="ALWAYS" />
+                                                                <Label text="Rp 0"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #3D332B;" />
+                                                            </children>
+                                                        </HBox>
+
+                                                        <Region minHeight="1.0" prefHeight="1.0" style="-fx-background-color: #E6D7C3;" />
+
+                                                        <HBox alignment="CENTER_LEFT">
+                                                            <children>
+                                                                <Label text="Total"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                                <Region HBox.hgrow="ALWAYS" />
+                                                                <Label fx:id="lblTotalHarga" text="Rp 650.000"
+                                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #2C221E;" />
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+
+                                                <Label fx:id="lblPesanBooking" managed="false" visible="false" wrapText="true"
+                                                       style="-fx-font-family: 'Montserrat'; -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #C5221F;" />
+
+                                                <Button fx:id="btnPesanSekarang" maxWidth="Infinity" minHeight="46.0" onAction="#handlePesanSekarang"
+                                                        prefHeight="46.0" text="Pesan Sekarang"
+                                                        style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-font-family: 'Montserrat'; -fx-font-size: 14px; -fx-font-weight: 600; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

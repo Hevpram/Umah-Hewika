@@ -27,7 +27,7 @@ public class App extends Application {
 
         muatFontLokal();
 
-        scene = new Scene(loadFXML("auth/login"), 1200, 760);
+        scene = new Scene(loadFXML("resepsionis/ajukan-blacklist"), 1200, 760);
         scene.getStylesheets().add(App.class.getResource("css/app.css").toExternalForm());
         stage.setTitle("Umah Hewika");
         stage.setScene(scene);

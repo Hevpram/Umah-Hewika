@@ -18,6 +18,11 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 
+import java.sql.SQLException;
+import com.umahhewika.dao.pengguna.PenggunaDao;
+import com.umahhewika.exception.DataTidakDitemukanException;
+import com.umahhewika.model.pengguna.Pengguna;
+
 public class LupaPasswordController {
 
     private static final String SVG_EYE_HIDDEN =
@@ -25,6 +30,8 @@ public class LupaPasswordController {
             + "M10.3125 6.5625C10.3125 7.80518 9.30518 8.8125 8.0625 8.8125C6.81982 8.8125 5.8125 7.80518 5.8125 6.5625C5.8125 5.31982 6.81982 4.3125 8.0625 4.3125C9.30518 4.3125 10.3125 5.31982 10.3125 6.5625Z";
 
     private static final String SVG_EYE_VISIBLE = SVG_EYE_HIDDEN + " M1.8 12.0 L14.3 1.1";
+
+    private final PenggunaDao penggunaDao = new PenggunaDao();
 
     @FXML
     private StackPane heroPane;
@@ -138,12 +145,25 @@ public class LupaPasswordController {
             return;
         }
 
-        // TODO: Sambungkan ke AuthService setelah branch service di-merge:
-        // boolean cocok = authService.verifikasiEmailDanNoHp(email, digitTelepon);
-        // if (!cocok) {
-        //     tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
-        //     return;
-        // }
+    try {
+        Pengguna pengguna = penggunaDao.findByEmail(email);
+        String hpDb = pengguna.getNoHp() != null
+                ? pengguna.getNoHp().replaceAll("[\\s-]", "").replaceFirst("^(\\+62|62)", "0")
+                : "";
+        String hpInput = digitTelepon.replaceFirst("^(\\+62|62)", "0");
+
+        if (!hpDb.equals(hpInput)) {
+            tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
+            return;
+        }
+    } catch (DataTidakDitemukanException e) {
+        tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
+        return;
+    } catch (SQLException e) {
+        e.printStackTrace();
+        tampilkanError("Gagal memverifikasi akun ke database.");
+        return;
+    }
 
         emailTerverifikasi = email;
         akunTerverifikasiLabel.setText("Akun terverifikasi: " + emailTerverifikasi);
@@ -180,8 +200,21 @@ public class LupaPasswordController {
             return;
         }
 
-        // TODO: Sambungkan ke AuthService setelah branch service di-merge:
-        // authService.resetPassword(emailTerverifikasi, passwordBaru);
+    try {
+        Pengguna pengguna = penggunaDao.findByEmail(emailTerverifikasi);
+        pengguna.setPassword(passwordBaru);
+        if (!penggunaDao.update(pengguna)) {
+            tampilkanError("Gagal memperbarui password. Silakan coba lagi.");
+            return;
+        }
+    } catch (DataTidakDitemukanException e) {
+        tampilkanError(e.getMessage());
+        return;
+    } catch (SQLException e) {
+        e.printStackTrace();
+        tampilkanError("Terjadi kesalahan koneksi database saat menyimpan password.");
+        return;
+    }
 
         simpanButton.setDisable(true);
         tampilkanInfo("Password berhasil diperbarui! Mengalihkan ke halaman Masuk...");
