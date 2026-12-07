@@ -295,9 +295,12 @@ public class HousekeepingKamarCheckoutController {
             }
 
             semuaBaris.sort(Comparator
-                    .comparing((BarisCheckout b) -> b.sudahSiap)
-                    .thenComparing(b -> b.sedangDibersihkan)
-                    .thenComparing(b -> b.waktuCheckout, Comparator.nullsLast(Comparator.naturalOrder())));
+                .comparing((BarisCheckout b) -> b.sudahSiap)
+                .thenComparing((BarisCheckout b) -> b.sedangDibersihkan)
+                .thenComparing(
+                        (BarisCheckout b) -> b.waktuCheckout,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                ));
 
             for (BarisCheckout b : semuaBaris) {
                 if (!b.sudahSiap) {
