@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="900.0" prefWidth="1440.0" style="-fx-background-color: #F7F3E9;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuPembayaranController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-tamu.fxml"/>
+    </left>
+
+    <center>
+        <VBox VBox.vgrow="ALWAYS">
+
+            <HBox alignment="CENTER_LEFT" maxHeight="68.0" minHeight="68.0" prefHeight="68.0" spacing="16.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="32.0"/>
+                </padding>
+
+                <Button fx:id="btnToggleSidebar" mnemonicParsing="false" onAction="#toggleSidebar"
+                        style="-fx-background-color: transparent; -fx-font-size: 18px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="☰"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnNotifikasi" mnemonicParsing="false"
+                        style="-fx-background-color: transparent; -fx-font-size: 16px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="🔔"/>
+
+                <HBox alignment="CENTER_RIGHT" maxHeight="42.0" spacing="10.0" style="-fx-cursor: hand;">
+                    <StackPane maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" prefHeight="36.0" prefWidth="36.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 18;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" preserveRatio="true"/>
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tamu"/>
+                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 11px; -fx-text-fill: #5C554D;" text="Member"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #F7F3E9;" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="22.0">
+                        <padding>
+                            <Insets bottom="36.0" left="36.0" right="36.0" top="26.0"/>
+                        </padding>
+
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Pembayaran"/>
+                                <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="Selesaikan pembayaran sebelum batas waktu agar reservasi tidak dibatalkan."/>
+                            </VBox>
+
+                            <HBox alignment="CENTER" spacing="8.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-border-color: #E5DDD0; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 8 14;">
+                                <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="🕒"/>
+                                <Label fx:id="lblSisaWaktu" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Sisa waktu 23:41:08"/>
+                            </HBox>
+                        </HBox>
+
+                        <HBox alignment="TOP_LEFT" spacing="22.0">
+
+                            <VBox spacing="20.0" HBox.hgrow="ALWAYS">
+
+                                <VBox spacing="14.0" styleClass="card"
+                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14;">
+                                    <padding>
+                                        <Insets bottom="22.0" left="24.0" right="24.0" top="22.0"/>
+                                    </padding>
+
+                                    <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Metode Pembayaran"/>
+
+                                    <fx:define>
+                                        <ToggleGroup fx:id="groupMetodePembayaran"/>
+                                    </fx:define>
+
+                                    <HBox fx:id="cardMetodeBCA" alignment="CENTER_LEFT" onMouseClicked="#klikCardBCA" spacing="14.0"
+                                          style="-fx-background-color: #FAF6F0; -fx-border-color: #5B3A28; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-background-radius: 10; -fx-cursor: hand;">
+                                        <padding>
+                                            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0"/>
+                                        </padding>
+
+                                        <RadioButton fx:id="rbBCA" mnemonicParsing="false" onAction="#pilihMetodePembayaran" selected="true" toggleGroup="$groupMetodePembayaran"/>
+
+                                        <StackPane maxHeight="34.0" maxWidth="34.0" minHeight="34.0" minWidth="34.0" prefHeight="34.0" prefWidth="34.0"
+                                                   style="-fx-background-color: #F2EBE1; -fx-background-radius: 8;">
+                                            <Label style="-fx-font-size: 15px; -fx-text-fill: #5B3A28;" text="🏦"/>
+                                        </StackPane>
+
+                                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                            <Label style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Transfer Bank BCA"/>
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="No. Rek 123 456 7890 · a.n. Umah Hewika"/>
+                                        </VBox>
+                                    </HBox>
+
+                                    <HBox fx:id="cardMetodeMandiri" alignment="CENTER_LEFT" onMouseClicked="#klikCardMandiri" spacing="14.0"
+                                          style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-cursor: hand;">
+                                        <padding>
+                                            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0"/>
+                                        </padding>
+
+                                        <RadioButton fx:id="rbMandiri" mnemonicParsing="false" onAction="#pilihMetodePembayaran" toggleGroup="$groupMetodePembayaran"/>
+
+                                        <StackPane maxHeight="34.0" maxWidth="34.0" minHeight="34.0" minWidth="34.0" prefHeight="34.0" prefWidth="34.0"
+                                                   style="-fx-background-color: #F6F2EC; -fx-background-radius: 8;">
+                                            <Label style="-fx-font-size: 15px; -fx-text-fill: #5B3A28;" text="🏦"/>
+                                        </StackPane>
+
+                                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                            <Label style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Transfer Bank Mandiri"/>
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="No. Rek 140 000 987 6543 · a.n. Umah Hewika"/>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox spacing="16.0" styleClass="card"
+                                      style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14;">
+                                    <padding>
+                                        <Insets bottom="22.0" left="24.0" right="24.0" top="22.0"/>
+                                    </padding>
+
+                                    <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Unggah Bukti Pembayaran"/>
+
+                                    <VBox fx:id="boxDropzone" alignment="CENTER" minHeight="165.0" onMouseClicked="#pilihBukti" spacing="8.0"
+                                          style="-fx-background-color: #F9F5EE; -fx-border-color: #D8CCBC; -fx-border-style: dashed; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-cursor: hand;">
+                                        <padding>
+                                            <Insets bottom="24.0" left="20.0" right="20.0" top="24.0"/>
+                                        </padding>
+
+                                        <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0" prefHeight="40.0" prefWidth="40.0"
+                                                   style="-fx-background-color: #EFE7DA; -fx-background-radius: 10;">
+                                            <Label style="-fx-font-size: 17px; -fx-text-fill: #5B3A28;" text="📄"/>
+                                        </StackPane>
+
+                                        <Label style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Unggah bukti pembayaran"/>
+                                        <Label style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;" text="JPG, PNG atau PDF · maks. 5 MB"/>
+                                    </VBox>
+
+                                    <HBox fx:id="boxFileTerpilih" alignment="CENTER_LEFT" managed="false" spacing="12.0" visible="false"
+                                          style="-fx-background-color: #FAF7F2; -fx-border-color: #E6DDD0; -fx-border-radius: 10; -fx-background-radius: 10;">
+                                        <padding>
+                                            <Insets bottom="12.0" left="14.0" right="14.0" top="12.0"/>
+                                        </padding>
+
+                                        <StackPane maxHeight="34.0" maxWidth="34.0" minHeight="34.0" minWidth="34.0" prefHeight="34.0" prefWidth="34.0"
+                                                   style="-fx-background-color: #EFE7DA; -fx-background-radius: 8;">
+                                            <Label style="-fx-font-size: 14px; -fx-text-fill: #5B3A28;" text="📄"/>
+                                        </StackPane>
+
+                                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                            <Label fx:id="lblNamaFileBukti" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="bukti-transfer-RVS0012.jpg"/>
+                                            <Label fx:id="lblInfoFileBukti" style="-fx-font-size: 11px; -fx-text-fill: #7A7269;" text="1,2 MB · siap diunggah"/>
+                                        </VBox>
+
+                                        <Button fx:id="btnHapusBukti" mnemonicParsing="false" onAction="#hapusBukti"
+                                                style="-fx-background-color: transparent; -fx-font-size: 14px; -fx-text-fill: #B71C1C; -fx-cursor: hand;"
+                                                text="🗑"/>
+                                    </HBox>
+
+                                    <Label fx:id="lblPesanStatus" managed="false" style="-fx-font-size: 12px; -fx-text-fill: #B71C1C;" visible="false" wrapText="true"/>
+                                </VBox>
+                            </VBox>
+
+                            <VBox maxWidth="400.0" minWidth="350.0" prefWidth="375.0" spacing="16.0" styleClass="card"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14;">
+                                <padding>
+                                    <Insets bottom="22.0" left="22.0" right="22.0" top="22.0"/>
+                                </padding>
+
+                                <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Ringkasan Reservasi"/>
+
+                                <StackPane maxHeight="165.0" minHeight="165.0" prefHeight="165.0"
+                                           style="-fx-background-color: #E6D7C3; -fx-background-radius: 10;">
+                                    <ImageView fx:id="imgFotoKamar" fitHeight="165.0" fitWidth="330.0" preserveRatio="false"/>
+                                </StackPane>
+
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                        <Label fx:id="lblNamaKamar" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Kamar Deluxe"/>
+                                        <Label fx:id="lblInfoNomorKamar" style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;" text="Nomor kamar ditetapkan otomatis"/>
+                                    </VBox>
+
+                                    <HBox alignment="CENTER" spacing="5.0"
+                                          style="-fx-background-color: #E8F2E8; -fx-background-radius: 12; -fx-padding: 4 10;">
+                                        <Circle fill="#4E8D4E" radius="3.5"/>
+                                        <Label fx:id="lblBadgeKetersediaan" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E;" text="Tersedia"/>
+                                    </HBox>
+                                </HBox>
+
+                                <Separator/>
+
+                                <VBox spacing="10.0">
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;" text="Check-in"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblCheckin" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="-"/>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;" text="Check-out"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblCheckout" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="-"/>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;" text="Tamu"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblJumlahTamu" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="-"/>
+                                    </HBox>
+                                </VBox>
+
+                                <Separator/>
+
+                                <VBox spacing="10.0">
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label fx:id="lblRincianMalam" style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;" text="Rp 0 × 1 malam"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblSubtotal" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Rp 0"/>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label fx:id="lblLabelDiskon" style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;" text="Diskon Member (0%)"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblDiskon" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #7A7269;" text="- Rp 0"/>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT">
+                                        <Label style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Total"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblTotalTagihan" style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Rp 0"/>
+                                    </HBox>
+                                </VBox>
+
+                                <Button fx:id="btnKirimPembayaran" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#kirimPembayaran"
+                                        style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 12 20; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;"
+                                        text="Kirim Bukti Pembayaran"/>
+                            </VBox>
+                        </HBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="900.0" prefWidth="1440.0" style="-fx-background-color: #F7F3E9;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuReservasiSayaController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-tamu.fxml"/>
+    </left>
+
+    <center>
+        <VBox VBox.vgrow="ALWAYS">
+
+            <HBox alignment="CENTER_LEFT" maxHeight="68.0" minHeight="68.0" prefHeight="68.0" spacing="16.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="32.0"/>
+                </padding>
+
+                <Button fx:id="btnToggleSidebar" mnemonicParsing="false" onAction="#toggleSidebar"
+                        style="-fx-background-color: transparent; -fx-font-size: 18px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="☰"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnNotifikasi" mnemonicParsing="false"
+                        style="-fx-background-color: transparent; -fx-font-size: 16px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                        text="🔔"/>
+
+                <HBox alignment="CENTER_RIGHT" maxHeight="42.0" spacing="10.0" style="-fx-cursor: hand;">
+                    <StackPane maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" prefHeight="36.0" prefWidth="36.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 18;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" preserveRatio="true"/>
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tamu"/>
+                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 11px; -fx-text-fill: #5C554D;" text="Member"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #F7F3E9;" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="20.0">
+                        <padding>
+                            <Insets bottom="36.0" left="36.0" right="36.0" top="26.0"/>
+                        </padding>
+
+                        <VBox spacing="4.0">
+                            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Reservasi Saya"/>
+                            <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="Pantau status reservasi dan pembayaranmu."/>
+                        </VBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <fx:define>
+                                <ToggleGroup fx:id="groupFilterStatus"/>
+                            </fx:define>
+
+                            <ToggleButton fx:id="btnFilterSemua" mnemonicParsing="false" onAction="#filterStatus" selected="true"
+                                        style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px;                             -fx-font-weight: bold; -fx-cursor: hand;"
+                                        text="Semua" toggleGroup="$groupFilterStatus"/>
+
+                            <ToggleButton fx:id="btnFilterMenunggu" mnemonicParsing="false" onAction="#filterStatus"
+                                        style="-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius:                             20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;"
+                                        text="Menunggu Pembayaran" toggleGroup="$groupFilterStatus"/>
+
+                            <ToggleButton fx:id="btnFilterDikonfirmasi" mnemonicParsing="false" onAction="#filterStatus"
+                                        style="-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius:                             20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;"
+                                        text="Dikonfirmasi" toggleGroup="$groupFilterStatus"/>
+
+                            <ToggleButton fx:id="btnFilterBerlangsung" mnemonicParsing="false" onAction="#filterStatus"
+              style="-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;"
+              text="Berlangsung" toggleGroup="$groupFilterStatus"/>
+                        </HBox>
+
+                        <VBox fx:id="boxKosong" alignment="CENTER" managed="false" spacing="10.0" styleClass="card" visible="false">
+                            <padding>
+                                <Insets bottom="40.0" left="24.0" right="24.0" top="40.0"/>
+                            </padding>
+                            <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Belum ada reservasi aktif"/>
+                            <Label style="-fx-font-size: 12.5px; -fx-text-fill: #5C554D;" text="Reservasi yang sedang berjalan akan muncul di halaman ini."/>
+                        </VBox>
+
+                        <VBox fx:id="vboxDaftarReservasi" spacing="14.0">
+                            <HBox alignment="CENTER_LEFT" spacing="18.0" styleClass="card"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #EAE2D6; -fx-border-radius: 12;">
+                                <padding>
+                                    <Insets bottom="16.0" left="18.0" right="22.0" top="16.0"/>
+                                </padding>
+
+                                <StackPane maxHeight="88.0" maxWidth="135.0" minHeight="88.0" minWidth="135.0" prefHeight="88.0" prefWidth="135.0"
+                                           style="-fx-background-color: #E6D7C3; -fx-background-radius: 8;">
+                                    <ImageView fitHeight="88.0" fitWidth="135.0" preserveRatio="false"/>
+                                </StackPane>
+
+                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                        <Label style="-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #5C554D;" text="RVS-0012"/>
+                                        <HBox alignment="CENTER" spacing="5.0" styleClass="badge"
+                                              style="-fx-background-color: #F7EFE0; -fx-background-radius: 12; -fx-padding: 3 10;">
+                                            <Circle fill="#B99A62" radius="3.5"/>
+                                            <Label style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #8C6D32;" text="Menunggu Verifikasi"/>
+                                        </HBox>
+                                    </HBox>
+
+                                    <Label style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Deluxe · Kamar 202"/>
+
+                                    <HBox alignment="CENTER_LEFT" spacing="16.0">
+                                        <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="3 – 6 Nov 2026 · 3 malam"/>
+                                        <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="2 Tamu"/>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox alignment="CENTER_RIGHT" spacing="2.0">
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #5C554D;" text="Total"/>
+                                    <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Rp 1.755.000"/>
+                                </VBox>
+
+                                <Button mnemonicParsing="false" onAction="#lihatPembayaran"
+                                        style="-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;"
+                                        text="Lihat Detail"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="720.0" prefWidth="600.0"
+            style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0; -fx-padding: 16 22;">
+            <VBox spacing="2.0">
+                <Label fx:id="lblDialogJudul"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                       text="Bukti Transfer · RVS-0012"/>
+                <Label fx:id="lblDialogSubjudul"
+                       style="-fx-font-size: 12px; -fx-text-fill: #7A7269;"
+                       text="Andi Pratama · Rp 1.755.000"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button fx:id="btnTutupDialog" mnemonicParsing="false"
+                    style="-fx-background-color: #F7F3E9; -fx-border-color: #E6DDD0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 6 10; -fx-cursor: hand;">
+                <graphic>
+                    <SVGPath content="M15.4163 4.58325L4.58301 15.4164 M4.58301 4.58325L15.4163 15.4164"
+                             fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeWidth="1.5"/>
+                </graphic>
+            </Button>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToHeight="true" fitToWidth="true"
+                    style="-fx-background-color: #F7F3E9; -fx-background: #F7F3E9; -fx-border-width: 0;">
+            <content>
+                <StackPane alignment="CENTER" style="-fx-background-color: #F7F3E9; -fx-padding: 20;">
+                    <StackPane style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #E2D9CB; -fx-border-radius: 12; -fx-padding: 12;">
+                        <ImageView fx:id="imgBuktiFull" fitWidth="480.0" pickOnBounds="true" preserveRatio="true"/>
+                        <Label fx:id="lblDialogKosong" managed="false"
+                               style="-fx-font-size: 12.5px; -fx-text-fill: #8C8277; -fx-padding: 40;"
+                               text="Gambar bukti transfer tidak tersedia." visible="false"/>
+                    </StackPane>
+                </StackPane>
+            </content>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1 0 0 0; -fx-padding: 14 22;">
+            <Label fx:id="lblDialogInfoWaktu"
+                   style="-fx-font-size: 12px; -fx-text-fill: #7A7269;"
+                   text="BCA · 27 Okt 2026, 10.42"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button fx:id="btnDialogUnduh" mnemonicParsing="false"
+                    style="-fx-background-color: #FFFFFF; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                    text="Unduh Bukti">
+                <graphic>
+                    <Group>
+                        <SVGPath content="M4.47396 12.9734C3.37146 12.9734 2.82313 12.9733 2.47896 12.6292C2.1348 12.285 2.14063 11.7367 2.14063 10.64V3.34835C2.14063 2.25752 2.14063 1.71502 2.47896 1.37668C2.81146 1.03252 3.35396 1.02668 4.45063 1.01502L5.7573 1.00335C6.52146 0.997517 6.90646 0.991684 7.18646 1.16085C7.3498 1.25807 7.48202 1.38835 7.58313 1.55168C7.75813 1.83168 7.75813 2.21668 7.75813 2.98085C7.75813 3.73918 7.75813 4.11835 7.9273 4.39835C8.02452 4.5578 8.1548 4.68807 8.31813 4.78918C8.59813 4.96418 8.9773 4.96418 9.73563 4.96418C10.494 4.96418 10.8731 4.96418 11.1531 5.12752C11.3126 5.22863 11.4429 5.35891 11.544 5.51835C11.719 5.79835 11.719 6.17752 11.719 6.93585V9.47335C11.719 11.1184 11.719 11.9467 11.1998 12.46C10.6865 12.9734 9.85813 12.9734 8.21313 12.9734H4.47396Z"
+                                 fill="#5B3A28" opacity="0.2"/>
+                        <SVGPath content="M11.7131 7.01166V5.9675C11.7131 5.23833 11.7131 4.87666 11.579 4.55C11.4448 4.22333 11.1765 3.96666 10.6573 3.45916L9.96312 2.78833L9.23979 2.065C8.73229 1.5575 8.48146 1.30666 8.16062 1.1725C7.83979 1.03833 7.47813 1.03833 6.76646 1.03833H5.64062C3.98979 1.03833 3.16729 1.03833 2.65396 1.55166C2.14063 2.065 2.14062 2.89333 2.14062 4.53833V9.47333C2.14062 11.1183 2.14063 11.9467 2.65396 12.46C3.16729 12.9733 3.98979 12.9733 5.64062 12.9733H6.41646"
+                                 fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="0.9"/>
+                        <SVGPath content="M7.6416 1.3418V2.78263C7.6416 3.8793 7.6416 4.43346 7.97993 4.7718C8.31827 5.11013 8.87243 5.11596 9.9691 5.11596H11.4158M9.36827 11.3226C9.36827 10.4651 10.4824 10.401 10.4824 9.49096C10.4824 8.91346 9.98077 8.4468 9.36827 8.4468C8.74993 8.4468 8.24827 8.91346 8.24827 9.49096"
+                                 fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="0.9"/>
+                        <SVGPath content="M9.60141 12.9501C9.60141 13.0128 9.57652 13.0729 9.53221 13.1172C9.48791 13.1615 9.42781 13.1864 9.36516 13.1864C9.3025 13.1864 9.24241 13.1615 9.1981 13.1172C9.1538 13.0729 9.12891 13.0128 9.12891 12.9501C9.12891 12.8875 9.1538 12.8274 9.1981 12.7831C9.24241 12.7388 9.3025 12.7139 9.36516 12.7139C9.42781 12.7139 9.48791 12.7388 9.53221 12.7831C9.57652 12.8274 9.60141 12.8875 9.60141 12.9501Z"
+                                 fill="#5B3A28" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="0.9"/>
+                    </Group>
+                </graphic>
+            </Button>
+
+            <Button fx:id="btnDialogSelesai" mnemonicParsing="false"
+                    style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 8 20; -fx-font-size: 12px; -fx-font-weight: bold; -fx-cursor: hand;"
+                    text="Tutup"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

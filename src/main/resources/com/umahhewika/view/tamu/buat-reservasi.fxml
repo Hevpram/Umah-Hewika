@@ -26,7 +26,7 @@
 <BorderPane prefHeight="900.0" prefWidth="1440.0" styleClass="page-bg"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.umahhewika.controller.tamu.BuatReservasiController">
+            fx:controller="com.umahhewika.controller.tamu.TamuBuatReservasiController">
 
     <stylesheets>
         <URL value="@../../css/app.css"/>
@@ -86,8 +86,8 @@
                                  fill="TRANSPARENT" scaleX="0.72" scaleY="0.72" stroke="#6B5344" strokeLineCap="ROUND" strokeWidth="1.8"/>
                     </StackPane>
                     <VBox alignment="CENTER_LEFT" spacing="1.0">
-                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2E241F;" text="Sarah Wijaya"/>
-                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 11px; -fx-text-fill: #8C7D70;" text="Member Gold"/>
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2E241F;" text="Tamu"/>
+                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 11px; -fx-text-fill: #8C7D70;" text="Reguler"/>
                     </VBox>
                     <SVGPath content="M6 9l6 6 6-6" fill="TRANSPARENT" scaleX="0.7" scaleY="0.7" stroke="#8C7D70" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="2.0"/>
                 </HBox>
@@ -246,29 +246,116 @@
                                     <!-- Permintaan Khusus -->
                                     <VBox spacing="6.0">
                                         <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Permintaan Khusus (opsional)"/>
-                                        <HBox prefHeight="88.0" styleClass="textarea-wrapper">
+                                        <HBox prefHeight="80.0" styleClass="textarea-wrapper">
                                             <TextArea fx:id="txtPermintaanKhusus"
                                                       promptText="Contoh: Mohon kamar di lantai atas dengan view sawah, check-in sekitar pukul 15.00."
                                                       styleClass="clean-textarea" wrapText="true" HBox.hgrow="ALWAYS"/>
                                         </HBox>
                                     </VBox>
 
-                                    <!-- Kode Promo -->
-                                    <VBox spacing="6.0">
-                                        <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Kode Promo"/>
-                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0"
-                                                  styleClass="input-wrapper" HBox.hgrow="ALWAYS">
-                                                <SVGPath content="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01"
-                                                         fill="TRANSPARENT" scaleX="0.75" scaleY="0.75" stroke="#8C7D70" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
-                                                <TextField fx:id="txtKodePromo" promptText="Masukkan kode promo" styleClass="clean-field" HBox.hgrow="ALWAYS"/>
+                                    <!-- Voucher Member & Kode Promo -->
+                                    <GridPane hgap="18.0" vgap="14.0">
+                                        <columnConstraints>
+                                            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                                            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                                        </columnConstraints>
+                                        <rowConstraints>
+                                            <RowConstraints vgrow="SOMETIMES"/>
+                                        </rowConstraints>
+
+                                        <!-- Pilih Voucher Member -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Voucher Member (Tersedia)"/>
+                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0" styleClass="input-wrapper">
+                                                <ComboBox fx:id="cmbVoucherMember" maxWidth="1.7976931348623157E308" onAction="#hitungUlangRingkasan"
+                                                          promptText="Tanpa voucher" styleClass="clean-combo" HBox.hgrow="ALWAYS"/>
                                             </HBox>
-                                            <Button fx:id="btnTerapkanPromo" maxHeight="42.0" minHeight="42.0" mnemonicParsing="false"
-                                                    onAction="#terapkanPromo" prefHeight="42.0" prefWidth="112.0" styleClass="btn-outline" text="Terapkan"/>
-                                        </HBox>
-                                        <Label fx:id="lblStatusPromo" managed="false" style="-fx-font-size: 12px; -fx-text-fill: #2E7D32;" visible="false"/>
-                                    </VBox>
+                                        </VBox>
+
+                                        <!-- Kode Promo -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Kode Promo (opsional)"/>
+                                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0"
+                                                      styleClass="input-wrapper" HBox.hgrow="ALWAYS">
+                                                    <TextField fx:id="txtKodePromo" promptText="Masukkan kode promo" styleClass="clean-field" HBox.hgrow="ALWAYS"/>
+                                                </HBox>
+                                                <Button fx:id="btnTerapkanPromo" maxHeight="42.0" minHeight="42.0" mnemonicParsing="false"
+                                                        onAction="#terapkanPromo" prefHeight="42.0" prefWidth="96.0" styleClass="btn-outline" text="Terapkan"/>
+                                            </HBox>
+                                        </VBox>
+                                    </GridPane>
+                                    <Label fx:id="lblStatusPromo" managed="false" style="-fx-font-size: 12px; -fx-text-fill: #2E7D32;" visible="false"/>
                                 </VBox>
+
+                                <!-- KARTU 3: PEMBAYARAN & BUKTI TRANSFER -->
+                                <VBox spacing="18.0" styleClass="card-box">
+                                    <padding>
+                                        <Insets bottom="24.0" left="24.0" right="24.0" top="22.0"/>
+                                    </padding>
+
+                                    <Label style="-fx-text-fill: #2C221E;" text="Pembayaran &amp; Bukti Transfer">
+                                        <font>
+                                            <Font name="Georgia Bold" size="18.0"/>
+                                        </font>
+                                    </Label>
+
+                                    <GridPane hgap="18.0" vgap="16.0">
+                                        <columnConstraints>
+                                            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                                            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                                        </columnConstraints>
+                                        <rowConstraints>
+                                            <RowConstraints vgrow="SOMETIMES"/>
+                                            <RowConstraints vgrow="SOMETIMES"/>
+                                            <RowConstraints vgrow="SOMETIMES"/>
+                                        </rowConstraints>
+
+                                        <!-- Metode Pembayaran -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Metode Pembayaran"/>
+                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0" styleClass="input-wrapper">
+                                                <ComboBox fx:id="cmbMetodePembayaran" maxWidth="1.7976931348623157E308"
+                                                          promptText="Pilih metode" styleClass="clean-combo" HBox.hgrow="ALWAYS"/>
+                                            </HBox>
+                                        </VBox>
+
+                                        <!-- Nama Pengirim -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Nama Pengirim"/>
+                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0" styleClass="input-wrapper">
+                                                <TextField fx:id="txtNamaPengirim" promptText="Nama sesuai rekening / e-wallet" styleClass="clean-field" HBox.hgrow="ALWAYS"/>
+                                            </HBox>
+                                        </VBox>
+
+                                        <!-- Bank / E-Wallet Pengirim -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Bank / E-Wallet Pengirim"/>
+                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0" styleClass="input-wrapper">
+                                                <TextField fx:id="txtBankPengirim" promptText="Contoh: BCA / Mandiri / QRIS" styleClass="clean-field" HBox.hgrow="ALWAYS"/>
+                                            </HBox>
+                                        </VBox>
+
+                                        <!-- No. Rekening & Referensi -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="No. Rekening / Referensi"/>
+                                            <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" spacing="10.0" styleClass="input-wrapper">
+                                                <TextField fx:id="txtNoReferensi" promptText="Nomor rekening atau referensi" styleClass="clean-field" HBox.hgrow="ALWAYS"/>
+                                            </HBox>
+                                        </VBox>
+
+                                        <!-- Unggah Bukti Transfer -->
+                                        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A3E36;" text="Bukti Transfer (JPG, PNG, atau PDF maks. 5 MB)"/>
+                                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                                <Button fx:id="btnPilihBukti" maxHeight="42.0" minHeight="42.0" mnemonicParsing="false"
+                                                        onAction="#pilihFileBukti" prefHeight="42.0" prefWidth="150.0" styleClass="btn-outline" text="Pilih File Bukti"/>
+                                                <Label fx:id="lblNamaFileBukti" style="-fx-font-size: 12.5px; -fx-text-fill: #7D6F63;" text="Belum ada file dipilih (opsional saat buat reservasi)"/>
+                                            </HBox>
+                                        </VBox>
+                                    </GridPane>
+                                </VBox>
+
                             </VBox>
 
                             <!-- ==================== KOLOM KANAN (RINGKASAN RESERVASI) ==================== -->
@@ -331,14 +418,14 @@
                                 <!-- Rincian Harga -->
                                 <VBox spacing="10.0">
                                     <HBox alignment="CENTER_LEFT">
-                                        <Label fx:id="lblRumusHarga" style="-fx-font-size: 12.5px; -fx-text-fill: #7D6F63;" text="Rp 650.000 × 3 malam"/>
+                                        <Label fx:id="lblRumusHarga" style="-fx-font-size: 12.5px; -fx-text-fill: #7D6F63;" text="Rp 0 × 1 malam"/>
                                         <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblSubtotal" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #2E241F;" text="Rp 1.950.000"/>
+                                        <Label fx:id="lblSubtotal" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #2E241F;" text="Rp 0"/>
                                     </HBox>
                                     <HBox fx:id="rowDiskon" alignment="CENTER_LEFT">
-                                        <Label fx:id="lblKeteranganDiskon" style="-fx-font-size: 12.5px; -fx-text-fill: #7D6F63;" text="Diskon Member Gold (10%)"/>
+                                        <Label fx:id="lblKeteranganDiskon" style="-fx-font-size: 12.5px; -fx-text-fill: #7D6F63;" text="Diskon Voucher / Promo"/>
                                         <Region HBox.hgrow="ALWAYS"/>
-                                        <Label fx:id="lblNilaiDiskon" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;" text="- Rp 195.000"/>
+                                        <Label fx:id="lblNilaiDiskon" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;" text="- Rp 0"/>
                                     </HBox>
                                 </VBox>
 
@@ -348,13 +435,16 @@
                                 <HBox alignment="CENTER_LEFT">
                                     <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2C221E;" text="Total"/>
                                     <Region HBox.hgrow="ALWAYS"/>
-                                    <Label fx:id="lblTotalHarga" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2C221E;" text="Rp 1.755.000"/>
+                                    <Label fx:id="lblTotalHarga" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2C221E;" text="Rp 0"/>
                                 </HBox>
 
-                                <!-- Tombol Lanjut ke Pembayaran -->
+                                <!-- Label Pesan Error / Info -->
+                                <Label fx:id="lblPesanForm" managed="false" wrapText="true" style="-fx-font-size: 12px; -fx-text-fill: #C62828;" visible="false"/>
+
+                                <!-- Tombol Kirim Reservasi -->
                                 <Button fx:id="btnLanjutPembayaran" maxHeight="46.0" maxWidth="1.7976931348623157E308" minHeight="46.0"
                                         mnemonicParsing="false" onAction="#lanjutKePembayaran" prefHeight="46.0" styleClass="btn-primary"
-                                        text="Lanjut ke Pembayaran">
+                                        text="Konfirmasi &amp; Kirim Reservasi">
                                     <VBox.margin>
                                         <Insets top="4.0"/>
                                     </VBox.margin>
