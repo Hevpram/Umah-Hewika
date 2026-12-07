@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="820.0" prefWidth="1360.0" styleClass="page-root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuRiwayatController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/components.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-tamu.fxml" />
+    </left>
+
+    <center>
+        <VBox styleClass="page-root" VBox.vgrow="ALWAYS">
+
+            <!-- APP BAR -->
+            <HBox alignment="CENTER_LEFT" maxHeight="72.0" minHeight="72.0" prefHeight="72.0" spacing="20.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="28.0" />
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" prefWidth="380.0" spacing="10.0"
+                      style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-radius: 999px; -fx-padding: 0 16 0 16;">
+                    <SVGPath content="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+                             fill="TRANSPARENT" scaleX="0.72" scaleY="0.72" stroke="#5C554D" strokeLineCap="ROUND" strokeWidth="1.8" />
+                    <TextField fx:id="txtCariRiwayat" promptText="Cari kode reservasi atau kamar..." HBox.hgrow="ALWAYS"
+                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                           style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px;">
+                    <SVGPath content="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
+                             fill="TRANSPARENT" scaleX="0.82" scaleY="0.82" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.7" />
+                </StackPane>
+
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-width: 2; -fx-border-radius: 999px;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" />
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tamu" />
+                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Tamu Reguler" />
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <!-- BODY -->
+            <ScrollPane fitToWidth="true" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="22.0" style="-fx-background-color: #F7F3E9; -fx-padding: 28 28 32 28;">
+
+                        <!-- Greeting -->
+                        <VBox spacing="6.0">
+                            <Label styleClass="page-title" text="Riwayat Menginap" />
+                            <Label styleClass="page-subtitle"
+                                   text="Catatan kunjungan Anda di Umah Hewika yang telah selesai (check-out)." />
+                        </VBox>
+
+                        <Label fx:id="lblPesan" managed="false" visible="false" wrapText="true" />
+
+                        <!-- RINGKASAN STAT -->
+                        <HBox spacing="18.0">
+                            <HBox alignment="CENTER_LEFT" spacing="16.0" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 18 22 18 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0"
+                                           style="-fx-background-color: #4A6B4A; -fx-background-radius: 999px;">
+                                    <SVGPath content="M20 6L9 17l-5-5"
+                                             fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="2.0" />
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Kunjungan Selesai" />
+                                    <Label fx:id="lblTotalKunjungan"
+                                           style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="0" />
+                                </VBox>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="16.0" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 18 22 18 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0"
+                                           style="-fx-background-color: #B99A62; -fx-background-radius: 999px;">
+                                    <SVGPath content="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                                             fill="TRANSPARENT" scaleX="0.85" scaleY="0.85" stroke="#FFFFFF" strokeLineCap="ROUND" strokeWidth="1.8" />
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Total Malam Menginap" />
+                                    <Label fx:id="lblTotalMalam"
+                                           style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="0 malam" />
+                                </VBox>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="16.0" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 18 22 18 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0"
+                                           style="-fx-background-color: #5B3A28; -fx-background-radius: 999px;">
+                                    <SVGPath content="M2 7h20v12H2V7zM16 13h2"
+                                             fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeWidth="1.8" />
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Total Pengeluaran" />
+                                    <Label fx:id="lblTotalPengeluaran"
+                                           style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;"
+                                           text="Rp0" />
+                                </VBox>
+                            </HBox>
+                        </HBox>
+
+                        <!-- TABEL RIWAYAT MENGINAP -->
+                        <VBox spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Label styleClass="h2" text="Daftar Kunjungan Selesai" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblJumlahBaris" styleClass="text-secondary" text="0 riwayat" />
+                            </HBox>
+
+                            <TableView fx:id="tblRiwayat" prefHeight="400.0">
+                                <columns>
+                                    <TableColumn fx:id="colKode" prefWidth="170.0" text="Kode Reservasi" />
+                                    <TableColumn fx:id="colKamar" prefWidth="210.0" text="Tipe &amp; Nomor Kamar" />
+                                    <TableColumn fx:id="colCheckin" prefWidth="130.0" text="Check-in" />
+                                    <TableColumn fx:id="colCheckout" prefWidth="130.0" text="Check-out" />
+                                    <TableColumn fx:id="colMalamTamu" prefWidth="130.0" text="Durasi / Tamu" />
+                                    <TableColumn fx:id="colTotal" prefWidth="150.0" text="Total Harga" />
+                                    <TableColumn fx:id="colStatus" prefWidth="130.0" text="Status" />
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                                <placeholder>
+                                    <Label styleClass="text-secondary"
+                                           text="Belum ada riwayat menginap yang selesai (check-out)." />
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>
