@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="820.0" prefWidth="1360.0" styleClass="page-root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.owner.OwnerJenisMemberController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/components.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-owner.fxml" />
+    </left>
+
+    <center>
+        <VBox styleClass="page-root" VBox.vgrow="ALWAYS">
+
+            <!-- APP BAR -->
+            <HBox alignment="CENTER_LEFT" maxHeight="72.0" minHeight="72.0" prefHeight="72.0" spacing="20.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="28.0" />
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" prefWidth="380.0" spacing="10.0"
+                      style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-radius: 999px; -fx-padding: 0 16 0 16;">
+                    <SVGPath content="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+                             fill="TRANSPARENT" scaleX="0.72" scaleY="0.72" stroke="#5C554D" strokeLineCap="ROUND" strokeWidth="1.8" />
+                    <TextField fx:id="txtCariJenis" promptText="Cari tingkatan atau benefit member..." HBox.hgrow="ALWAYS"
+                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                           style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px;">
+                    <SVGPath content="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
+                             fill="TRANSPARENT" scaleX="0.82" scaleY="0.82" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.7" />
+                </StackPane>
+
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-width: 2; -fx-border-radius: 999px;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" />
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Owner" />
+                        <Label fx:id="lblPeranTopbar" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Owner" />
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <!-- BODY -->
+            <ScrollPane fitToWidth="true" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="22.0" style="-fx-background-color: #F7F3E9; -fx-padding: 28 28 32 28;">
+
+                        <!-- Header + Aksi -->
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="page-title" text="Kelola Jenis Member" />
+                                <Label styleClass="page-subtitle" text="Atur tingkatan, syarat, biaya langganan, dan benefit kartu member." />
+                            </VBox>
+                            <Button onAction="#handleKembaliKartuMember" styleClass="btn-secondary" text="Daftar Kartu Member" />
+                            <Button onAction="#handleBukaFormTambah" styleClass="btn-primary" text="+ Tambah Tingkatan" />
+                        </HBox>
+
+                        <Label fx:id="lblPesan" managed="false" visible="false" wrapText="true" />
+
+                        <!-- PRATINJAU KARTU -->
+                        <VBox spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 22 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <Label styleClass="h2" text="Pratinjau Kartu" />
+                            <FlowPane fx:id="gridPratinjauKartu" hgap="16.0" vgap="16.0" />
+                        </VBox>
+
+                        <!-- FORM CRUD JENIS MEMBER -->
+                        <VBox fx:id="boxFormJenis" managed="false" spacing="16.0" visible="false"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 22 24 22 24; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label fx:id="lblJudulForm" styleClass="h2" text="Tambah Tingkatan Member" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Button onAction="#handleTutupForm" styleClass="btn-secondary" text="Tutup" />
+                            </HBox>
+
+                            <GridPane hgap="16.0" vgap="14.0">
+                                <columnConstraints>
+                                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+                                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+                                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+                                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+                                </columnConstraints>
+                                <rowConstraints>
+                                    <RowConstraints />
+                                    <RowConstraints />
+                                </rowConstraints>
+
+                                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label styleClass="form-label" text="Nama Tingkatan *" />
+                                    <TextField fx:id="txtNamaJenis" promptText="Silver / Gold / Diamond" styleClass="input" />
+                                </VBox>
+                                <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label styleClass="form-label" text="Persen Diskon (%) *" />
+                                    <TextField fx:id="txtPersenDiskon" promptText="Contoh: 10" styleClass="input" />
+                                </VBox>
+                                <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                    <Label styleClass="form-label" text="Biaya Langganan (Rp) *" />
+                                    <TextField fx:id="txtBiaya" promptText="Contoh: 250000" styleClass="input" />
+                                </VBox>
+                                <VBox spacing="6.0" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                                    <Label styleClass="form-label" text="Kuota Voucher / Bulan *" />
+                                    <TextField fx:id="txtKuotaVoucher" promptText="Contoh: 4" styleClass="input" />
+                                </VBox>
+
+                                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.columnSpan="4" GridPane.rowIndex="1">
+                                    <Label styleClass="form-label" text="Benefit *" />
+                                    <TextArea fx:id="taBenefit" prefRowCount="2" promptText="Contoh: Sarapan gratis, 1x late check-out..." styleClass="input" />
+                                </VBox>
+                            </GridPane>
+
+                            <HBox alignment="CENTER_RIGHT" spacing="12.0">
+                                <Button onAction="#handleTutupForm" styleClass="btn-secondary" text="Batal" />
+                                <Button onAction="#handleSimpanJenis" styleClass="btn-primary" text="Simpan Tingkatan" />
+                            </HBox>
+                        </VBox>
+
+                        <!-- TABEL TINGKATAN MEMBER -->
+                        <VBox spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Label styleClass="h2" text="Tingkatan Member" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Button onAction="#handleLihatSemua" text="Lihat Semua"
+                                        style="-fx-background-color: transparent; -fx-text-fill: #5B3A28; -fx-font-weight: bold; -fx-font-size: 13px; -fx-underline: true; -fx-padding: 4 6 4 6; -fx-cursor: hand;" />
+                            </HBox>
+
+                            <TableView fx:id="tblJenisMember" prefHeight="360.0">
+                                <columns>
+                                    <TableColumn fx:id="colTingkatan" prefWidth="135.0" text="Tingkatan" />
+                                    <TableColumn fx:id="colKuota" prefWidth="165.0" text="Kuota Voucher" />
+                                    <TableColumn fx:id="colDiskon" prefWidth="85.0" text="Diskon" />
+                                    <TableColumn fx:id="colBiaya" prefWidth="130.0" text="Biaya" />
+                                    <TableColumn fx:id="colBenefit" prefWidth="210.0" text="Benefit" />
+                                    <TableColumn fx:id="colStatus" prefWidth="110.0" text="Status" />
+                                    <TableColumn fx:id="colAksi" prefWidth="195.0" text="Aksi" />
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                                <placeholder>
+                                    <Label styleClass="text-secondary" text="Belum ada tingkatan member yang tersimpan." />
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>

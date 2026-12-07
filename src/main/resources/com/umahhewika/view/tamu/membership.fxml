@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="820.0" prefWidth="1360.0" styleClass="page-root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.tamu.TamuMembershipController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css" />
+        <URL value="@../../css/components.css" />
+        <URL value="@../../css/layout.css" />
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-tamu.fxml" />
+    </left>
+
+    <center>
+        <VBox styleClass="page-root" VBox.vgrow="ALWAYS">
+
+            <!-- APP BAR (Mengikuti desain Figma Role · Tamu) -->
+            <HBox alignment="CENTER_LEFT" maxHeight="72.0" minHeight="72.0" prefHeight="72.0" spacing="20.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 0 0 1 0;">
+                <padding>
+                    <Insets left="28.0" right="28.0" />
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" maxHeight="42.0" minHeight="42.0" prefHeight="42.0" prefWidth="380.0" spacing="10.0"
+                      style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-radius: 999px; -fx-padding: 0 16 0 16;">
+                    <SVGPath content="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+                             fill="TRANSPARENT" scaleX="0.72" scaleY="0.72" stroke="#5C554D" strokeLineCap="ROUND" strokeWidth="1.8" />
+                    <TextField fx:id="txtCariVoucher" promptText="Cari kode atau promo voucher..." HBox.hgrow="ALWAYS"
+                               style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-font-size: 13px;" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                           style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px;">
+                    <SVGPath content="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
+                             fill="TRANSPARENT" scaleX="0.82" scaleY="0.82" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.7" />
+                </StackPane>
+
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                               style="-fx-background-color: #E6D7C3; -fx-background-radius: 999px; -fx-border-color: #E6D7C3; -fx-border-width: 2; -fx-border-radius: 999px;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" />
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar" style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tamu" />
+                        <Label fx:id="lblMemberTopbar" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Belum Member" />
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <!-- BODY -->
+            <ScrollPane fitToWidth="true" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="22.0" style="-fx-background-color: #F7F3E9; -fx-padding: 28 28 32 28;">
+
+                        <!-- Greeting -->
+                        <VBox spacing="6.0">
+                            <Label styleClass="page-title" text="Membership" />
+                            <Label styleClass="page-subtitle"
+                                   text="Kumpulkan malam menginap, kelola langganan, dan nikmati keuntungan member Umah Hewika." />
+                        </VBox>
+
+                        <Label fx:id="lblPesan" managed="false" visible="false" wrapText="true" />
+
+                        <!-- BARIS 1: KARTU MEMBER + PROGRES & STAT -->
+                        <HBox spacing="18.0">
+                            <!-- Member Card (440px, gradient dinamis di controller) -->
+                            <VBox fx:id="boxKartuMember" minHeight="290.0" prefWidth="440.0"
+                                  style="-fx-background-color: linear-gradient(to bottom right, #D8B45A, #8A6420); -fx-background-radius: 16px; -fx-padding: 26 28 24 28; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.10), 18, 0, 0, 4);">
+                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                    <ImageView fitHeight="28.0" fitWidth="150.0" pickOnBounds="true" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../../images/logo-putih.png" />
+                                        </image>
+                                    </ImageView>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <HBox alignment="CENTER" spacing="6.0"
+                                          style="-fx-background-color: rgba(255,255,255,0.22); -fx-background-radius: 999px; -fx-padding: 5 12 5 12;">
+                                        <SVGPath content="M2 15h12M13.5 9.5L14 10c.8 0 1.4-.6 1.4-1.4S14.8 7.2 14 7.2s-1.4.6-1.4 1.4c0 .4.2.7.4.9zm0 0l-.4 3.5c-.2 1.2-.5 2-2 2H4.9c-1.5 0-1.8-.8-2-2L2.5 9.5M8 4.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"
+                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.2" />
+                                        <Label fx:id="lblTierBadgeKartu"
+                                               style="-fx-text-fill: #F7F3E9; -fx-font-size: 11.5px; -fx-font-weight: bold;"
+                                               text="BELUM MEMBER" />
+                                    </HBox>
+                                </HBox>
+
+                                <Region VBox.vgrow="ALWAYS" />
+
+                                <Label fx:id="lblNomorKartu"
+                                       style="-fx-text-fill: #F7F3E9; -fx-font-size: 21px; -fx-font-weight: bold;"
+                                       text="Belum Terdaftar" />
+
+                                <HBox alignment="BOTTOM_LEFT" spacing="8.0" style="-fx-padding: 16 0 0 0;">
+                                    <VBox spacing="2.0">
+                                        <Label style="-fx-text-fill: rgba(247,243,233,0.82); -fx-font-size: 12px;"
+                                               text="Pemegang Kartu" />
+                                        <Label fx:id="lblPemegangKartu"
+                                               style="-fx-text-fill: #F7F3E9; -fx-font-size: 15.5px; -fx-font-weight: bold;"
+                                               text="-" />
+                                    </VBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <VBox alignment="CENTER_RIGHT" spacing="2.0">
+                                        <Label style="-fx-text-fill: rgba(247,243,233,0.82); -fx-font-size: 12px;"
+                                               text="Berlaku s/d" />
+                                        <Label fx:id="lblMasaBerlakuKartu"
+                                               style="-fx-text-fill: #F7F3E9; -fx-font-size: 14px; -fx-font-weight: bold;"
+                                               text="-" />
+                                    </VBox>
+                                </HBox>
+                            </VBox>
+
+                            <!-- Kartu Progres, Status & Stat Poin/Voucher -->
+                            <VBox spacing="14.0" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <Label fx:id="lblJudulProgres" styleClass="h2" text="Status &amp; Progres Membership" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="lblStatusLangganan" styleClass="badge, badge-check-out" text="Belum Terdaftar" />
+                                </HBox>
+
+                                <HBox alignment="BASELINE_LEFT" spacing="6.0">
+                                    <Label fx:id="lblJumlahMalam"
+                                           style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;"
+                                           text="0" />
+                                    <Label fx:id="lblTargetMalam" styleClass="text-secondary" text="/ 10 malam selesai" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="lblPeriodeLangganan" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;"
+                                           text="Belum ada langganan aktif." />
+                                </HBox>
+
+                                <ProgressBar fx:id="pbProgresTier" maxWidth="Infinity" prefHeight="10.0" progress="0.0"
+                                             style="-fx-accent: #B99A62;" />
+                                <Label fx:id="lblInfoProgres" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;"
+                                       text="Aktifkan paket member untuk mulai menikmati potongan harga dan voucher." />
+
+                                <HBox spacing="14.0">
+                                    <!-- Stat Poin -->
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0" HBox.hgrow="ALWAYS"
+                                          style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 16 18 16 18;">
+                                        <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0"
+                                                   style="-fx-background-color: #4A6B4A; -fx-background-radius: 999px;">
+                                            <SVGPath content="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                                                     fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.6" />
+                                        </StackPane>
+                                        <VBox spacing="2.0">
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Saldo Poin" />
+                                            <Label fx:id="lblSaldoPoin"
+                                                   style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                                   text="0" />
+                                            <Label fx:id="lblTanggalTerbit" style="-fx-font-size: 11.5px; -fx-text-fill: #4A6B4A;"
+                                                   text="Terbit: -" />
+                                        </VBox>
+                                    </HBox>
+
+                                    <!-- Stat Voucher Aktif -->
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0" HBox.hgrow="ALWAYS"
+                                          style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 16 18 16 18;">
+                                        <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0"
+                                                   style="-fx-background-color: #4A6B4A; -fx-background-radius: 999px;">
+                                            <SVGPath content="M20 12v10H4V12M2 7h20v5H2V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"
+                                                     fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.6" />
+                                        </StackPane>
+                                        <VBox spacing="2.0">
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Voucher Aktif" />
+                                            <Label fx:id="lblJumlahVoucherAktif"
+                                                   style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                                   text="0" />
+                                            <Label fx:id="lblRingkasanVoucher" style="-fx-font-size: 11.5px; -fx-text-fill: #4A6B4A;"
+                                                   text="0 total voucher" />
+                                        </VBox>
+                                    </HBox>
+                                </HBox>
+                            </VBox>
+                        </HBox>
+
+                        <!-- BARIS 2: TINGKATAN MEMBER (Dari JenisMemberDao) -->
+                        <VBox spacing="16.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Label styleClass="h2" text="Tingkatan Member" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblTierSaatIni"
+                                       style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;"
+                                       text="Tier kamu saat ini: Belum Member" />
+                            </HBox>
+
+                            <HBox fx:id="boxTingkatanMember" spacing="16.0" />
+                        </VBox>
+
+                        <!-- BARIS 3: DAFTAR / BAYAR / PERPANJANG LANGGANAN + KEUNTUNGAN -->
+                        <HBox spacing="18.0">
+                            <!-- Form Daftar & Perpanjang Langganan -->
+                            <VBox prefWidth="480.0" spacing="12.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <Label styleClass="h2" text="Aktivasi &amp; Perpanjangan Langganan" />
+
+                                <VBox spacing="6.0">
+                                    <Label styleClass="form-label" text="Pilih Paket Membership" />
+                                    <ComboBox fx:id="cbJenisMember" maxWidth="Infinity" promptText="Pilih jenis member"
+                                              styleClass="input" />
+                                    <Label fx:id="lblDetailPaket" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;"
+                                           wrapText="true" text="Pilih salah satu paket di atas untuk melihat rincian." />
+                                </VBox>
+
+                                <VBox spacing="6.0">
+                                    <Label styleClass="form-label" text="Unggah Bukti Pembayaran Langganan" />
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                        <Button fx:id="btnPilihBukti" onAction="#handlePilihBukti" styleClass="btn-secondary"
+                                                text="Pilih File Bukti" />
+                                        <Label fx:id="lblNamaBukti" styleClass="text-secondary" text="Belum ada file dipilih"
+                                               HBox.hgrow="ALWAYS" />
+                                    </HBox>
+                                    <ImageView fx:id="imgBuktiPreview" fitHeight="84.0" fitWidth="168.0" managed="false"
+                                               pickOnBounds="true" preserveRatio="true" visible="false" />
+                                </VBox>
+
+                                <HBox spacing="10.0">
+                                    <Button fx:id="btnDaftarLangganan" onAction="#handleDaftarLangganan"
+                                            styleClass="btn-primary" text="Bayar &amp; Aktifkan" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                    <Button fx:id="btnPerpanjang" disable="true" onAction="#handlePerpanjangLangganan"
+                                            styleClass="btn-action" text="Perpanjang" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                </HBox>
+                            </VBox>
+
+                            <!-- Keuntungan Tier Aktif (Mengikuti desain Figma "Keuntungan Gold") -->
+                            <VBox spacing="14.0" HBox.hgrow="ALWAYS"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                                <Label fx:id="lblJudulKeuntungan" styleClass="h2" text="Keuntungan Member" />
+
+                                <HBox spacing="16.0">
+                                    <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                        <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                                                   style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px;">
+                                            <SVGPath content="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01"
+                                                     fill="TRANSPARENT" scaleX="0.8" scaleY="0.8" stroke="#5B3A28" strokeLineCap="ROUND" strokeWidth="1.6" />
+                                        </StackPane>
+                                        <VBox spacing="2.0">
+                                            <Label fx:id="lblKeuntunganDiskon" style="-fx-font-weight: bold; -fx-font-size: 13.5px; -fx-text-fill: #3D332B;"
+                                                   text="Diskon Member" />
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Untuk semua tipe kamar" />
+                                        </VBox>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                        <StackPane maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0"
+                                                   style="-fx-background-color: #F7F3E9; -fx-background-radius: 999px;">
+                                            <SVGPath content="M20 12v10H4V12M2 7h20v5H2V7zM12 22V7"
+                                                     fill="TRANSPARENT" scaleX="0.8" scaleY="0.8" stroke="#5B3A28" strokeLineCap="ROUND" strokeWidth="1.6" />
+                                        </StackPane>
+                                        <VBox spacing="2.0">
+                                            <Label fx:id="lblKeuntunganKuota" style="-fx-font-weight: bold; -fx-font-size: 13.5px; -fx-text-fill: #3D332B;"
+                                                   text="Kuota Voucher" />
+                                            <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="Dialokasikan per periode" />
+                                        </VBox>
+                                    </HBox>
+                                </HBox>
+
+                                <VBox spacing="4.0"
+                                      style="-fx-background-color: #F7F3E9; -fx-background-radius: 8px; -fx-padding: 12 14 12 14;">
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;"
+                                           text="Benefit Paket" />
+                                    <Label fx:id="lblKeuntunganBenefit" wrapText="true"
+                                           style="-fx-font-size: 13px; -fx-text-fill: #3D332B;"
+                                           text="Nikmati potongan khusus dan voucher promo setiap perpanjangan bulanan." />
+                                </VBox>
+                            </VBox>
+                        </HBox>
+
+                        <!-- BARIS 4: TABEL VOUCHER MEMBER -->
+                        <VBox spacing="12.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E6D7C3; -fx-border-radius: 12px; -fx-padding: 20 22 20 22; -fx-effect: dropshadow(gaussian, rgba(92, 59, 41, 0.07), 18, 0, 0, 4);">
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Label styleClass="h2" text="Daftar Voucher Anda" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblFilterInfoVoucher" styleClass="text-secondary"
+                                       text="Voucher terpakai dan kedaluwarsa tidak dapat dipilih saat reservasi." />
+                            </HBox>
+
+                            <TableView fx:id="tblVoucher" prefHeight="240.0">
+                                <columns>
+                                    <TableColumn fx:id="colKodeVoucher" prefWidth="210.0" text="Kode Voucher" />
+                                    <TableColumn fx:id="colPromoVoucher" prefWidth="250.0" text="Promo / Diskon" />
+                                    <TableColumn fx:id="colTanggalBerlaku" prefWidth="140.0" text="Berlaku Mulai" />
+                                    <TableColumn fx:id="colTanggalKedaluwarsa" prefWidth="140.0" text="Kedaluwarsa" />
+                                    <TableColumn fx:id="colStatusVoucher" prefWidth="140.0" text="Status" />
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                                <placeholder>
+                                    <Label styleClass="text-secondary" text="Belum ada voucher member yang dialokasikan." />
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>
