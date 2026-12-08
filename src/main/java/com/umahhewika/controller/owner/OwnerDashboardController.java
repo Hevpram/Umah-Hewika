@@ -28,11 +28,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -67,7 +63,7 @@ import java.util.Set;
 /**
  * Controller Dashboard Bisnis Owner.
  * Memuat ringkasan pendapatan, total reservasi, tingkat okupansi (dihitung dari reservasi dan kamar),
- * member aktif, kondisi kamar (PieChart), grafik reservasi per tipe (BarChart), dan daftar reservasi terbaru.
+ * member aktif, kondisi kamar (PieChart), dan daftar reservasi terbaru.
  */
 public class OwnerDashboardController {
 
@@ -114,11 +110,6 @@ public class OwnerDashboardController {
     @FXML private TableColumn<BarisReservasi, String> colCheckin;
     @FXML private TableColumn<BarisReservasi, BarisReservasi> colStatus;
     @FXML private TableColumn<BarisReservasi, BarisReservasi> colAksi;
-
-    @FXML private Label lblRingkasanGrafik;
-    @FXML private BarChart<String, Number> chartTipeTerlaris;
-    @FXML private CategoryAxis axisTipeKamar;
-    @FXML private NumberAxis axisJumlahReservasi;
 
     private final ReservasiDao reservasiDao = new ReservasiDao();
     private final PembayaranDao pembayaranDao = new PembayaranDao();
@@ -255,7 +246,6 @@ public class OwnerDashboardController {
 
             muatKartuRingkasan(hariIni, daftarReservasi, daftarKamar);
             muatKondisiKamarDanDonut(hariIni, daftarKamar, daftarReservasi, detailByReservasi);
-            muatGrafikTipeTerlaris();
             muatDaftarReservasiTerbaru(daftarReservasi, detailByReservasi, mapKamar, mapTipe);
         } catch (SQLException e) {
             tampilkanPesan("Gagal memuat data dashboard bisnis: " + e.getMessage(), true);
@@ -397,33 +387,6 @@ public class OwnerDashboardController {
             }
         }
         return hasil;
-    }
-
-    private void muatGrafikTipeTerlaris() throws SQLException {
-        Map<String, Integer> peringkat = reservasiDao.findTipeTerlaris();
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName("Jumlah Reservasi");
-
-        int totalTerhitung = 0;
-        for (Map.Entry<String, Integer> entry : peringkat.entrySet()) {
-            series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
-            totalTerhitung += entry.getValue();
-        }
-
-        ObservableList<XYChart.Series<String, Number>> chartData = FXCollections.observableArrayList();
-        chartData.add(series);
-        chartTipeTerlaris.setData(chartData);
-        lblRingkasanGrafik.setText(peringkat.isEmpty()
-                ? "Belum ada data reservasi per tipe kamar"
-                : "Total " + totalTerhitung + " reservasi tersebar di " + peringkat.size() + " tipe kamar");
-
-        Platform.runLater(() -> {
-            for (XYChart.Data<String, Number> bar : series.getData()) {
-                if (bar.getNode() != null) {
-                    bar.getNode().setStyle("-fx-bar-fill: #5B3A28;");
-                }
-            }
-        });
     }
 
     private void muatDaftarReservasiTerbaru(List<Reservasi> daftarReservasi,
