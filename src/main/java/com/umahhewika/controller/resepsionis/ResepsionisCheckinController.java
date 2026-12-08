@@ -14,13 +14,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
+import com.umahhewika.exception.CheckInBelumDilakukanException;
+import com.umahhewika.exception.CheckInTidakValidException;
 import com.umahhewika.exception.DataTidakDitemukanException;
-import com.umahhewika.model.kamar.enums.StatusKamar;
+import com.umahhewika.exception.KamarTidakSiapException;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
+import com.umahhewika.service.CheckInService;
 import com.umahhewika.util.Koneksi;
 import com.umahhewika.util.Session;
 
@@ -51,7 +53,7 @@ public class ResepsionisCheckinController {
     private static final double TINGGI_BARIS_TABEL = 64.0;
 
     private final ReservasiDao reservasiDao = new ReservasiDao();
-    private final KamarDao kamarDao = new KamarDao();
+    private final CheckInService checkInService = new CheckInService();
     private final NumberFormat formatRupiah = NumberFormat.getInstance(new Locale("id", "ID"));
 
     @FXML
@@ -416,18 +418,6 @@ public class ResepsionisCheckinController {
         }
 
         Reservasi reservasi = item.reservasi;
-        if (reservasi.getStatus() != StatusReservasi.DIKONFIRMASI) {
-            String statusSaatIni = reservasi.getStatus() != null
-                    ? formatLabelStatus(reservasi.getStatus())
-                    : "Belum Dikonfirmasi";
-            tampilkanPesan(
-                    "Check-in ditolak untuk " + safeText(item.namaTamu) + " (" + safeText(reservasi.getKodeReservasi())
-                    + "): Status reservasi masih \"" + statusSaatIni + "\". Reservasi harus berstatus DIKONFIRMASI terlebih dahulu.",
-                    true
-            );
-            return;
-        }
-
         try {
             if (item.daftarIdKamar.isEmpty()) {
                 tampilkanPesan(
@@ -442,21 +432,9 @@ public class ResepsionisCheckinController {
                     tampilkanPesan("Check-in ditolak: data kamar tidak valid.", true);
                     return;
                 }
-                var kamar = kamarDao.findById(idKamar);
-                if (kamar.getStatus() != StatusKamar.TERSEDIA) {
-                    tampilkanPesan(
-                            "Check-in ditolak: Kamar " + safeText(kamar.getNomorKamar())
-                            + " saat ini berstatus \"" + kamar.getStatus().getDbValue() + "\" (belum tersedia).",
-                            true
-                    );
-                    return;
-                }
             }
 
-            reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.CHECK_IN);
-            for (Long idKamar : item.daftarIdKamar) {
-                kamarDao.updateStatus(idKamar, StatusKamar.TERISI);
-            }
+            checkInService.prosesCheckIn(reservasi.getIdReservasi());
 
             tampilkanPesan(
                     "Check-in berhasil untuk " + safeText(item.namaTamu)
@@ -464,8 +442,9 @@ public class ResepsionisCheckinController {
                     false
             );
             muatDataReservasi();
-        } catch (SQLException | DataTidakDitemukanException e) {
-            e.printStackTrace();
+        } catch (CheckInTidakValidException | KamarTidakSiapException e) {
+            tampilkanPesan("Check-in ditolak: " + e.getMessage(), true);
+        } catch (DataTidakDitemukanException | RuntimeException e) {
             tampilkanPesan("Gagal memproses check-in: " + e.getMessage(), true);
         }
     }
@@ -480,27 +459,25 @@ public class ResepsionisCheckinController {
         }
 
         Reservasi reservasi = item.reservasi;
-        if (reservasi.getStatus() != StatusReservasi.CHECK_IN) {
-            tampilkanPesan("Check-out hanya dapat dilakukan untuk tamu yang sedang berstatus CHECK_IN.", true);
-            return;
-        }
+        BigDecimal totalSebelum = reservasi.getTotalHarga() != null ? reservasi.getTotalHarga() : BigDecimal.ZERO;
 
         try {
-            reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.CHECK_OUT);
-            for (Long idKamar : item.daftarIdKamar) {
-                if (idKamar != null && idKamar > 0) {
-                    kamarDao.updateStatus(idKamar, StatusKamar.PERLU_DIBERSIHKAN);
-                }
-            }
+            Reservasi hasil = checkInService.prosesCheckOut(reservasi.getIdReservasi());
+            BigDecimal totalSesudah = hasil.getTotalHarga() != null ? hasil.getTotalHarga() : BigDecimal.ZERO;
+            BigDecimal denda = totalSesudah.subtract(totalSebelum);
 
+            String infoDenda = denda.compareTo(BigDecimal.ZERO) > 0
+                    ? " (termasuk denda keterlambatan Rp " + formatRupiah.format(denda) + ")"
+                    : "";
             tampilkanPesan(
                     "Check-out berhasil untuk " + safeText(item.namaTamu)
-                    + " · Kamar " + safeText(item.infoKamar) + " telah diubah ke PERLU_DIBERSIHKAN (antrian housekeeping).",
+                    + " · Kamar " + safeText(item.infoKamar) + " telah diubah ke PERLU_DIBERSIHKAN" + infoDenda + ".",
                     false
             );
             muatDataReservasi();
-        } catch (SQLException | DataTidakDitemukanException e) {
-            e.printStackTrace();
+        } catch (CheckInBelumDilakukanException e) {
+            tampilkanPesan("Check-out ditolak: " + e.getMessage(), true);
+        } catch (DataTidakDitemukanException | RuntimeException e) {
             tampilkanPesan("Gagal memproses check-out: " + e.getMessage(), true);
         }
     }

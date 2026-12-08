@@ -3,11 +3,14 @@ package com.umahhewika.service;
 import com.umahhewika.dao.reservasi.PembayaranDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
+import com.umahhewika.exception.FormatBuktiTransferException;
+import com.umahhewika.exception.PembayaranMelebihiTagihanException;
 import com.umahhewika.model.reservasi.Pembayaran;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.MetodePembayaran;
 import com.umahhewika.model.reservasi.enums.StatusPembayaran;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
+import com.umahhewika.service.kontrak.ProsesPembayaran;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -17,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 
-public class PembayaranService {
+public class PembayaranService implements ProsesPembayaran {
 
     private final PembayaranDao pembayaranDao;
     private final ReservasiDao reservasiDao;
@@ -195,28 +198,81 @@ public class PembayaranService {
         }
     }
 
-//validasi bukti bayar
-    public void validasiFormatBukti(String pathFile) {
+    @Override
+    public Pembayaran bayarTunai(long idReservasi, BigDecimal jumlah) throws PembayaranMelebihiTagihanException {
+        try {
+            BigDecimal sisaTagihan = hitungSisaTagihan(idReservasi);
+            if (jumlah == null || jumlah.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Nominal pembayaran harus lebih dari 0.");
+            }
+            if (jumlah.compareTo(sisaTagihan) > 0) {
+                throw new PembayaranMelebihiTagihanException(
+                        "Nominal pembayaran melebihi sisa tagihan (" + sisaTagihan + ").");
+            }
+            return catatPelunasanPenuh(idReservasi, MetodePembayaran.TUNAI, 0L, "Pembayaran tunai");
+        } catch (SQLException | DataTidakDitemukanException e) {
+            throw new RuntimeException("Gagal memproses pembayaran tunai: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Pembayaran bayarTransfer(long idReservasi, BigDecimal jumlah, String buktiTransfer)
+            throws PembayaranMelebihiTagihanException, FormatBuktiTransferException {
+        return prosesPembayaranKontrakNonTunai(idReservasi, MetodePembayaran.TRANSFER, jumlah, buktiTransfer);
+    }
+
+    @Override
+    public Pembayaran bayarQris(long idReservasi, BigDecimal jumlah, String buktiTransfer)
+            throws PembayaranMelebihiTagihanException, FormatBuktiTransferException {
+        return prosesPembayaranKontrakNonTunai(idReservasi, MetodePembayaran.QRIS, jumlah, buktiTransfer);
+    }
+
+    private Pembayaran prosesPembayaranKontrakNonTunai(long idReservasi, MetodePembayaran metode,
+                                                       BigDecimal jumlah, String buktiTransfer)
+            throws PembayaranMelebihiTagihanException, FormatBuktiTransferException {
+        try {
+            validasiFormatBuktiKetat(buktiTransfer);
+            BigDecimal sisaTagihan = hitungSisaTagihan(idReservasi);
+            if (jumlah != null && jumlah.compareTo(sisaTagihan) > 0) {
+                throw new PembayaranMelebihiTagihanException(
+                        "Nominal pembayaran melebihi sisa tagihan (" + sisaTagihan + ").");
+            }
+            return ajukanPembayaranTransfer(idReservasi, metode, jumlah,
+                    null, null, null, null, buktiTransfer, LocalDateTime.now());
+        } catch (SQLException | DataTidakDitemukanException e) {
+            throw new RuntimeException("Gagal mengajukan pembayaran: " + e.getMessage(), e);
+        }
+    }
+
+    public void validasiFormatBuktiKetat(String pathFile) throws FormatBuktiTransferException {
         if (pathFile == null || pathFile.isBlank()) {
-            throw new IllegalArgumentException("Bukti pembayaran wajib diunggah.");
+            throw new FormatBuktiTransferException("Bukti pembayaran wajib diunggah.");
         }
 
         int titikTerakhir = pathFile.lastIndexOf('.');
         if (titikTerakhir == -1 || titikTerakhir == pathFile.length() - 1) {
-            throw new IllegalArgumentException("Format file bukti tidak valid (harus JPG, JPEG, PNG, atau PDF).");
+            throw new FormatBuktiTransferException("Format file bukti tidak valid (harus JPG, JPEG, PNG, atau PDF).");
         }
 
         String ekstensi = pathFile.substring(titikTerakhir + 1).toLowerCase();
         if (!FORMAT_BUKTI_VALID.contains(ekstensi)) {
-            throw new IllegalArgumentException(
+            throw new FormatBuktiTransferException(
                     "Format file ." + ekstensi + " tidak didukung. Gunakan format JPG, JPEG, PNG, atau PDF."
             );
         }
 
-        // Cek ukuran file jika path merujuk ke file lokal yang eksis
         File file = new File(pathFile);
         if (file.exists() && file.isFile() && file.length() > UKURAN_MAKSIMAL_BYTES) {
-            throw new IllegalArgumentException("Ukuran file bukti pembayaran maksimal 5 MB.");
+            throw new FormatBuktiTransferException("Ukuran file bukti pembayaran maksimal 5 MB.");
+        }
+    }
+
+//validasi bukti bayar
+    public void validasiFormatBukti(String pathFile) {
+        try {
+            validasiFormatBuktiKetat(pathFile);
+        } catch (FormatBuktiTransferException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
         }
     }
 

@@ -2,12 +2,19 @@ package com.umahhewika.service;
 
 import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.kamar.TipeKamarDao;
+import com.umahhewika.dao.pengguna.TamuDao;
 import com.umahhewika.dao.reservasi.DetailReservasiDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
+import com.umahhewika.exception.KamarTidakTersediaException;
+import com.umahhewika.exception.PembatalanReservasiTidakValidException;
+import com.umahhewika.exception.PerubahanReservasiTidakValidException;
+import com.umahhewika.exception.TamuDiblokirException;
+import com.umahhewika.exception.TanggalReservasiTidakValidException;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.TipeKamar;
 import com.umahhewika.model.kamar.enums.StatusKamar;
+import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.reservasi.DetailReservasi;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.JenisReservasi;
@@ -28,12 +35,14 @@ public class ReservasiService {
     private final DetailReservasiDao detailReservasiDao;
     private final KamarDao kamarDao;
     private final TipeKamarDao tipeKamarDao;
+    private final TamuDao tamuDao;
 
     public ReservasiService() {
         this.reservasiDao = new ReservasiDao();
         this.detailReservasiDao = new DetailReservasiDao();
         this.kamarDao = new KamarDao();
         this.tipeKamarDao = new TipeKamarDao();
+        this.tamuDao = new TamuDao();
     }
 
     public ReservasiService(ReservasiDao reservasiDao, DetailReservasiDao detailReservasiDao,
@@ -42,13 +51,20 @@ public class ReservasiService {
         this.detailReservasiDao = detailReservasiDao;
         this.kamarDao = kamarDao;
         this.tipeKamarDao = tipeKamarDao;
+        this.tamuDao = new TamuDao();
     }
 
 // ini untuk buat reservasi
     public Reservasi buatReservasi(long idTamu, long idKamar, LocalDate tanggalCheckin,
                                    LocalDate tanggalCheckout, int jumlahTamu,
                                    JenisReservasi jenis, BigDecimal totalDiskon)
-            throws SQLException, DataTidakDitemukanException {
+            throws SQLException, DataTidakDitemukanException,
+                   TamuDiblokirException, KamarTidakTersediaException, TanggalReservasiTidakValidException {
+
+        Tamu tamu = tamuDao.findById(idTamu);
+        if (tamu.isBlacklisted()) {
+            throw new TamuDiblokirException("Akun tamu sedang diblokir (blacklist) dan tidak dapat membuat reservasi.");
+        }
 
         validasiTanggal(tanggalCheckin, tanggalCheckout, jenis == JenisReservasi.WALK_IN);
 
@@ -68,7 +84,8 @@ public class ReservasiService {
 
         // ngecek ketersediaan kamar pada rentang itu
         if (!isKamarTersedia(idKamar, tanggalCheckin, tanggalCheckout, null)) {
-            throw new IllegalStateException("Kamar " + kamar.getNomorKamar() + " tidak tersedia pada tanggal yang dipilih.");
+            throw new KamarTidakTersediaException(
+                    "Kamar " + kamar.getNomorKamar() + " tidak tersedia pada tanggal yang dipilih.");
         }
 
         int jumlahMalam = (int) ChronoUnit.DAYS.between(tanggalCheckin, tanggalCheckout);
@@ -114,7 +131,8 @@ public class ReservasiService {
 //ngubah reservasi h-1
     public Reservasi ubahReservasi(long idReservasi, long idKamarBaru,
                                    LocalDate checkinBaru, LocalDate checkoutBaru, int jumlahTamuBaru)
-            throws SQLException, DataTidakDitemukanException {
+            throws SQLException, DataTidakDitemukanException,
+                   PerubahanReservasiTidakValidException, KamarTidakTersediaException, TanggalReservasiTidakValidException {
 
         Reservasi existing = reservasiDao.findById(idReservasi);
 
@@ -123,11 +141,16 @@ public class ReservasiService {
                 || existing.getStatus() == StatusReservasi.CHECK_OUT
                 || existing.getStatus() == StatusReservasi.DIBATALKAN
                 || existing.getStatus() == StatusReservasi.DITOLAK) {
-            throw new IllegalStateException("Reservasi dengan status " + existing.getStatus().getDbValue() + " tidak dapat diubah.");
+            throw new PerubahanReservasiTidakValidException(
+                    "Reservasi dengan status " + existing.getStatus().getDbValue() + " tidak dapat diubah.");
         }
 
         // Validasi aturan H-1 terhadap tanggal check-in awal
-        validasiAturanHMin1(existing.getTanggalCheckin(), "perubahan reservasi");
+        if (!bisaUbahAtauBatal(existing.getTanggalCheckin())) {
+            throw new PerubahanReservasiTidakValidException(
+                    "Batas waktu perubahan reservasi maksimal H-1 sebelum tanggal check-in ("
+                            + existing.getTanggalCheckin() + ").");
+        }
 
         // Validasi tanggal baru
         validasiTanggal(checkinBaru, checkoutBaru, false);
@@ -141,7 +164,8 @@ public class ReservasiService {
 
         // Cek ketersediaan kamar baru (abaikan reservasi ini sendiri)
         if (!isKamarTersedia(idKamarBaru, checkinBaru, checkoutBaru, idReservasi)) {
-            throw new IllegalStateException("Kamar " + kamarBaru.getNomorKamar() + " sudah dipesan pada tanggal baru tersebut.");
+            throw new KamarTidakTersediaException(
+                    "Kamar " + kamarBaru.getNomorKamar() + " sudah dipesan pada tanggal baru tersebut.");
         }
 
         int jumlahMalam = (int) ChronoUnit.DAYS.between(checkinBaru, checkoutBaru);
@@ -176,21 +200,28 @@ public class ReservasiService {
     }
 
 //batal reservasi h-1
-    public void batalkanReservasi(long idReservasi) throws SQLException, DataTidakDitemukanException {
+    public void batalkanReservasi(long idReservasi)
+            throws SQLException, DataTidakDitemukanException, PembatalanReservasiTidakValidException {
         Reservasi reservasi = reservasiDao.findById(idReservasi);
 
         if (reservasi.getStatus() == StatusReservasi.DIBATALKAN
                 || reservasi.getStatus() == StatusReservasi.DITOLAK) {
-            throw new IllegalStateException("Reservasi sudah berstatus " + reservasi.getStatus().getDbValue() + ".");
+            throw new PembatalanReservasiTidakValidException(
+                    "Reservasi sudah berstatus " + reservasi.getStatus().getDbValue() + ".");
         }
 
         if (reservasi.getStatus() == StatusReservasi.CHECK_IN
                 || reservasi.getStatus() == StatusReservasi.CHECK_OUT) {
-            throw new IllegalStateException("Reservasi yang sudah check-in atau check-out tidak dapat dibatalkan.");
+            throw new PembatalanReservasiTidakValidException(
+                    "Reservasi yang sudah check-in atau check-out tidak dapat dibatalkan.");
         }
 
         // Validasi aturan H-1
-        validasiAturanHMin1(reservasi.getTanggalCheckin(), "pembatalan reservasi");
+        if (!bisaUbahAtauBatal(reservasi.getTanggalCheckin())) {
+            throw new PembatalanReservasiTidakValidException(
+                    "Batas waktu pembatalan reservasi maksimal H-1 sebelum tanggal check-in ("
+                            + reservasi.getTanggalCheckin() + ").");
+        }
 
         reservasiDao.updateStatus(idReservasi, StatusReservasi.DIBATALKAN);
     }
@@ -264,30 +295,23 @@ public class ReservasiService {
         return selisihHari >= 1;
     }
 
-    private void validasiAturanHMin1(LocalDate tanggalCheckin, String namaAksi) {
-        if (!bisaUbahAtauBatal(tanggalCheckin)) {
-            throw new IllegalStateException(
-                    "Batas waktu " + namaAksi + " maksimal H-1 sebelum tanggal check-in (" + tanggalCheckin + ")."
-            );
-        }
-    }
-
-    private void validasiTanggal(LocalDate checkin, LocalDate checkout, boolean bolehHariIni) {
+    private void validasiTanggal(LocalDate checkin, LocalDate checkout, boolean bolehHariIni)
+            throws TanggalReservasiTidakValidException {
         if (checkin == null || checkout == null) {
-            throw new IllegalArgumentException("Tanggal check-in dan check-out wajib diisi.");
+            throw new TanggalReservasiTidakValidException("Tanggal check-in dan check-out wajib diisi.");
         }
         LocalDate hariIni = LocalDate.now();
         if (bolehHariIni) {
             if (checkin.isBefore(hariIni)) {
-                throw new IllegalArgumentException("Tanggal check-in tidak boleh sebelum hari ini.");
+                throw new TanggalReservasiTidakValidException("Tanggal check-in tidak boleh sebelum hari ini.");
             }
         } else {
             if (checkin.isBefore(hariIni)) {
-                throw new IllegalArgumentException("Tanggal check-in tidak boleh di masa lalu.");
+                throw new TanggalReservasiTidakValidException("Tanggal check-in tidak boleh di masa lalu.");
             }
         }
         if (!checkout.isAfter(checkin)) {
-            throw new IllegalArgumentException("Tanggal check-out harus minimal 1 hari setelah tanggal check-in.");
+            throw new TanggalReservasiTidakValidException("Tanggal check-out harus minimal 1 hari setelah tanggal check-in.");
         }
     }
 

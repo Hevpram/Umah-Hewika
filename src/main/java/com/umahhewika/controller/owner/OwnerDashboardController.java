@@ -19,6 +19,7 @@ import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.reservasi.DetailReservasi;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
+import com.umahhewika.service.LaporanService;
 import com.umahhewika.util.Session;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
@@ -120,6 +121,7 @@ public class OwnerDashboardController {
     private final TipeKamarDao tipeKamarDao = new TipeKamarDao();
     private final TamuDao tamuDao = new TamuDao();
     private final LanggananMemberDao langgananMemberDao = new LanggananMemberDao();
+    private final LaporanService laporanService = new LaporanService();
 
     private final List<BarisReservasi> semuaReservasi = new ArrayList<>();
 
@@ -272,12 +274,12 @@ public class OwnerDashboardController {
                 jumlahTerisi++;
             }
         }
-        double okupansiPersen = reservasiDao.hitungOkupansi(hariIni);
+        double okupansiPersen = laporanService.getOkupansiHarian(hariIni);
         lblKamarTerisi.setText(String.valueOf(jumlahTerisi));
         lblTrendKamar.setText("Okupansi " + Math.round(okupansiPersen) + "% dari " + daftarKamar.size() + " kamar");
 
         BigDecimal pendapatanHariIni = reservasiDao.hitungTotalPendapatan(hariIni, hariIni);
-        BigDecimal totalPendapatan = pembayaranDao.getTotalPendapatan();
+        BigDecimal totalPendapatan = laporanService.getTotalPendapatanKeseluruhan();
         lblPendapatanHariIni.setText(formatRupiahRingkas(pendapatanHariIni));
         lblTrendPendapatan.setText("Total terverifikasi " + formatRupiahRingkas(totalPendapatan));
 
@@ -326,7 +328,7 @@ public class OwnerDashboardController {
         }
 
         int totalKamar = daftarKamar.size();
-        double okupansi = reservasiDao.hitungOkupansi(hariIni);
+        double okupansi = laporanService.getOkupansiHarian(hariIni);
 
         lblTotalKamar.setText(totalKamar + " Kamar");
         lblTotalKamarDonut.setText(String.valueOf(totalKamar));

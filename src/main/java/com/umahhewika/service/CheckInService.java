@@ -3,7 +3,10 @@ package com.umahhewika.service;
 import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.reservasi.DetailReservasiDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
+import com.umahhewika.exception.CheckInBelumDilakukanException;
+import com.umahhewika.exception.CheckInTidakValidException;
 import com.umahhewika.exception.DataTidakDitemukanException;
+import com.umahhewika.exception.KamarTidakSiapException;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.enums.StatusKamar;
 import com.umahhewika.model.reservasi.DetailReservasi;
@@ -46,7 +49,8 @@ public class CheckInService {
     /**
      * Memproses Check-In berdasarkan ID Reservasi.
      */
-    public Reservasi prosesCheckIn(long idReservasi) throws DataTidakDitemukanException {
+    public Reservasi prosesCheckIn(long idReservasi)
+            throws DataTidakDitemukanException, CheckInTidakValidException, KamarTidakSiapException {
         try {
             Reservasi reservasi = reservasiDao.findById(idReservasi);
             return eksekusiCheckIn(reservasi);
@@ -58,7 +62,8 @@ public class CheckInService {
     /**
      * Memproses Check-In berdasarkan Kode Reservasi (misal: "RSV-20261206-001").
      */
-    public Reservasi prosesCheckInByKode(String kodeReservasi) throws DataTidakDitemukanException {
+    public Reservasi prosesCheckInByKode(String kodeReservasi)
+            throws DataTidakDitemukanException, CheckInTidakValidException, KamarTidakSiapException {
         try {
             Reservasi reservasi = reservasiDao.findByKode(kodeReservasi);
             return eksekusiCheckIn(reservasi);
@@ -67,12 +72,13 @@ public class CheckInService {
         }
     }
 
-    private Reservasi eksekusiCheckIn(Reservasi reservasi) throws SQLException, DataTidakDitemukanException {
+    private Reservasi eksekusiCheckIn(Reservasi reservasi)
+            throws SQLException, DataTidakDitemukanException, CheckInTidakValidException, KamarTidakSiapException {
         validasiBisaCheckIn(reservasi, LocalDate.now(), LocalTime.now());
 
         List<DetailReservasi> daftarDetail = detailReservasiDao.findByIdReservasi(reservasi.getIdReservasi());
         if (daftarDetail.isEmpty()) {
-            throw new IllegalStateException("Detail kamar pada reservasi ini belum tersedia.");
+            throw new CheckInTidakValidException("Detail kamar pada reservasi ini belum tersedia.");
         }
 
         // Pastikan setiap detail reservasi memiliki id_kamar; jika masih null, assign otomatis
@@ -84,7 +90,7 @@ public class CheckInService {
                         reservasi.getTanggalCheckout()
                 );
                 if (tersedia.isEmpty()) {
-                    throw new IllegalStateException("Tidak ada kamar kosong yang tersedia untuk check-in.");
+                    throw new KamarTidakSiapException("Tidak ada kamar kosong yang tersedia untuk check-in.");
                 }
                 idKamar = tersedia.get(0).getIdKamar();
                 detail.setIdKamar(idKamar);
@@ -93,9 +99,9 @@ public class CheckInService {
                 // Pastikan kamar yang ditetapkan benar-benar dalam status TERSEDIA
                 Kamar kamar = kamarDao.findById(idKamar);
                 if (kamar.getStatus() != StatusKamar.TERSEDIA) {
-                    throw new IllegalStateException(
+                    throw new KamarTidakSiapException(
                             "Kamar " + kamar.getNomorKamar() + " saat ini berstatus "
-                                    + kamar.getStatus().getDbValue() + " dan tidak dapat digunakan."
+                                    + kamar.getStatus().getDbValue() + " dan belum siap digunakan."
                     );
                 }
             }
@@ -115,14 +121,15 @@ public class CheckInService {
      * Memproses Check-Out tamu berdasarkan ID Reservasi.
      * - Menghitung denda keterlambatan jika melewati batas waktu check-out.
      * - Mengubah status reservasi menjadi CHECK_OUT.
-     * - Mengembalikan status kamar terkait menjadi TERSEDIA.
+     * - Menandai kamar terkait menjadi PERLU_DIBERSIHKAN agar masuk antrian housekeeping.
      */
-    public Reservasi prosesCheckOut(long idReservasi) throws DataTidakDitemukanException {
+    public Reservasi prosesCheckOut(long idReservasi)
+            throws DataTidakDitemukanException, CheckInBelumDilakukanException {
         try {
             Reservasi reservasi = reservasiDao.findById(idReservasi);
 
             if (reservasi.getStatus() != StatusReservasi.CHECK_IN) {
-                throw new IllegalStateException(
+                throw new CheckInBelumDilakukanException(
                         "Check-out ditolak: status reservasi saat ini adalah " + reservasi.getStatus().getDbValue()
                                 + " (harus check_in)."
                 );
@@ -142,10 +149,10 @@ public class CheckInService {
                 reservasiDao.updateStatus(idReservasi, StatusReservasi.CHECK_OUT);
             }
 
-            // Kembalikan status seluruh kamar pada reservasi menjadi TERSEDIA
+            // Tandai seluruh kamar yang baru ditinggalkan menjadi PERLU_DIBERSIHKAN (alur housekeeping)
             for (DetailReservasi detail : daftarDetail) {
                 if (detail.getIdKamar() != null && detail.getIdKamar() > 0) {
-                    kamarDao.updateStatus(detail.getIdKamar(), StatusKamar.TERSEDIA);
+                    kamarDao.updateStatus(detail.getIdKamar(), StatusKamar.PERLU_DIBERSIHKAN);
                 }
             }
 
@@ -158,31 +165,24 @@ public class CheckInService {
     /**
      * Validasi aturan sebelum tamu diizinkan Check-In.
      */
-    public void validasiBisaCheckIn(Reservasi reservasi, LocalDate tanggalSekarang, LocalTime waktuSekarang) {
+    public void validasiBisaCheckIn(Reservasi reservasi, LocalDate tanggalSekarang, LocalTime waktuSekarang)
+            throws CheckInTidakValidException {
         if (reservasi.getStatus() != StatusReservasi.DIKONFIRMASI) {
-            throw new IllegalStateException(
+            throw new CheckInTidakValidException(
                     "Check-in ditolak: status reservasi saat ini adalah " + reservasi.getStatus().getDbValue()
                             + " (harus dikonfirmasi)."
             );
         }
 
         if (tanggalSekarang.isBefore(reservasi.getTanggalCheckin())) {
-            throw new IllegalStateException(
+            throw new CheckInTidakValidException(
                     "Check-in belum dapat dilakukan sebelum tanggal " + reservasi.getTanggalCheckin() + "."
             );
         }
 
         if (!tanggalSekarang.isBefore(reservasi.getTanggalCheckout())) {
-            throw new IllegalStateException(
+            throw new CheckInTidakValidException(
                     "Reservasi sudah melewati tanggal check-out (" + reservasi.getTanggalCheckout() + ")."
-            );
-        }
-
-        if (tanggalSekarang.isEqual(reservasi.getTanggalCheckin())
-                && waktuSekarang.isBefore(JAM_TOLERANSI_EARLY_CHECKIN)) {
-            throw new IllegalStateException(
-                    "Check-in standar dimulai pukul " + JAM_STANDAR_CHECKIN
-                            + " (early check-in paling cepat pukul " + JAM_TOLERANSI_EARLY_CHECKIN + ")."
             );
         }
     }

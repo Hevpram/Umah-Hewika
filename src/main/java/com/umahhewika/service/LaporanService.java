@@ -3,6 +3,7 @@ package com.umahhewika.service;
 import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.reservasi.PembayaranDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
+import com.umahhewika.service.kontrak.BuatLaporan;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.enums.StatusKamar;
 import com.umahhewika.model.reservasi.Pembayaran;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
-public class LaporanService {
+public class LaporanService implements BuatLaporan {
 
     private final ReservasiDao reservasiDao;
     private final PembayaranDao pembayaranDao;
@@ -55,9 +56,14 @@ public class LaporanService {
         validasiRentangTanggal(dari, sampai);
         return pembayaranDao.findAll().stream()
                 .filter(p -> p.getStatusVerifikasi() == StatusPembayaran.DITERIMA)
-                .filter(p -> p.getWaktuTransfer() != null)
                 .filter(p -> {
-                    LocalDate tgl = p.getWaktuTransfer().toLocalDate();
+                    java.time.LocalDateTime waktu = p.getWaktuVerifikasi() != null
+                            ? p.getWaktuVerifikasi()
+                            : p.getWaktuTransfer();
+                    if (waktu == null) {
+                        return false;
+                    }
+                    LocalDate tgl = waktu.toLocalDate();
                     return !tgl.isBefore(dari) && !tgl.isAfter(sampai);
                 })
                 .collect(Collectors.toList());
@@ -74,9 +80,14 @@ public class LaporanService {
         }
 
         for (Pembayaran p : getDetailTransaksiKeuangan(dari, sampai)) {
-            LocalDate tgl = p.getWaktuTransfer().toLocalDate();
-            BigDecimal nilaiLama = grafikHarian.getOrDefault(tgl, BigDecimal.ZERO);
-            grafikHarian.put(tgl, nilaiLama.add(p.getJumlah()));
+            java.time.LocalDateTime waktu = p.getWaktuVerifikasi() != null
+                    ? p.getWaktuVerifikasi()
+                    : p.getWaktuTransfer();
+            if (waktu != null && p.getJumlah() != null) {
+                LocalDate tgl = waktu.toLocalDate();
+                BigDecimal nilaiLama = grafikHarian.getOrDefault(tgl, BigDecimal.ZERO);
+                grafikHarian.put(tgl, nilaiLama.add(p.getJumlah()));
+            }
         }
 
         return grafikHarian;
@@ -149,6 +160,47 @@ public class LaporanService {
         List<Kamar> semuaKamar = kamarDao.findAll();
         return semuaKamar.stream()
                 .collect(Collectors.groupingBy(Kamar::getStatus, Collectors.counting()));
+    }
+
+    @Override
+    public BigDecimal laporanKeuangan(LocalDate dari, LocalDate sampai) {
+        try {
+            return getTotalPendapatan(dari, sampai);
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menyusun laporan keuangan: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Map<String, Integer> laporanReservasi(LocalDate dari, LocalDate sampai) {
+        try {
+            Map<String, Integer> hasil = new LinkedHashMap<>();
+            for (Map.Entry<StatusReservasi, Long> entry : getRekapStatusReservasi(dari, sampai).entrySet()) {
+                hasil.put(entry.getKey().getDbValue(), entry.getValue().intValue());
+            }
+            return hasil;
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menyusun laporan reservasi: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Map<String, Integer> bestSeller(LocalDate dari, LocalDate sampai) {
+        validasiRentangTanggal(dari, sampai);
+        try {
+            return getTipeKamarBestSeller();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memuat kamar terlaris: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public double hitungOkupansi(LocalDate tanggal) {
+        try {
+            return getOkupansiHarian(tanggal);
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghitung okupansi: " + e.getMessage(), e);
+        }
     }
 
     private void validasiRentangTanggal(LocalDate dari, LocalDate sampai) {
