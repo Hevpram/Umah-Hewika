@@ -170,7 +170,7 @@
                                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                                     <Label styleClass="h2" text="Reservasi Terbaru" />
                                     <Region HBox.hgrow="ALWAYS" />
-                                    <Button onAction="#handleBukaLaporan" text="Lihat Semua"
+                                    <Button fx:id="btnLihatSemua" onAction="#handleLihatSemuaReservasi" text="Lihat Semua"
                                             style="-fx-background-color: transparent; -fx-text-fill: #5B3A28; -fx-font-weight: bold; -fx-font-size: 13px; -fx-underline: true; -fx-padding: 4 6 4 6; -fx-cursor: hand;" />
                                 </HBox>
 

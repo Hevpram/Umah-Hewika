@@ -20,6 +20,7 @@ import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
 import com.umahhewika.service.MemberService;
+import com.umahhewika.service.PembayaranService;
 import com.umahhewika.util.Session;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -132,6 +133,7 @@ public class TamuMembershipController {
     private final PromoDao promoDao = new PromoDao();
     private final ReservasiDao reservasiDao = new ReservasiDao();
     private final MemberService memberService = new MemberService();
+    private final PembayaranService pembayaranService = new PembayaranService();
 
     private final ObservableList<VoucherRow> semuaVoucher = FXCollections.observableArrayList();
     private final Map<Long, JenisMember> mapJenisMember = new HashMap<>();
@@ -521,15 +523,27 @@ public class TamuMembershipController {
 
     @FXML
     private void handlePilihBukti() {
+        sembunyikanPesan();
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Pilih Bukti Pembayaran Langganan");
-        chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Gambar & PDF", "*.png", "*.jpg", "*.jpeg", "*.pdf"),
-                new FileChooser.ExtensionFilter("Semua File", "*.*")
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Gambar & PDF (*.png, *.jpg, *.jpeg, *.pdf)", "*.png", "*.jpg", "*.jpeg", "*.pdf")
         );
 
         File file = chooser.showOpenDialog(btnPilihBukti.getScene().getWindow());
         if (file == null) {
+            return;
+        }
+
+        try {
+            pembayaranService.validasiFormatBukti(file.getAbsolutePath());
+        } catch (IllegalArgumentException e) {
+            this.fileBuktiDipilih = null;
+            lblNamaBukti.setText("Belum ada file dipilih");
+            imgBuktiPreview.setImage(null);
+            imgBuktiPreview.setVisible(false);
+            imgBuktiPreview.setManaged(false);
+            tampilkanError(e.getMessage());
             return;
         }
 
@@ -551,6 +565,7 @@ public class TamuMembershipController {
     @FXML
     private void handleDaftarLangganan() {
         sembunyikanPesan();
+        String pathBukti = null;
         try {
             if (tamuAktif == null) {
                 throw new ValidasiException("Sesi tamu tidak valid.");
@@ -562,8 +577,9 @@ public class TamuMembershipController {
             if (fileBuktiDipilih == null) {
                 throw new ValidasiException("Unggah bukti pembayaran langganan terlebih dahulu.");
             }
+            pembayaranService.validasiFormatBukti(fileBuktiDipilih.getAbsolutePath());
 
-            String pathBukti = salinBuktiPembayaran(fileBuktiDipilih);
+            pathBukti = salinBuktiPembayaran(fileBuktiDipilih);
             LanggananMember langgananBaru = memberService.daftarLangganan(
                     tamuAktif.getIdTamu(),
                     paketDipilih.getIdJenisMember()
@@ -575,13 +591,18 @@ public class TamuMembershipController {
                     + formatTanggal(langgananBaru.getTanggalBerakhir())
                     + ". Bukti tersimpan: " + pathBukti);
         } catch (ValidasiException | DataTidakDitemukanException | IllegalArgumentException | IOException e) {
+            hapusFileJikaAda(pathBukti);
             tampilkanError(e.getMessage());
+        } catch (RuntimeException e) {
+            hapusFileJikaAda(pathBukti);
+            tampilkanError(e.getMessage() != null ? e.getMessage() : "Gagal mengaktifkan membership.");
         }
     }
 
     @FXML
     private void handlePerpanjangLangganan() {
         sembunyikanPesan();
+        String pathBukti = null;
         try {
             if (tamuAktif == null || kartuAktif == null) {
                 throw new ValidasiException("Anda belum memiliki kartu member untuk diperpanjang.");
@@ -589,8 +610,9 @@ public class TamuMembershipController {
             if (fileBuktiDipilih == null) {
                 throw new ValidasiException("Unggah bukti pembayaran perpanjangan terlebih dahulu.");
             }
+            pembayaranService.validasiFormatBukti(fileBuktiDipilih.getAbsolutePath());
 
-            String pathBukti = salinBuktiPembayaran(fileBuktiDipilih);
+            pathBukti = salinBuktiPembayaran(fileBuktiDipilih);
             LanggananMember hasil = memberService.perpanjangLangganan(kartuAktif.getIdKartuMember());
 
             resetFormBukti();
@@ -599,7 +621,21 @@ public class TamuMembershipController {
                     + formatTanggal(hasil.getTanggalBerakhir())
                     + ". Bukti tersimpan: " + pathBukti);
         } catch (ValidasiException | DataTidakDitemukanException | IllegalArgumentException | IOException e) {
+            hapusFileJikaAda(pathBukti);
             tampilkanError(e.getMessage());
+        } catch (RuntimeException e) {
+            hapusFileJikaAda(pathBukti);
+            tampilkanError(e.getMessage() != null ? e.getMessage() : "Gagal memperpanjang membership.");
+        }
+    }
+
+    private void hapusFileJikaAda(String pathRelatif) {
+        if (pathRelatif == null || pathRelatif.isBlank()) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(Path.of(pathRelatif));
+        } catch (IOException ignored) {
         }
     }
 

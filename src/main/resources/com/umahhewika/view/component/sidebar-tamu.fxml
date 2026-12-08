@@ -43,7 +43,7 @@
         <Button fx:id="btnCariKamar" graphicTextGap="12.0" onAction="#bukaCariKamar" styleClass="sidebar-item" text="Cari Kamar">
             <graphic>
                 <SVGPath content="M17.5003 9.58333C17.5003 13.9556 13.9559 17.5 9.58366 17.5C5.2114 17.5 1.66699 13.9556 1.66699 9.58333C1.66699 5.21108 5.2114 1.66667 9.58366 1.66667C13.9559 1.66667 17.5003 5.21108 17.5003 9.58333Z M15.417 15.4167L18.3337 18.3333"
-                         fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.4" />
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeWidth="1.4" />
             </graphic>
             <userData><String fx:value="cari-kamar" /></userData>
         </Button>
@@ -64,6 +64,10 @@
             <userData><String fx:value="pembayaran" /></userData>
         </Button>
         <Button fx:id="btnRiwayat" graphicTextGap="12.0" onAction="#bukaRiwayat" styleClass="sidebar-item" text="Riwayat">
+            <graphic>
+                <SVGPath content="M10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5Z M10 5.83333V10L12.5 11.6667"
+                         fill="TRANSPARENT" strokeLineCap="ROUND" strokeWidth="1.4" />
+            </graphic>
             <userData><String fx:value="riwayat" /></userData>
         </Button>
 

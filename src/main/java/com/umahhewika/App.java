@@ -2,6 +2,7 @@ package com.umahhewika;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import com.umahhewika.util.Koneksi;
@@ -19,8 +20,8 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        try {
-            Koneksi.getConnection();
+        try (Connection ignored = Koneksi.getConnection()) {
+            // Uji koneksi awal saat aplikasi dimulai lalu langsung tutup kembali
         } catch (SQLException e) {
             System.err.println("Gagal koneksi database: " + e.getMessage());
         }

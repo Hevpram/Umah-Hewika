@@ -268,6 +268,20 @@
 
                                     <Label style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Data Tamu"/>
 
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                        <TextField fx:id="tfCariTamu" onAction="#cariTamuLama" promptText="Cari tamu terdaftar (nama / No. HP / email / NIK)..."
+                                                   style="-fx-background-color: #FAF6F0; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 12.5px; -fx-text-fill: #3D332B;"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        <Button fx:id="btnCariTamu" mnemonicParsing="false" onAction="#cariTamuLama"
+                                                style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 8 14; -fx-font-size: 12px; -fx-font-weight: bold; -fx-cursor: hand;"
+                                                text="Cari Tamu"/>
+                                        <Button fx:id="btnResetTamu" mnemonicParsing="false" onAction="#resetTamuTerpilih"
+                                                style="-fx-background-color: #FFFFFF; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 12px; -fx-text-fill: #5C554D; -fx-cursor: hand;"
+                                                text="Tamu Baru"/>
+                                    </HBox>
+                                    <Label fx:id="lblInfoTamuTerpilih" managed="false" visible="false" wrapText="true"
+                                           style="-fx-font-size: 12px; -fx-text-fill: #2E5E2E;"/>
+
                                     <GridPane hgap="14.0" vgap="12.0">
                                         <columnConstraints>
                                             <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>

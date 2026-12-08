@@ -1,16 +1,19 @@
 package com.umahhewika.controller.resepsionis;
 
+import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.pengguna.TamuDao;
 import com.umahhewika.dao.reservasi.DetailReservasiDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.TipeKamar;
+import com.umahhewika.model.kamar.enums.StatusKamar;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.reservasi.DetailReservasi;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
 import com.umahhewika.service.KamarService;
+import com.umahhewika.service.PembayaranService;
 import com.umahhewika.service.ReservasiService;
 import com.umahhewika.util.Session;
 
@@ -39,43 +42,68 @@ import javafx.scene.shape.Circle;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class ResepsionisKonfirmasiController {
 
-    @FXML private VBox sidebar;
-    @FXML private Button btnToggleSidebar;
-    @FXML private Button btnNotifikasi;
-    @FXML private ImageView imgAvatarTopbar;
-    @FXML private Label lblNamaTopbar;
-    @FXML private Label lblRoleTopbar;
+    @FXML
+    private VBox sidebar;
+    @FXML
+    private Button btnToggleSidebar;
+    @FXML
+    private Button btnNotifikasi;
+    @FXML
+    private ImageView imgAvatarTopbar;
+    @FXML
+    private Label lblNamaTopbar;
+    @FXML
+    private Label lblRoleTopbar;
 
-    @FXML private ToggleGroup groupFilterStatus;
-    @FXML private ToggleButton btnFilterMenunggu;
-    @FXML private ToggleButton btnFilterDikonfirmasi;
-    @FXML private ToggleButton btnFilterDitolak;
+    @FXML
+    private ToggleGroup groupFilterStatus;
+    @FXML
+    private ToggleButton btnFilterMenunggu;
+    @FXML
+    private ToggleButton btnFilterDikonfirmasi;
+    @FXML
+    private ToggleButton btnFilterDitolak;
 
-    @FXML private Button btnLihatSemua;
-    @FXML private VBox boxKosong;
-    @FXML private VBox vboxDaftarReservasi;
+    @FXML
+    private Button btnLihatSemua;
+    @FXML
+    private VBox boxKosong;
+    @FXML
+    private VBox vboxDaftarReservasi;
 
-    @FXML private VBox boxPanelPindahKamar;
-    @FXML private Label lblJudulPindahKamar;
-    @FXML private Label lblKamarSaatIni;
-    @FXML private ComboBox<Kamar> cbKamarPengganti;
-    @FXML private Button btnSimpanPindahKamar;
-    @FXML private Label lblPesanPindahKamar;
-    @FXML private Button btnAturAturan;
+    @FXML
+    private VBox boxPanelPindahKamar;
+    @FXML
+    private Label lblJudulPindahKamar;
+    @FXML
+    private Label lblKamarSaatIni;
+    @FXML
+    private ComboBox<Kamar> cbKamarPengganti;
+    @FXML
+    private Button btnSimpanPindahKamar;
+    @FXML
+    private Label lblPesanPindahKamar;
+    @FXML
+    private Button btnAturAturan;
 
     private final ReservasiService reservasiService = new ReservasiService();
     private final KamarService kamarService = new KamarService();
+    private final PembayaranService pembayaranService = new PembayaranService();
     private final ReservasiDao reservasiDao = new ReservasiDao();
     private final DetailReservasiDao detailReservasiDao = new DetailReservasiDao();
+    private final KamarDao kamarDao = new KamarDao();
     private final TamuDao tamuDao = new TamuDao();
 
     private List<Reservasi> semuaReservasi = new ArrayList<>();
+    private final Map<Long, Boolean> petaSudahLunas = new HashMap<>();
     private Reservasi reservasiSedangDipindah;
     private DetailReservasi detailSedangDipindah;
     private TipeKamar tipeSedangDipindah;
@@ -129,8 +157,16 @@ public class ResepsionisKonfirmasiController {
 
     private void muatSemuaDataReservasi() {
         semuaReservasi.clear();
+        petaSudahLunas.clear();
         try {
             semuaReservasi = reservasiDao.findAll();
+            for (Reservasi r : semuaReservasi) {
+                try {
+                    petaSudahLunas.put(r.getIdReservasi(), pembayaranService.isLunas(r.getIdReservasi()));
+                } catch (Exception ignored) {
+                    petaSudahLunas.put(r.getIdReservasi(), false);
+                }
+            }
         } catch (Exception e) {
             System.err.println(e.getMessage());
         }
@@ -165,15 +201,17 @@ public class ResepsionisKonfirmasiController {
     }
 
     private void perbaruiGayaPillFilter() {
-        ToggleButton[] pills = {btnFilterMenunggu, btnFilterDikonfirmasi, btnFilterDitolak};
+        ToggleButton[] pills = { btnFilterMenunggu, btnFilterDikonfirmasi, btnFilterDitolak };
         for (ToggleButton pill : pills) {
             if (pill == null) {
                 continue;
             }
             if (pill.isSelected()) {
-                pill.setStyle("-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-cursor: hand;");
+                pill.setStyle(
+                        "-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-cursor: hand;");
             } else {
-                pill.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;");
+                pill.setStyle(
+                        "-fx-background-color: #FFFFFF; -fx-text-fill: #3D332B; -fx-border-color: #E2D9CC; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18; -fx-font-size: 12.5px; -fx-cursor: hand;");
             }
         }
     }
@@ -227,7 +265,8 @@ public class ResepsionisKonfirmasiController {
     private HBox buatBarisReservasi(Reservasi reservasi) {
         HBox row = new HBox(12.0);
         row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 16;");
+        row.setStyle(
+                "-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 16;");
 
         String namaTamu = "Tamu #" + reservasi.getIdTamu();
         try {
@@ -284,7 +323,13 @@ public class ResepsionisKonfirmasiController {
         lblNoKamar.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;");
 
         Button btnPindah = new Button("Pindah");
-        btnPindah.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 3 10; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;");
+        boolean bolehPindah = reservasi.getStatus() != StatusReservasi.CHECK_OUT
+                && reservasi.getStatus() != StatusReservasi.DIBATALKAN
+                && reservasi.getStatus() != StatusReservasi.DITOLAK;
+        btnPindah.setDisable(!bolehPindah);
+        btnPindah.setStyle(bolehPindah
+                ? "-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 3 10; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;"
+                : "-fx-background-color: #F4EFE8; -fx-border-color: #E2D9CC; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 3 10; -fx-font-size: 11px; -fx-text-fill: #9E9489;");
         btnPindah.setOnAction(e -> muatPanelPindahKamar(reservasi));
         colKamar.getChildren().addAll(lblNoKamar, btnPindah);
 
@@ -322,12 +367,16 @@ public class ResepsionisKonfirmasiController {
                 || reservasi.getStatus() == StatusReservasi.MENUNGGU_VERIFIKASI;
 
         if (bisaDiproses) {
-            Button btnKonfirmasi = new Button("Konfirmasi");
-            btnKonfirmasi.setStyle("-fx-background-color: #F1F8F1; -fx-border-color: #9CC59C; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E; -fx-cursor: hand;");
+            boolean sudahLunas = petaSudahLunas.getOrDefault(reservasi.getIdReservasi(), false);
+            Button btnKonfirmasi = new Button(sudahLunas ? "Konfirmasi" : "Belum Bayar");
+            btnKonfirmasi.setStyle(sudahLunas
+                    ? "-fx-background-color: #F1F8F1; -fx-border-color: #9CC59C; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E; -fx-cursor: hand;"
+                    : "-fx-background-color: #F6F2EC; -fx-border-color: #E2D9CC; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-text-fill: #8C8275; -fx-cursor: hand;");
             btnKonfirmasi.setOnAction(e -> konfirmasiReservasi(reservasi));
 
             Button btnTolak = new Button("Tolak");
-            btnTolak.setStyle("-fx-background-color: #FDF2F2; -fx-border-color: #E2A9A9; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #B71C1C; -fx-cursor: hand;");
+            btnTolak.setStyle(
+                    "-fx-background-color: #FDF2F2; -fx-border-color: #E2A9A9; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 6 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #B71C1C; -fx-cursor: hand;");
             btnTolak.setOnAction(e -> tolakReservasi(reservasi));
 
             colAksi.getChildren().addAll(btnKonfirmasi, btnTolak);
@@ -392,16 +441,16 @@ public class ResepsionisKonfirmasiController {
                 if (detailSedangDipindah.getIdKamar() != null) {
                     Kamar kamarSaatIni = kamarService.cariById(detailSedangDipindah.getIdKamar());
                     this.tipeSedangDipindah = kamarService.getTipeKamarById(kamarSaatIni.getIdTipeKamar());
-                    lblKamarSaatIni.setText(tipeSedangDipindah.getNamaTipe() + " · Kamar " + kamarSaatIni.getNomorKamar());
+                    lblKamarSaatIni
+                            .setText(tipeSedangDipindah.getNamaTipe() + " · Kamar " + kamarSaatIni.getNomorKamar());
 
                     List<Kamar> kamarTersedia = kamarService.cariKamarTersedia(
-                                reservasi.getTanggalCheckin(),
-                                reservasi.getTanggalCheckout()
-                        ).stream()
-                        .filter(k -> k.getIdTipeKamar() == kamarSaatIni.getIdTipeKamar())
-                        .filter(k -> k.getIdKamar() != kamarSaatIni.getIdKamar())
-                        .sorted(Comparator.comparing(Kamar::getNomorKamar))
-                        .collect(Collectors.toList());
+                            reservasi.getTanggalCheckin(),
+                            reservasi.getTanggalCheckout()).stream()
+                            .filter(k -> k.getIdTipeKamar() == kamarSaatIni.getIdTipeKamar())
+                            .filter(k -> k.getIdKamar() != kamarSaatIni.getIdKamar())
+                            .sorted(Comparator.comparing(Kamar::getNomorKamar))
+                            .collect(Collectors.toList());
 
                     cbKamarPengganti.setItems(FXCollections.observableArrayList(kamarTersedia));
                     if (!kamarTersedia.isEmpty()) {
@@ -419,6 +468,11 @@ public class ResepsionisKonfirmasiController {
         if (reservasiSedangDipindah == null || detailSedangDipindah == null) {
             return;
         }
+        StatusReservasi st = reservasiSedangDipindah.getStatus();
+        if (st == StatusReservasi.CHECK_OUT || st == StatusReservasi.DIBATALKAN || st == StatusReservasi.DITOLAK) {
+            tampilkanPesanPindah("Reservasi berstatus " + st.getDbValue() + " tidak dapat dipindah kamar.", true);
+            return;
+        }
         Kamar kamarBaru = cbKamarPengganti.getValue();
         if (kamarBaru == null) {
             tampilkanPesanPindah("Pilih kamar tujuan terlebih dahulu.", true);
@@ -426,7 +480,14 @@ public class ResepsionisKonfirmasiController {
         }
 
         try {
+            Long idKamarLama = detailSedangDipindah.getIdKamar();
             detailReservasiDao.assignKamar(detailSedangDipindah.getIdDetailReservasi(), kamarBaru.getIdKamar());
+            if (st == StatusReservasi.CHECK_IN) {
+                if (idKamarLama != null && idKamarLama > 0) {
+                    kamarDao.updateStatus(idKamarLama, StatusKamar.PERLU_DIBERSIHKAN);
+                }
+                kamarDao.updateStatus(kamarBaru.getIdKamar(), StatusKamar.TERISI);
+            }
             tampilkanPesanPindah("Kamar berhasil dipindahkan ke Kamar " + kamarBaru.getNomorKamar() + ".", false);
             muatSemuaDataReservasi();
             muatPanelPindahKamar(reservasiSedangDipindah);
@@ -437,6 +498,13 @@ public class ResepsionisKonfirmasiController {
 
     private void konfirmasiReservasi(Reservasi reservasi) {
         try {
+            if (!pembayaranService.isLunas(reservasi.getIdReservasi())) {
+                tampilkanAlert("Pembayaran Belum Terverifikasi",
+                        "Reservasi " + reservasi.getKodeReservasi()
+                        + " belum memiliki pembayaran yang diverifikasi (Diterima). "
+                        + "Silakan verifikasi bukti pembayaran di menu Verifikasi Pembayaran terlebih dahulu.");
+                return;
+            }
             reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.DIKONFIRMASI);
             muatSemuaDataReservasi();
         } catch (Exception e) {

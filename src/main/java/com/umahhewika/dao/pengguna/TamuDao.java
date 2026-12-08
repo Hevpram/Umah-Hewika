@@ -7,6 +7,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.pengguna.Tamu;
@@ -93,6 +95,19 @@ public class TamuDao {
                 throw new DataTidakDitemukanException("Tamu dengan id " + idTamu + " tidak ditemukan");
             }
         }
+    }
+
+    public List<Tamu> findAll() throws SQLException {
+        List<Tamu> hasil = new ArrayList<>();
+        String sql = SELECT_DASAR + "ORDER BY t.id_tamu DESC";
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                hasil.add(mapRow(rs));
+            }
+        }
+        return hasil;
     }
 
     public Tamu findByIdUser (long idUser) throws SQLException, DataTidakDitemukanException {

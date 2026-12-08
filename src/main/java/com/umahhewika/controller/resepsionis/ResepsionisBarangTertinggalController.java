@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import com.umahhewika.dao.barang.BarangTertinggalDao;
+import com.umahhewika.dao.kamar.BarangTertinggalDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
-import com.umahhewika.model.barang.BarangTertinggal;
-import com.umahhewika.model.barang.enums.StatusBarangTertinggal;
+import com.umahhewika.model.kamar.BarangTertinggal;
+import com.umahhewika.model.kamar.enums.StatusBarangTertinggal;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.util.Koneksi;
 import com.umahhewika.util.Session;
@@ -248,7 +248,7 @@ public class ResepsionisBarangTertinggalController {
         if (avatarImageView != null) {
             Circle clip = new Circle(19, 19, 19);
             avatarImageView.setClip(clip);
-            var avatarUrl = getClass().getResource("/com/umahhewika/images/avatar-default.png");
+            var avatarUrl = getClass().getResource("/com/umahhewika/images/foto_profil/staff.png");
             if (avatarUrl != null) {
                 avatarImageView.setImage(new Image(avatarUrl.toExternalForm()));
                 if (avatarInitialLabel != null) {
@@ -423,7 +423,7 @@ public class ResepsionisBarangTertinggalController {
             } catch (SQLException ignored) {
             }
         }
-        return 1L;
+        return -1L;
     }
 
     @FXML
@@ -457,6 +457,10 @@ public class ResepsionisBarangTertinggalController {
         OpsiReservasi opsiRes = cbPemilikReservasi.getValue();
         Long idReservasiNullable = (opsiRes != null) ? opsiRes.idReservasi : null;
         long idResepsionis = ambilIdResepsionisAktif();
+        if (idResepsionis <= 0) {
+            tampilkanPesan("Sesi resepsionis tidak valid. Silakan login ulang.", true);
+            return;
+        }
 
         String noWa = txtNoWaPemilik.getText() == null ? null : txtNoWaPemilik.getText().trim();
         if (noWa != null && noWa.isEmpty()) {

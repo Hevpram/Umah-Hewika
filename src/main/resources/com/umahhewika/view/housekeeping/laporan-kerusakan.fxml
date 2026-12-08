@@ -70,7 +70,7 @@
                                 <Circle centerX="18.0" centerY="18.0" radius="18.0"/>
                             </clip>
                             <image>
-                                <Image url="@../../images/avatar-default.png"/>
+                                <Image url="@../../images/foto_profil/staff.png"/>
                             </image>
                         </ImageView>
                     </StackPane>

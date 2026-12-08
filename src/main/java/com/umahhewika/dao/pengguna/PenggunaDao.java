@@ -34,7 +34,14 @@ public class PenggunaDao {
     + "LEFT JOIN owner o ON o.id_user = u.id_user ";
     
     private static final String SQL_FIND_BY_ID = SELECT_DASAR + "WHERE u.id_user = ?";
-    private static final String SQL_FIND_BY_EMAIL = SELECT_DASAR + "WHERE u.email = ?";
+    private static final String SQL_FIND_BY_EMAIL = SELECT_DASAR + "WHERE LOWER(u.email) = LOWER(?)";
+    private static final String SQL_FIND_BY_EMAIL_OR_USERNAME =
+            SELECT_DASAR + "WHERE LOWER(u.email) = LOWER(?) OR LOWER(u.username) = LOWER(?)";
+    private static final String SQL_EXISTS_USERNAME = "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1";
+    private static final String SQL_EXISTS_USERNAME_SELAIN =
+            "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?) AND id_user <> ? LIMIT 1";
+    private static final String SQL_EXISTS_NO_HP_SELAIN =
+            "SELECT 1 FROM users WHERE REPLACE(REPLACE(no_hp, ' ', ''), '-', '') = ? AND id_user <> ? LIMIT 1";
     
     //INSERT DATA
     private static final String SQL_INSERT =
@@ -186,16 +193,69 @@ public class PenggunaDao {
         }
     }
 
-    public Pengguna login (String email, String password) throws LoginGagalException, AkunDiblokirException, SQLException {
+    public boolean isUsernameTerpakai(String username) throws SQLException {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        try (Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_EXISTS_USERNAME)) {
+            ps.setString(1, username.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean isUsernameTerpakaiSelain(String username, long excludeIdUser) throws SQLException {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        try (Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_EXISTS_USERNAME_SELAIN)) {
+            ps.setString(1, username.trim());
+            ps.setLong(2, excludeIdUser);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean isNoHpTerpakaiSelain(String noHp, long excludeIdUser) throws SQLException {
+        if (noHp == null || noHp.isBlank()) {
+            return false;
+        }
+        String bersih = noHp.replaceAll("[\\s-]", "").trim();
+        try (Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_EXISTS_NO_HP_SELAIN)) {
+            ps.setString(1, bersih);
+            ps.setLong(2, excludeIdUser);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public Pengguna findByEmailOrUsername(String emailAtauUsername) throws SQLException, DataTidakDitemukanException {
+        try (Connection conn = Koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_EMAIL_OR_USERNAME)) {
+            String kunci = emailAtauUsername != null ? emailAtauUsername.trim() : "";
+            ps.setString(1, kunci);
+            ps.setString(2, kunci);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+                throw new DataTidakDitemukanException("Pengguna dengan email/username " + emailAtauUsername + " tidak ditemukan");
+            }
+        }
+    }
+
+    public Pengguna login (String emailAtauUsername, String password) throws LoginGagalException, AkunDiblokirException, SQLException {
         Pengguna pengguna;
         try {
-            pengguna = findByEmail(email);
+            pengguna = findByEmailOrUsername(emailAtauUsername);
         } catch (DataTidakDitemukanException e) {
             // Email tidak ada disamakan dengan password salah, supaya tidak membocorkan data akun.
-            throw new LoginGagalException("Email atau password salah");
+            throw new LoginGagalException("Email/username atau password salah");
         }
-        if (!password.equals(pengguna.getPassword())) {
-            throw new LoginGagalException("Email atau password salah");
+        if (password == null || !password.equals(pengguna.getPassword())) {
+            throw new LoginGagalException("Email/username atau password salah");
         }
 
         if (!pengguna.isActive()) {

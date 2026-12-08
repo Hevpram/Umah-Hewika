@@ -79,6 +79,11 @@ public class PembayaranService {
         if (sisaTagihan.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalStateException("Tagihan reservasi ini sudah lunas.");
         }
+        boolean adaMenunggu = pembayaranDao.findByIdReservasi(idReservasi).stream()
+                .anyMatch(p -> p.getStatusVerifikasi() == StatusPembayaran.MENUNGGU);
+        if (adaMenunggu) {
+            throw new IllegalStateException("Masih ada bukti pembayaran yang menunggu verifikasi resepsionis.");
+        }
         if (jumlah == null || jumlah.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Nominal pembayaran harus lebih dari 0.");
         }
@@ -123,6 +128,11 @@ public class PembayaranService {
         BigDecimal sisaTagihan = hitungSisaTagihan(idReservasi);
         if (sisaTagihan.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalStateException("Tagihan reservasi ini sudah lunas.");
+        }
+        boolean adaMenunggu = pembayaranDao.findByIdReservasi(idReservasi).stream()
+                .anyMatch(p -> p.getStatusVerifikasi() == StatusPembayaran.MENUNGGU);
+        if (adaMenunggu) {
+            throw new IllegalStateException("Masih ada bukti pembayaran yang menunggu verifikasi resepsionis.");
         }
 
         LocalDateTime sekarang = LocalDateTime.now();

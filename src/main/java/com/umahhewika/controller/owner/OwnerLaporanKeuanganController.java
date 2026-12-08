@@ -16,6 +16,7 @@ import com.umahhewika.model.reservasi.DetailReservasi;
 import com.umahhewika.model.reservasi.Pembayaran;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusPembayaran;
+import com.umahhewika.model.reservasi.enums.StatusReservasi;
 import com.umahhewika.util.Session;
 
 import javafx.application.Platform;
@@ -24,6 +25,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
+import javafx.print.PageLayout;
 import javafx.print.PrinterJob;
 import javafx.scene.Node;
 import javafx.scene.chart.BarChart;
@@ -35,14 +37,25 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.VBox;
+import javafx.scene.transform.Scale;
+import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -68,7 +81,9 @@ public class OwnerLaporanKeuanganController {
     @FXML private Label lblRoleTopbar;
 
     @FXML private ComboBox<String> cbPeriode;
+    @FXML private Button btnEksporCsv;
     @FXML private Button btnUnduhPdf;
+    @FXML private Label lblTipeTerlaris;
 
     @FXML private Label lblJudulPendapatan;
     @FXML private Label lblNilaiPendapatan;
@@ -99,6 +114,8 @@ public class OwnerLaporanKeuanganController {
     private final List<Pembayaran> semuaPembayaran = new ArrayList<>();
     private final List<Reservasi> semuaReservasi = new ArrayList<>();
     private final List<LaporanKerusakan> semuaKerusakan = new ArrayList<>();
+    private final Map<Long, Reservasi> petaReservasiById = new HashMap<>();
+    private final Map<Long, List<DetailReservasi>> petaDetailReservasi = new HashMap<>();
     private final Map<Long, Kamar> petaKamar = new HashMap<>();
     private final Map<Long, TipeKamar> petaTipeKamar = new HashMap<>();
     private final List<BarisTransaksi> semuaTransaksi = new ArrayList<>();
@@ -142,16 +159,33 @@ public class OwnerLaporanKeuanganController {
         if (user != null) {
             lblNamaTopbar.setText(user.getNamaLengkap() != null ? user.getNamaLengkap() : user.getUsername());
             lblRoleTopbar.setText("Owner");
+            String foto = user.getFotoProfil();
+            if (imgAvatarTopbar != null && foto != null && !foto.isBlank()) {
+                try {
+                    Path p = Paths.get(foto);
+                    if (Files.exists(p)) {
+                        imgAvatarTopbar.setImage(new Image(p.toUri().toString()));
+                    } else {
+                        var url = getClass().getResource(foto.startsWith("/") ? foto : "/com/umahhewika/" + foto);
+                        if (url != null) {
+                            imgAvatarTopbar.setImage(new Image(url.toExternalForm()));
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 
     private void inisialisasiPeriode() {
         cbPeriode.setItems(FXCollections.observableArrayList(
-                "6 Bulan Terakhir",
+                "Bulan Ini",
                 "3 Bulan Terakhir",
+                "6 Bulan Terakhir",
                 "12 Bulan Terakhir"
         ));
-        cbPeriode.getSelectionModel().selectFirst();
+        cbPeriode.setValue("6 Bulan Terakhir");
+        jumlahBulanPeriode = 6;
     }
 
     private void konfigurasiSumbuChart() {
@@ -183,20 +217,36 @@ public class OwnerLaporanKeuanganController {
         semuaPembayaran.clear();
         semuaReservasi.clear();
         semuaKerusakan.clear();
+        petaReservasiById.clear();
+        petaDetailReservasi.clear();
         petaKamar.clear();
         petaTipeKamar.clear();
 
+        List<String> galat = new ArrayList<>();
         try {
             semuaPembayaran.addAll(pembayaranDao.findAll());
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            galat.add("pembayaran (" + e.getMessage() + ")");
         }
         try {
             semuaReservasi.addAll(reservasiDao.findAll());
-        } catch (Exception ignored) {
+            for (Reservasi r : semuaReservasi) {
+                petaReservasiById.put(r.getIdReservasi(), r);
+            }
+        } catch (Exception e) {
+            galat.add("reservasi (" + e.getMessage() + ")");
+        }
+        try {
+            for (DetailReservasi d : detailReservasiDao.findAll()) {
+                petaDetailReservasi.computeIfAbsent(d.getIdReservasi(), k -> new ArrayList<>()).add(d);
+            }
+        } catch (Exception e) {
+            galat.add("detail reservasi (" + e.getMessage() + ")");
         }
         try {
             semuaKerusakan.addAll(laporanKerusakanDao.findAll());
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            galat.add("laporan kerusakan (" + e.getMessage() + ")");
         }
         try {
             for (TipeKamar tk : tipeKamarDao.findAll()) {
@@ -205,52 +255,91 @@ public class OwnerLaporanKeuanganController {
             for (Kamar k : kamarDao.findAll()) {
                 petaKamar.put(k.getIdKamar(), k);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            galat.add("kamar/tipe (" + e.getMessage() + ")");
+        }
+
+        if (!galat.isEmpty()) {
+            String ringkas = String.join(", ", galat);
+            Platform.runLater(() -> tampilkanAlert(Alert.AlertType.WARNING,
+                    "Sebagian data keuangan gagal dimuat dari database: " + ringkas));
         }
     }
 
     private void perbaruiTampilanKeuangan() {
         YearMonth bulanIni = YearMonth.now();
-        YearMonth bulanLalu = bulanIni.minusMonths(1);
+        YearMonth awalPeriodeIni = bulanIni.minusMonths(jumlahBulanPeriode - 1L);
+        YearMonth akhirPeriodeLalu = awalPeriodeIni.minusMonths(1);
+        YearMonth awalPeriodeLalu = akhirPeriodeLalu.minusMonths(jumlahBulanPeriode - 1L);
 
-        String namaBulanIni = bulanIni.format(formatBulanPendek);
-        String namaBulanLalu = bulanLalu.format(formatBulanPendek);
+        String labelIni = jumlahBulanPeriode == 1
+                ? bulanIni.format(formatBulanPendek)
+                : jumlahBulanPeriode + " Bln";
+        String labelLalu = jumlahBulanPeriode == 1
+                ? akhirPeriodeLalu.format(formatBulanPendek)
+                : jumlahBulanPeriode + " Bln sblm";
 
-        BigDecimal pendapatanBulanIni = hitungPendapatanBulan(bulanIni);
-        BigDecimal pendapatanBulanLalu = hitungPendapatanBulan(bulanLalu);
+        BigDecimal pendapatanIni = hitungPendapatanRentang(awalPeriodeIni, bulanIni);
+        BigDecimal pendapatanLalu = hitungPendapatanRentang(awalPeriodeLalu, akhirPeriodeLalu);
 
-        BigDecimal pengeluaranBulanIni = hitungPengeluaranBulan(bulanIni, pendapatanBulanIni);
-        BigDecimal pengeluaranBulanLalu = hitungPengeluaranBulan(bulanLalu, pendapatanBulanLalu);
+        BigDecimal pengeluaranIni = hitungPengeluaranRentang(awalPeriodeIni, bulanIni);
+        BigDecimal pengeluaranLalu = hitungPengeluaranRentang(awalPeriodeLalu, akhirPeriodeLalu);
 
-        BigDecimal labaBulanIni = pendapatanBulanIni.subtract(pengeluaranBulanIni);
-        BigDecimal labaBulanLalu = pendapatanBulanLalu.subtract(pengeluaranBulanLalu);
+        BigDecimal labaIni = pendapatanIni.subtract(pengeluaranIni);
+        BigDecimal labaLalu = pendapatanLalu.subtract(pengeluaranLalu);
 
-        BigDecimal rataMalamIni = hitungRataTarifMalam(bulanIni);
-        BigDecimal rataMalamLalu = hitungRataTarifMalam(bulanLalu);
+        BigDecimal rataMalamIni = hitungRataTarifMalamRentang(awalPeriodeIni, bulanIni);
+        BigDecimal rataMalamLalu = hitungRataTarifMalamRentang(awalPeriodeLalu, akhirPeriodeLalu);
 
-        lblJudulPendapatan.setText("Pendapatan " + namaBulanIni);
-        lblNilaiPendapatan.setText(formatNominalRingkas(pendapatanBulanIni));
-        lblSubPendapatan.setText(formatPersentasePerbandingan(pendapatanBulanIni, pendapatanBulanLalu, namaBulanLalu));
+        lblJudulPendapatan.setText("Pendapatan " + labelIni);
+        lblNilaiPendapatan.setText(formatNominalRingkas(pendapatanIni));
+        lblSubPendapatan.setText(formatPersentasePerbandingan(pendapatanIni, pendapatanLalu, labelLalu));
 
-        lblJudulPengeluaran.setText("Pengeluaran " + namaBulanIni);
-        lblNilaiPengeluaran.setText(formatNominalRingkas(pengeluaranBulanIni));
-        lblSubPengeluaran.setText(formatPersentasePerbandingan(pengeluaranBulanIni, pengeluaranBulanLalu, namaBulanLalu));
+        lblJudulPengeluaran.setText("Est. Perawatan " + labelIni);
+        lblNilaiPengeluaran.setText(formatNominalRingkas(pengeluaranIni));
+        lblSubPengeluaran.setText(formatPersentasePerbandingan(pengeluaranIni, pengeluaranLalu, labelLalu));
 
-        lblNilaiLabaBersih.setText(formatNominalRingkas(labaBulanIni));
-        lblSubLabaBersih.setText(formatPersentasePerbandingan(labaBulanIni, labaBulanLalu, namaBulanLalu));
+        lblNilaiLabaBersih.setText(formatNominalRingkas(labaIni));
+        lblSubLabaBersih.setText(formatPersentasePerbandingan(labaIni, labaLalu, labelLalu));
 
         lblNilaiRataMalam.setText(formatNominalRingkas(rataMalamIni));
-        lblSubRataMalam.setText(formatPersentasePerbandingan(rataMalamIni, rataMalamLalu, namaBulanLalu));
+        lblSubRataMalam.setText(formatPersentasePerbandingan(rataMalamIni, rataMalamLalu, labelLalu));
 
-        muatGrafikBulanan(bulanIni, jumlahBulanPeriode);
+        perbaruiLabelTipeTerlaris(awalPeriodeIni, bulanIni);
+        muatGrafikBulanan(bulanIni, jumlahBulanPeriode == 1 ? 6 : jumlahBulanPeriode);
         bangunDaftarTransaksi();
         renderTabelTransaksi(semuaTransaksi);
+    }
+
+    private BigDecimal hitungPendapatanRentang(YearMonth awal, YearMonth akhir) {
+        BigDecimal total = BigDecimal.ZERO;
+        YearMonth ym = awal;
+        while (!ym.isAfter(akhir)) {
+            total = total.add(hitungPendapatanBulan(ym));
+            ym = ym.plusMonths(1);
+        }
+        return total;
+    }
+
+    private BigDecimal hitungPengeluaranRentang(YearMonth awal, YearMonth akhir) {
+        BigDecimal total = BigDecimal.ZERO;
+        YearMonth ym = awal;
+        while (!ym.isAfter(akhir)) {
+            total = total.add(hitungPengeluaranBulan(ym));
+            ym = ym.plusMonths(1);
+        }
+        return total;
     }
 
     private BigDecimal hitungPendapatanBulan(YearMonth targetBulan) {
         BigDecimal total = BigDecimal.ZERO;
         for (Pembayaran p : semuaPembayaran) {
             if (p.getStatusVerifikasi() != StatusPembayaran.DITERIMA || p.getJumlah() == null) {
+                continue;
+            }
+            Reservasi res = petaReservasiById.get(p.getIdReservasi());
+            if (res != null && (res.getStatus() == StatusReservasi.DIBATALKAN
+                    || res.getStatus() == StatusReservasi.DITOLAK)) {
                 continue;
             }
             LocalDateTime waktu = p.getWaktuVerifikasi() != null ? p.getWaktuVerifikasi() : p.getWaktuTransfer();
@@ -261,15 +350,14 @@ public class OwnerLaporanKeuanganController {
         return total;
     }
 
-    private BigDecimal hitungPengeluaranBulan(YearMonth targetBulan, BigDecimal pendapatanBulan) {
+    private BigDecimal hitungPengeluaranBulan(YearMonth targetBulan) {
         BigDecimal biayaPerawatan = BigDecimal.ZERO;
         for (LaporanKerusakan lk : semuaKerusakan) {
             if (lk.getCreatedAt() != null && YearMonth.from(lk.getCreatedAt()).equals(targetBulan)) {
                 biayaPerawatan = biayaPerawatan.add(estimasiBiayaKerusakan(lk.getTingkat()));
             }
         }
-        BigDecimal operasionalRutin = pendapatanBulan.multiply(new BigDecimal("0.25")).setScale(0, RoundingMode.HALF_UP);
-        return biayaPerawatan.add(operasionalRutin);
+        return biayaPerawatan;
     }
 
     private BigDecimal estimasiBiayaKerusakan(TingkatKerusakan tingkat) {
@@ -283,7 +371,7 @@ public class OwnerLaporanKeuanganController {
         };
     }
 
-    private BigDecimal hitungRataTarifMalam(YearMonth targetBulan) {
+    private BigDecimal hitungRataTarifMalamRentang(YearMonth awal, YearMonth akhir) {
         BigDecimal totalNominal = BigDecimal.ZERO;
         long totalMalam = 0L;
 
@@ -291,7 +379,11 @@ public class OwnerLaporanKeuanganController {
             if (r.getTanggalCheckin() == null || r.getTanggalCheckout() == null || r.getTotalHarga() == null) {
                 continue;
             }
-            if (YearMonth.from(r.getTanggalCheckin()).equals(targetBulan)) {
+            if (r.getStatus() == StatusReservasi.DIBATALKAN || r.getStatus() == StatusReservasi.DITOLAK) {
+                continue;
+            }
+            YearMonth ym = YearMonth.from(r.getTanggalCheckin());
+            if (!ym.isBefore(awal) && !ym.isAfter(akhir)) {
                 long malam = ChronoUnit.DAYS.between(r.getTanggalCheckin(), r.getTanggalCheckout());
                 if (malam <= 0) {
                     malam = 1;
@@ -317,6 +409,42 @@ public class OwnerLaporanKeuanganController {
         return totalNominal.divide(BigDecimal.valueOf(totalMalam), 0, RoundingMode.HALF_UP);
     }
 
+    private void perbaruiLabelTipeTerlaris(YearMonth awal, YearMonth akhir) {
+        if (lblTipeTerlaris == null) {
+            return;
+        }
+        Map<String, Integer> hitunganTipe = new HashMap<>();
+        for (Reservasi r : semuaReservasi) {
+            if (r.getStatus() == StatusReservasi.DIBATALKAN || r.getStatus() == StatusReservasi.DITOLAK) {
+                continue;
+            }
+            LocalDate refTanggal = r.getTanggalCheckin() != null
+                    ? r.getTanggalCheckin()
+                    : (r.getCreatedAt() != null ? r.getCreatedAt().toLocalDate() : null);
+            if (refTanggal == null) {
+                continue;
+            }
+            YearMonth ym = YearMonth.from(refTanggal);
+            if (ym.isBefore(awal) || ym.isAfter(akhir)) {
+                continue;
+            }
+            String namaTipe = ambilNamaTipeKamarReservasi(r.getIdReservasi());
+            if (!namaTipe.isEmpty()) {
+                hitunganTipe.merge(namaTipe, 1, Integer::sum);
+            }
+        }
+        if (hitunganTipe.isEmpty()) {
+            lblTipeTerlaris.setText("• Terlaris: belum ada data");
+            return;
+        }
+        Map.Entry<String, Integer> terlaris = hitunganTipe.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .orElse(null);
+        lblTipeTerlaris.setText(terlaris != null
+                ? "• Terlaris: " + terlaris.getKey() + " (" + terlaris.getValue() + "x)"
+                : "");
+    }
+
     private void muatGrafikBulanan(YearMonth bulanAkhir, int jumlahBulan) {
         chartPendapatanPengeluaran.getData().clear();
 
@@ -324,14 +452,14 @@ public class OwnerLaporanKeuanganController {
         seriesPendapatan.setName("Pendapatan");
 
         XYChart.Series<String, Number> seriesPengeluaran = new XYChart.Series<>();
-        seriesPengeluaran.setName("Pengeluaran");
+        seriesPengeluaran.setName("Est. Perawatan");
 
         for (int i = jumlahBulan - 1; i >= 0; i--) {
             YearMonth ym = bulanAkhir.minusMonths(i);
             String labelBulan = ym.format(formatBulanPendek);
 
             BigDecimal pendapatan = hitungPendapatanBulan(ym);
-            BigDecimal pengeluaran = hitungPengeluaranBulan(ym, pendapatan);
+            BigDecimal pengeluaran = hitungPengeluaranBulan(ym);
 
             seriesPendapatan.getData().add(new XYChart.Data<>(labelBulan, pendapatan.doubleValue()));
             seriesPengeluaran.getData().add(new XYChart.Data<>(labelBulan, pengeluaran.doubleValue()));
@@ -358,29 +486,29 @@ public class OwnerLaporanKeuanganController {
         semuaTransaksi.clear();
         LocalDate batasAwal = YearMonth.now().minusMonths(jumlahBulanPeriode - 1L).atDay(1);
 
-        Map<Long, Reservasi> petaReservasi = semuaReservasi.stream()
-                .collect(Collectors.toMap(Reservasi::getIdReservasi, r -> r, (a, b) -> a));
-
         for (Pembayaran p : semuaPembayaran) {
-            if (p.getStatusVerifikasi() == StatusPembayaran.DITOLAK) {
+            if (p.getStatusVerifikasi() != StatusPembayaran.DITERIMA) {
+                continue;
+            }
+            Reservasi res = petaReservasiById.get(p.getIdReservasi());
+            if (res != null && (res.getStatus() == StatusReservasi.DIBATALKAN
+                    || res.getStatus() == StatusReservasi.DITOLAK)) {
                 continue;
             }
             LocalDateTime waktu = p.getWaktuVerifikasi() != null ? p.getWaktuVerifikasi() : p.getWaktuTransfer();
             if (waktu == null) {
-                waktu = LocalDateTime.now();
+                continue;
             }
             if (waktu.toLocalDate().isBefore(batasAwal)) {
                 continue;
             }
 
-            Reservasi res = petaReservasi.get(p.getIdReservasi());
             String kodeRes = res != null && res.getKodeReservasi() != null
                     ? res.getKodeReservasi()
                     : "RVS-" + p.getIdReservasi();
             String namaTipe = ambilNamaTipeKamarReservasi(p.getIdReservasi());
             String keterangan = namaTipe.isEmpty() ? kodeRes : kodeRes + " · " + namaTipe;
 
-            boolean diterima = p.getStatusVerifikasi() == StatusPembayaran.DITERIMA;
             semuaTransaksi.add(new BarisTransaksi(
                     waktu,
                     waktu.format(formatTanggalPendek),
@@ -388,15 +516,15 @@ public class OwnerLaporanKeuanganController {
                     "Reservasi",
                     p.getJumlah() != null ? p.getJumlah() : BigDecimal.ZERO,
                     true,
-                    diterima ? "Diterima" : "Proses",
-                    diterima ? "#2E7D32" : "#B27B16",
-                    diterima ? "#E8F5E9" : "#F7EEDB"
+                    "Diterima",
+                    "#2E7D32",
+                    "#E8F5E9"
             ));
         }
 
         for (LaporanKerusakan lk : semuaKerusakan) {
-            LocalDateTime waktu = lk.getCreatedAt() != null ? lk.getCreatedAt() : LocalDateTime.now();
-            if (waktu.toLocalDate().isBefore(batasAwal)) {
+            LocalDateTime waktu = lk.getCreatedAt();
+            if (waktu == null || waktu.toLocalDate().isBefore(batasAwal)) {
                 continue;
             }
             Kamar kamar = petaKamar.get(lk.getIdKamar());
@@ -409,10 +537,10 @@ public class OwnerLaporanKeuanganController {
                     waktu,
                     waktu.format(formatTanggalPendek),
                     judulMasalah,
-                    "Perawatan",
+                    "Est. Perawatan",
                     estimasiBiayaKerusakan(lk.getTingkat()),
                     false,
-                    selesai ? "Dibayar" : "Proses",
+                    selesai ? "Selesai" : "Proses",
                     selesai ? "#2E7D32" : "#B27B16",
                     selesai ? "#E8F5E9" : "#F7EEDB"
             ));
@@ -422,18 +550,15 @@ public class OwnerLaporanKeuanganController {
     }
 
     private String ambilNamaTipeKamarReservasi(long idReservasi) {
-        try {
-            List<DetailReservasi> details = detailReservasiDao.findByIdReservasi(idReservasi);
-            if (!details.isEmpty()) {
-                Kamar kamar = petaKamar.get(details.get(0).getIdKamar());
-                if (kamar != null) {
-                    TipeKamar tipe = petaTipeKamar.get(kamar.getIdTipeKamar());
-                    if (tipe != null && tipe.getNamaTipe() != null) {
-                        return tipe.getNamaTipe();
-                    }
+        List<DetailReservasi> details = petaDetailReservasi.get(idReservasi);
+        if (details != null && !details.isEmpty() && details.get(0).getIdKamar() != null) {
+            Kamar kamar = petaKamar.get(details.get(0).getIdKamar());
+            if (kamar != null) {
+                TipeKamar tipe = petaTipeKamar.get(kamar.getIdTipeKamar());
+                if (tipe != null && tipe.getNamaTipe() != null) {
+                    return tipe.getNamaTipe();
                 }
             }
-        } catch (Exception ignored) {
         }
         return "";
     }
@@ -550,7 +675,9 @@ public class OwnerLaporanKeuanganController {
         if (pilihan == null) {
             return;
         }
-        if (pilihan.startsWith("3")) {
+        if (pilihan.startsWith("Bulan")) {
+            jumlahBulanPeriode = 1;
+        } else if (pilihan.startsWith("3")) {
             jumlahBulanPeriode = 3;
         } else if (pilihan.startsWith("12")) {
             jumlahBulanPeriode = 12;
@@ -568,6 +695,48 @@ public class OwnerLaporanKeuanganController {
     }
 
     @FXML
+    public void unduhCsv(ActionEvent event) {
+        if (semuaTransaksi.isEmpty()) {
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Belum ada transaksi untuk diekspor pada periode ini.");
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Simpan Laporan Keuangan (CSV)");
+        chooser.setInitialFileName("laporan-keuangan-" + YearMonth.now() + ".csv");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV (*.csv)", "*.csv"));
+        File tujuan = chooser.showSaveDialog(btnEksporCsv.getScene().getWindow());
+        if (tujuan == null) {
+            return;
+        }
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(tujuan), StandardCharsets.UTF_8))) {
+            writer.write('\uFEFF');
+            writer.write("Tanggal,Keterangan,Kategori,Tipe,Nominal,Status\n");
+            for (BarisTransaksi item : semuaTransaksi) {
+                writer.write(String.join(",",
+                        csvQuote(item.waktu() != null ? item.waktu().toLocalDate().toString() : item.tanggalTeks()),
+                        csvQuote(item.keterangan()),
+                        csvQuote(item.kategori()),
+                        csvQuote(item.pemasukan() ? "Pemasukan" : "Pengeluaran"),
+                        item.nominal() != null ? item.nominal().toPlainString() : "0",
+                        csvQuote(item.statusTeks())
+                ));
+                writer.write('\n');
+            }
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan CSV berhasil disimpan ke:\n" + tujuan.getAbsolutePath());
+        } catch (Exception e) {
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal mengekspor CSV: " + e.getMessage());
+        }
+    }
+
+    private String csvQuote(String teks) {
+        if (teks == null) {
+            return "\"\"";
+        }
+        return "\"" + teks.replace("\"", "\"\"") + "\"";
+    }
+
+    @FXML
     public void unduhPdf(ActionEvent event) {
         Node targetCetak = btnUnduhPdf.getScene().getRoot();
         PrinterJob job = PrinterJob.createPrinterJob();
@@ -577,12 +746,27 @@ public class OwnerLaporanKeuanganController {
         }
         boolean lanjut = job.showPrintDialog(btnUnduhPdf.getScene().getWindow());
         if (lanjut) {
-            boolean sukses = job.printPage(targetCetak);
-            if (sukses) {
-                job.endJob();
-                tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan keuangan berhasil diekspor.");
-            } else {
-                tampilkanAlert(Alert.AlertType.ERROR, "Gagal mencetak atau menyimpan laporan PDF.");
+            PageLayout layout = job.getJobSettings().getPageLayout();
+            double lebarNode = targetCetak.getBoundsInParent().getWidth();
+            double tinggiNode = targetCetak.getBoundsInParent().getHeight();
+            double skala = 1.0;
+            if (lebarNode > 0 && tinggiNode > 0) {
+                skala = Math.min(1.0, Math.min(
+                        layout.getPrintableWidth() / lebarNode,
+                        layout.getPrintableHeight() / tinggiNode));
+            }
+            Scale scaleTransform = new Scale(skala, skala);
+            targetCetak.getTransforms().add(scaleTransform);
+            try {
+                boolean sukses = job.printPage(targetCetak);
+                if (sukses) {
+                    job.endJob();
+                    tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan keuangan berhasil diekspor.");
+                } else {
+                    tampilkanAlert(Alert.AlertType.ERROR, "Gagal mencetak atau menyimpan laporan PDF.");
+                }
+            } finally {
+                targetCetak.getTransforms().remove(scaleTransform);
             }
         }
     }

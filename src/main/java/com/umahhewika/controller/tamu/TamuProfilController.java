@@ -2,12 +2,14 @@ package com.umahhewika.controller.tamu;
 
 import com.umahhewika.dao.member.JenisMemberDao;
 import com.umahhewika.dao.member.KartuMemberDao;
+import com.umahhewika.dao.pengguna.PenggunaDao;
 import com.umahhewika.dao.pengguna.TamuDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.exception.ValidasiException;
 import com.umahhewika.model.member.JenisMember;
 import com.umahhewika.model.member.KartuMember;
+import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.pengguna.enums.JenisKelamin;
 import com.umahhewika.model.reservasi.Reservasi;
@@ -268,9 +270,19 @@ public class TamuProfilController {
             return;
         }
 
+        String namaLama = tamuAktif.getNamaLengkap();
+        String emailLama = tamuAktif.getEmail();
+        String hpLama = tamuAktif.getNoHp();
+        String nikLama = tamuAktif.getNik();
+        String alamatLama = tamuAktif.getAlamat();
+        LocalDate tglLahirLama = tamuAktif.getTanggalLahir();
+        JenisKelamin jkLama = tamuAktif.getJenisKelamin();
+        String fotoLama = tamuAktif.getFotoProfil();
+        String pathFotoBaru = null;
+
         try {
             String nama = ambilTeks(txtNamaLengkap);
-            String email = ambilTeks(txtEmail);
+            String email = ambilTeks(txtEmail).toLowerCase(Locale.ROOT);
             String noHp = ambilTeks(txtNoHp);
             String nik = ambilTeks(txtNik);
             String alamat = ambilTeks(txtAlamat);
@@ -278,9 +290,10 @@ public class TamuProfilController {
             JenisKelamin jenisKelamin = cbJenisKelamin.getValue();
 
             validasiInputProfil(nama, email, noHp, nik, tanggalLahir);
+            pastikanEmailBelumDipakaiOrangLain(email);
 
             if (fileFotoBaru != null) {
-                String pathFotoBaru = salinFotoProfil(fileFotoBaru);
+                pathFotoBaru = salinFotoProfil(fileFotoBaru);
                 tamuAktif.setFotoProfil(pathFotoBaru);
             }
 
@@ -297,7 +310,32 @@ public class TamuProfilController {
             isiFormDariModel();
             tampilkanSukses("Informasi pribadi berhasil diperbarui.");
         } catch (ValidasiException | DataTidakDitemukanException | SQLException | IOException e) {
+            tamuAktif.setNamaLengkap(namaLama);
+            tamuAktif.setEmail(emailLama);
+            tamuAktif.setNoHp(hpLama);
+            tamuAktif.setNik(nikLama);
+            tamuAktif.setAlamat(alamatLama);
+            tamuAktif.setTanggalLahir(tglLahirLama);
+            tamuAktif.setJenisKelamin(jkLama);
+            tamuAktif.setFotoProfil(fotoLama);
+            if (pathFotoBaru != null) {
+                try {
+                    Files.deleteIfExists(Path.of(pathFotoBaru));
+                } catch (IOException ignored) {
+                }
+            }
             tampilkanError("Gagal menyimpan profil: " + e.getMessage());
+        }
+    }
+
+    private void pastikanEmailBelumDipakaiOrangLain(String email) throws ValidasiException, SQLException {
+        PenggunaDao penggunaDao = new PenggunaDao();
+        try {
+            Pengguna terpakai = penggunaDao.findByEmail(email);
+            if (terpakai.getIdUser() != tamuAktif.getIdUser()) {
+                throw new ValidasiException("Email sudah digunakan oleh akun lain.");
+            }
+        } catch (DataTidakDitemukanException ignored) {
         }
     }
 
@@ -320,8 +358,8 @@ public class TamuProfilController {
             if (!lama.equals(tamuAktif.getPassword())) {
                 throw new ValidasiException("Kata sandi lama tidak sesuai.");
             }
-            if (baru.length() < 6) {
-                throw new ValidasiException("Kata sandi baru minimal 6 karakter.");
+            if (baru.length() < 8) {
+                throw new ValidasiException("Kata sandi baru minimal 8 karakter.");
             }
             if (!baru.equals(konfirmasi)) {
                 throw new ValidasiException("Konfirmasi kata sandi tidak cocok.");

@@ -37,6 +37,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -306,17 +307,28 @@ public class OwnerKartuMemberController {
     }
 
     private LanggananMember ambilLanggananTerbaru(long idKartuMember) throws SQLException {
+        LanggananMember hasil = null;
         try {
-            return langgananMemberDao.findAktifByIdKartuMember(idKartuMember);
+            hasil = langgananMemberDao.findAktifByIdKartuMember(idKartuMember);
         } catch (DataTidakDitemukanException e) {
             List<LanggananMember> riwayat = langgananMemberDao.findByIdKartuMember(idKartuMember);
-            if (riwayat.isEmpty()) {
-                return null;
+            if (!riwayat.isEmpty()) {
+                riwayat.sort(Comparator.comparing(LanggananMember::getTanggalBerakhir,
+                        Comparator.nullsLast(Comparator.reverseOrder())));
+                hasil = riwayat.get(0);
             }
-            riwayat.sort(Comparator.comparing(LanggananMember::getTanggalBerakhir,
-                    Comparator.nullsLast(Comparator.reverseOrder())));
-            return riwayat.get(0);
         }
+        if (hasil != null
+                && hasil.getStatus() == StatusLangganan.AKTIF
+                && hasil.getTanggalBerakhir() != null
+                && hasil.getTanggalBerakhir().isBefore(LocalDate.now())) {
+            hasil.setStatus(StatusLangganan.KEDALUWARSA);
+            try {
+                langgananMemberDao.updateStatus(hasil.getIdLangganan(), StatusLangganan.KEDALUWARSA);
+            } catch (DataTidakDitemukanException ignored) {
+            }
+        }
+        return hasil;
     }
 
     private BarisKartu bangunBarisKartu(KartuMember kartu, Tamu tamu, JenisMember jenis, LanggananMember langganan) {

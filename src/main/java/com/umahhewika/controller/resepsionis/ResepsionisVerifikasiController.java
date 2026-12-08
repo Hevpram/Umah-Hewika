@@ -19,8 +19,10 @@ import com.umahhewika.util.Session;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -192,7 +194,8 @@ public class ResepsionisVerifikasiController {
 
             lblTotalDiterima.setText(formatNominalRingkas(totalDiterima));
             lblSubTotalDiterima.setText("↑ Terverifikasi masuk");
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            tampilkanAlertError("Gagal memuat statistik pembayaran: " + e.getMessage());
         }
     }
 
@@ -216,7 +219,8 @@ public class ResepsionisVerifikasiController {
             } else {
                 semuaAntrian.addAll(pembayaranService.getAntrianVerifikasi());
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            tampilkanAlertError("Gagal memuat daftar pembayaran: " + e.getMessage());
         }
         renderTabelPembayaran(semuaAntrian);
 
@@ -373,7 +377,7 @@ public class ResepsionisVerifikasiController {
                         + res.getTanggalCheckout().format(formatTanggalPendek);
             }
             List<DetailReservasi> details = detailReservasiDao.findByIdReservasi(res.getIdReservasi());
-            if (!details.isEmpty()) {
+            if (!details.isEmpty() && details.get(0).getIdKamar() != null) {
                 Kamar kamar = kamarDao.findById(details.get(0).getIdKamar());
                 nomorKamar = kamar.getNomorKamar();
                 TipeKamar tipe = tipeKamarDao.findById(kamar.getIdTipeKamar());
@@ -457,16 +461,16 @@ public class ResepsionisVerifikasiController {
     }
 
     private String ambilNamaTamu(Pembayaran p) {
-        if (p.getNamaPengirim() != null && !p.getNamaPengirim().isBlank()) {
-            return p.getNamaPengirim();
-        }
         try {
             Reservasi res = reservasiDao.findById(p.getIdReservasi());
             Tamu tamu = tamuDao.findById(res.getIdTamu());
-            if (tamu.getNamaLengkap() != null) {
+            if (tamu.getNamaLengkap() != null && !tamu.getNamaLengkap().isBlank()) {
                 return tamu.getNamaLengkap();
             }
         } catch (Exception ignored) {
+        }
+        if (p.getNamaPengirim() != null && !p.getNamaPengirim().isBlank()) {
+            return p.getNamaPengirim();
         }
         return "Tamu #" + p.getIdReservasi();
     }
@@ -480,7 +484,7 @@ public class ResepsionisVerifikasiController {
                 kode = res.getKodeReservasi();
             }
             List<DetailReservasi> details = detailReservasiDao.findByIdReservasi(res.getIdReservasi());
-            if (!details.isEmpty()) {
+            if (!details.isEmpty() && details.get(0).getIdKamar() != null) {
                 Kamar kamar = kamarDao.findById(details.get(0).getIdKamar());
                 TipeKamar tipe = tipeKamarDao.findById(kamar.getIdTipeKamar());
                 namaTipe = " · " + tipe.getNamaTipe();
@@ -515,7 +519,11 @@ public class ResepsionisVerifikasiController {
         Optional<ButtonType> hasil = konfirmasi.showAndWait();
         if (hasil.isPresent() && hasil.get() == ButtonType.OK) {
             try {
-                long idVerifikator = Session.getUser() != null ? Session.getUser().getIdUser() : 1L;
+                if (Session.getUser() == null || Session.getUser().getIdUser() <= 0) {
+                    tampilkanAlertError("Sesi resepsionis tidak valid. Silakan login ulang.");
+                    return;
+                }
+                long idVerifikator = Session.getUser().getIdUser();
                 pembayaranService.verifikasiPembayaran(p.getIdPembayaran(), StatusPembayaran.DITERIMA, idVerifikator, "Pembayaran valid dan terverifikasi");
                 muatStatistik();
                 muatDaftarPembayaran();
@@ -536,7 +544,11 @@ public class ResepsionisVerifikasiController {
         Optional<String> alasan = dialog.showAndWait();
         if (alasan.isPresent()) {
             try {
-                long idVerifikator = Session.getUser() != null ? Session.getUser().getIdUser() : 1L;
+                if (Session.getUser() == null || Session.getUser().getIdUser() <= 0) {
+                    tampilkanAlertError("Sesi resepsionis tidak valid. Silakan login ulang.");
+                    return;
+                }
+                long idVerifikator = Session.getUser().getIdUser();
                 pembayaranService.verifikasiPembayaran(p.getIdPembayaran(), StatusPembayaran.DITOLAK, idVerifikator, alasan.get().trim());
                 muatStatistik();
                 muatDaftarPembayaran();
@@ -580,24 +592,26 @@ public class ResepsionisVerifikasiController {
 
     @FXML
     public void perbesarBukti(ActionEvent event) {
-        if (imgBuktiTransfer.getImage() == null) {
-            tampilkanAlertError("Belum ada gambar bukti transfer untuk diperbesar.");
+        if (pembayaranTerpilih == null && imgBuktiTransfer.getImage() == null) {
+            tampilkanAlertError("Belum ada bukti transfer yang dipilih.");
             return;
         }
-        Stage popup = new Stage();
-        popup.initModality(Modality.APPLICATION_MODAL);
-        popup.setTitle("Bukti Transfer");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/umahhewika/view/component/dialog-bukti-transfer.fxml"));
+            Parent root = loader.load();
+            DialogBuktiTransferController dialogCtrl = loader.getController();
+            String kodeRes = lblJudulDetailTransfer != null ? lblJudulDetailTransfer.getText().replace("Detail Transfer · ", "") : null;
+            String namaTamu = pembayaranTerpilih != null ? ambilNamaTamu(pembayaranTerpilih) : "-";
+            dialogCtrl.setDataPembayaran(pembayaranTerpilih, kodeRes, namaTamu, imgBuktiTransfer.getImage());
 
-        ImageView preview = new ImageView(imgBuktiTransfer.getImage());
-        preview.setPreserveRatio(true);
-        preview.setFitWidth(520);
-
-        ScrollPane scroll = new ScrollPane(new StackPane(preview));
-        scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: #FFFFFF; -fx-padding: 16;");
-
-        popup.setScene(new Scene(scroll, 560, 680));
-        popup.show();
+            Stage popup = new Stage();
+            popup.initModality(Modality.APPLICATION_MODAL);
+            popup.setTitle("Bukti Transfer");
+            popup.setScene(new Scene(root));
+            popup.showAndWait();
+        } catch (Exception e) {
+            tampilkanAlertError("Gagal membuka pratinjau bukti transfer: " + e.getMessage());
+        }
     }
 
     @FXML

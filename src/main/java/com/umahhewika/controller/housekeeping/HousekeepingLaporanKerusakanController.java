@@ -3,11 +3,15 @@ package com.umahhewika.controller.housekeeping;
 import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.kamar.LaporanKerusakanDao;
 import com.umahhewika.dao.kamar.TipeKamarDao;
+import com.umahhewika.dao.pengguna.HousekeepingDao;
+import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.LaporanKerusakan;
 import com.umahhewika.model.kamar.TipeKamar;
+import com.umahhewika.model.kamar.enums.StatusKamar;
 import com.umahhewika.model.kamar.enums.StatusLaporanKerusakan;
 import com.umahhewika.model.kamar.enums.TingkatKerusakan;
+import com.umahhewika.model.pengguna.Housekeeping;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.util.Session;
 
@@ -43,6 +47,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -77,10 +82,17 @@ public class HousekeepingLaporanKerusakanController {
     private final LaporanKerusakanDao laporanKerusakanDao = new LaporanKerusakanDao();
     private final KamarDao kamarDao = new KamarDao();
     private final TipeKamarDao tipeKamarDao = new TipeKamarDao();
+    private final HousekeepingDao housekeepingDao = new HousekeepingDao();
 
     private final List<LaporanKerusakan> semuaRiwayat = new ArrayList<>();
     private final Map<Long, Kamar> petaKamar = new HashMap<>();
     private final Map<Long, TipeKamar> petaTipeKamar = new HashMap<>();
+
+    private static Long idKamarDipilih;
+
+    public static void setIdKamarDipilih(Long idKamar) {
+        idKamarDipilih = idKamar;
+    }
 
     private File fileFotoTerpilih;
 
@@ -111,6 +123,21 @@ public class HousekeepingLaporanKerusakanController {
         if (user != null) {
             lblNamaTopbar.setText(user.getNamaLengkap() != null ? user.getNamaLengkap() : user.getUsername());
             lblRoleTopbar.setText("Housekeeping");
+            String foto = user.getFotoProfil();
+            if (imgAvatarTopbar != null && foto != null && !foto.isBlank()) {
+                try {
+                    Path p = Paths.get(foto);
+                    if (Files.exists(p)) {
+                        imgAvatarTopbar.setImage(new Image(p.toUri().toString()));
+                    } else {
+                        var url = getClass().getResource(foto.startsWith("/") ? foto : "/com/umahhewika/" + foto);
+                        if (url != null) {
+                            imgAvatarTopbar.setImage(new Image(url.toExternalForm()));
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 
@@ -137,7 +164,16 @@ public class HousekeepingLaporanKerusakanController {
         }
         daftarKamar.sort((a, b) -> a.labelTampil().compareToIgnoreCase(b.labelTampil()));
         cbKamar.setItems(FXCollections.observableArrayList(daftarKamar));
-        if (!daftarKamar.isEmpty()) {
+        if (idKamarDipilih != null) {
+            for (KamarItem item : daftarKamar) {
+                if (item.idKamar() == idKamarDipilih) {
+                    cbKamar.getSelectionModel().select(item);
+                    break;
+                }
+            }
+            idKamarDipilih = null;
+        }
+        if (cbKamar.getSelectionModel().getSelectedItem() == null && !daftarKamar.isEmpty()) {
             cbKamar.getSelectionModel().selectFirst();
         }
 
@@ -278,11 +314,60 @@ public class HousekeepingLaporanKerusakanController {
 
         Label lblBadgeStatus = buatBadgeStatus(laporan.getStatus());
 
+        VBox boxStatus = new VBox(4.0);
+        boxStatus.setAlignment(Pos.CENTER);
+        boxStatus.getChildren().add(lblBadgeStatus);
+        Button btnAksiStatus = buatTombolAksiStatus(laporan);
+        if (btnAksiStatus != null) {
+            boxStatus.getChildren().add(btnAksiStatus);
+        }
+
         row.add(boxKamar, 0, 0);
         row.add(lblMasalah, 1, 0);
-        row.add(lblBadgeStatus, 2, 0);
+        row.add(boxStatus, 2, 0);
 
         return row;
+    }
+
+    private Button buatTombolAksiStatus(LaporanKerusakan laporan) {
+        StatusLaporanKerusakan st = laporan.getStatus() != null ? laporan.getStatus() : StatusLaporanKerusakan.DILAPORKAN;
+        if (st == StatusLaporanKerusakan.SELESAI) {
+            return null;
+        }
+        StatusLaporanKerusakan targetStatus = (st == StatusLaporanKerusakan.DILAPORKAN)
+                ? StatusLaporanKerusakan.DIPROSES
+                : StatusLaporanKerusakan.SELESAI;
+        String label = (st == StatusLaporanKerusakan.DILAPORKAN) ? "Proses" : "Selesai";
+        Button btn = new Button(label);
+        btn.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #D9CCBD; -fx-border-radius: 6; "
+                + "-fx-background-radius: 6; -fx-text-fill: #5B3A28; -fx-font-size: 10.5px; "
+                + "-fx-font-weight: bold; -fx-padding: 2 10; -fx-cursor: hand;");
+        btn.setOnAction(e -> perbaruiStatusLaporan(laporan, targetStatus));
+        return btn;
+    }
+
+    private void perbaruiStatusLaporan(LaporanKerusakan laporan, StatusLaporanKerusakan statusBaru) {
+        try {
+            laporanKerusakanDao.updateStatus(laporan.getIdLaporan(), statusBaru);
+            if (statusBaru == StatusLaporanKerusakan.SELESAI) {
+                boolean masihAdaLaporanAktif = false;
+                for (LaporanKerusakan item : laporanKerusakanDao.findAll()) {
+                    if (item.getIdKamar() == laporan.getIdKamar()
+                            && item.getIdLaporan() != laporan.getIdLaporan()
+                            && item.getStatus() != StatusLaporanKerusakan.SELESAI) {
+                        masihAdaLaporanAktif = true;
+                        break;
+                    }
+                }
+                if (!masihAdaLaporanAktif) {
+                    kamarDao.updateStatus(laporan.getIdKamar(), StatusKamar.PERLU_DIBERSIHKAN);
+                }
+            }
+            muatReferensiKamar();
+            muatRiwayatLaporan();
+        } catch (Exception e) {
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal memperbarui status laporan: " + e.getMessage());
+        }
     }
 
     private Label buatBadgeStatus(StatusLaporanKerusakan status) {
@@ -349,6 +434,17 @@ public class HousekeepingLaporanKerusakanController {
         vboxPlaceholderUpload.setManaged(false);
     }
 
+    private long ambilIdHousekeepingAktif() throws SQLException, DataTidakDitemukanException {
+        Pengguna user = Session.getUser();
+        if (user instanceof Housekeeping hk && hk.getIdHousekeeping() > 0) {
+            return hk.getIdHousekeeping();
+        }
+        if (user != null && user.getIdUser() > 0) {
+            return housekeepingDao.findByIdUser(user.getIdUser()).getIdHousekeeping();
+        }
+        throw new IllegalStateException("Sesi housekeeping tidak valid. Silakan login ulang.");
+    }
+
     @FXML
     public void kirimLaporan(ActionEvent event) {
         KamarItem kamarDipilih = cbKamar.getValue();
@@ -374,8 +470,8 @@ public class HousekeepingLaporanKerusakanController {
         }
 
         try {
+            long idHousekeeping = ambilIdHousekeepingAktif();
             String pathFotoTersimpan = simpanFotoKeStorage(fileFotoTerpilih);
-            long idHousekeeping = Session.getUser() != null ? Session.getUser().getIdUser() : 1L;
 
             LaporanKerusakan laporanBaru = new LaporanKerusakan(
                     kamarDipilih.idKamar(),
@@ -388,9 +484,11 @@ public class HousekeepingLaporanKerusakanController {
             );
 
             laporanKerusakanDao.insert(laporanBaru);
+            kamarDao.updateStatus(kamarDipilih.idKamar(), StatusKamar.RUSAK);
+            muatReferensiKamar();
             resetForm();
             muatRiwayatLaporan();
-            tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan kerusakan berhasil dikirim.");
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan kerusakan berhasil dikirim dan status kamar diubah menjadi Rusak.");
         } catch (Exception e) {
             tampilkanAlert(Alert.AlertType.ERROR, "Gagal mengirim laporan kerusakan: " + e.getMessage());
         }

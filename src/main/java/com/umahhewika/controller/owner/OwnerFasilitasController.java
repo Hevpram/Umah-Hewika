@@ -15,7 +15,9 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -331,7 +333,8 @@ public class OwnerFasilitasController {
             validasiInput();
 
             String nama = txtNamaFasilitas.getText().trim();
-            String ikon = txtIkon.getText().trim();
+            String ikonTeks = txtIkon.getText() != null ? txtIkon.getText().trim() : "";
+            String ikon = ikonTeks.isEmpty() ? null : ikonTeks;
             String ket = txtKeterangan.getText() != null ? txtKeterangan.getText().trim() : "";
 
             if (fasilitasSedangDiedit == null) {
@@ -356,21 +359,37 @@ public class OwnerFasilitasController {
     }
 
     private void validasiInput() throws ValidasiException {
-        if (txtNamaFasilitas.getText() == null || txtNamaFasilitas.getText().isBlank()) {
+        String nama = txtNamaFasilitas.getText() != null ? txtNamaFasilitas.getText().trim() : "";
+        if (nama.isEmpty()) {
             throw new ValidasiException("Nama fasilitas wajib diisi.");
         }
-        if (txtIkon.getText() == null || txtIkon.getText().isBlank()) {
-            throw new ValidasiException("Kode ikon fasilitas wajib diisi.");
+        if (nama.length() > 100) {
+            throw new ValidasiException("Nama fasilitas maksimal 100 karakter.");
+        }
+        long idDiedit = fasilitasSedangDiedit != null ? fasilitasSedangDiedit.getIdFasilitas() : -1L;
+        for (Fasilitas f : semuaFasilitas) {
+            if (f.getIdFasilitas() != idDiedit
+                    && f.getNamaFasilitas() != null
+                    && f.getNamaFasilitas().equalsIgnoreCase(nama)) {
+                throw new ValidasiException("Fasilitas \"" + nama + "\" sudah terdaftar.");
+            }
         }
     }
 
     private void hapusFasilitas(Fasilitas fasilitas) {
+        Alert konfirmasi = new Alert(Alert.AlertType.CONFIRMATION);
+        konfirmasi.setTitle("Hapus Fasilitas");
+        konfirmasi.setHeaderText("Hapus fasilitas \"" + fasilitas.getNamaFasilitas() + "\"?");
+        konfirmasi.setContentText("Fasilitas yang dihapus juga akan dilepas dari seluruh kamar yang menggunakannya.");
+        if (konfirmasi.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
         try {
             fasilitasDao.delete(fasilitas.getIdFasilitas());
             tampilkanPesan("Fasilitas " + fasilitas.getNamaFasilitas() + " berhasil dihapus.", false);
             muatDataAwal();
         } catch (SQLException e) {
-            tampilkanPesan("Gagal menghapus fasilitas (pastikan belum dipakai kamar): " + e.getMessage(), true);
+            tampilkanPesan("Gagal menghapus fasilitas: " + e.getMessage(), true);
         }
     }
 
@@ -381,6 +400,8 @@ public class OwnerFasilitasController {
             tampilkanPesan("Pilih kamar terlebih dahulu.", true);
             return;
         }
+        List<Long> baruDitambah = new ArrayList<>();
+        List<Long> baruDihapus = new ArrayList<>();
         try {
             for (Map.Entry<Long, CheckBox> entry : mapCheckboxFasilitas.entrySet()) {
                 long idFasilitas = entry.getKey();
@@ -389,13 +410,28 @@ public class OwnerFasilitasController {
 
                 if (dicentang && !sudahAda) {
                     kamarDao.tambahFasilitas(kamar.getIdKamar(), idFasilitas);
+                    baruDitambah.add(idFasilitas);
                 } else if (!dicentang && sudahAda) {
                     kamarDao.hapusFasilitas(kamar.getIdKamar(), idFasilitas);
+                    baruDihapus.add(idFasilitas);
                 }
             }
             muatChecklistUntukKamar(kamar);
             tampilkanPesan("Fasilitas untuk Kamar " + kamar.getNomorKamar() + " berhasil disimpan.", false);
         } catch (SQLException e) {
+            for (Long id : baruDitambah) {
+                try {
+                    kamarDao.hapusFasilitas(kamar.getIdKamar(), id);
+                } catch (SQLException ignored) {
+                }
+            }
+            for (Long id : baruDihapus) {
+                try {
+                    kamarDao.tambahFasilitas(kamar.getIdKamar(), id);
+                } catch (SQLException ignored) {
+                }
+            }
+            muatChecklistUntukKamar(kamar);
             tampilkanPesan("Gagal memperbarui fasilitas kamar: " + e.getMessage(), true);
         }
     }

@@ -369,7 +369,6 @@ public class HousekeepingChecklistController {
         }
         try {
             Kebersihan sesi = pastikanSesiKebersihan(StatusKebersihan.DIBERSIHKAN);
-            kebersihanDao.update(sesi);
             mapKebersihanTerakhir.put(kamarAktif.getIdKamar(), sesi);
             lblBadgeKamar.setText("Dibersihkan");
             lblBadgeKamar.getStyleClass().setAll("badge", "badge-dibersihkan");
@@ -389,6 +388,7 @@ public class HousekeepingChecklistController {
         } else {
             sesiKebersihanAktif.setIdHousekeeping(idHk);
             salinCheckboxKeObjek(sesiKebersihanAktif, statusTarget);
+            kebersihanDao.update(sesiKebersihanAktif);
         }
         return sesiKebersihanAktif;
     }
@@ -410,10 +410,10 @@ public class HousekeepingChecklistController {
             tampilkanPesan("Tidak ada kamar yang sedang dipilih.", true);
             return;
         }
+        Kebersihan sesi = null;
         try {
             validasiChecklistLengkap();
-            Kebersihan sesi = pastikanSesiKebersihan(StatusKebersihan.SIAP);
-            kebersihanDao.update(sesi);
+            sesi = pastikanSesiKebersihan(StatusKebersihan.SIAP);
             kamarDao.updateStatus(kamarAktif.getIdKamar(), StatusKamar.TERSEDIA);
 
             String nomorSelesai = kamarAktif.getNomorKamar();
@@ -423,6 +423,13 @@ public class HousekeepingChecklistController {
         } catch (ValidasiException e) {
             tampilkanPesan(e.getMessage(), true);
         } catch (SQLException e) {
+            if (sesi != null && sesi.getIdKebersihan() > 0) {
+                try {
+                    sesi.setStatus(StatusKebersihan.DIBERSIHKAN);
+                    kebersihanDao.update(sesi);
+                } catch (SQLException ignored) {
+                }
+            }
             tampilkanPesan("Gagal menandai kamar siap: " + e.getMessage(), true);
         }
     }
@@ -509,14 +516,10 @@ public class HousekeepingChecklistController {
             try {
                 return housekeepingDao.findByIdUser(user.getIdUser()).getIdHousekeeping();
             } catch (DataTidakDitemukanException ignored) {
-                // fallback ke petugas pertama
+                throw new SQLException("Data profil housekeeping untuk akun aktif tidak ditemukan di database.");
             }
         }
-        List<Housekeeping> daftar = housekeepingDao.findAll();
-        if (!daftar.isEmpty()) {
-            return daftar.get(0).getIdHousekeeping();
-        }
-        throw new SQLException("Data akun housekeeping tidak ditemukan di database.");
+        throw new SQLException("Sesi pengguna housekeeping tidak ditemukan. Silakan login ulang.");
     }
 
     private String defaultFotoTipe(String namaTipe) {
@@ -553,6 +556,7 @@ public class HousekeepingChecklistController {
 
     @FXML
     private void handleLaporkanKerusakan() {
+        HousekeepingLaporanKerusakanController.setIdKamarDipilih(kamarAktif != null ? kamarAktif.getIdKamar() : null);
         pindahHalaman("housekeeping/laporan-kerusakan");
     }
 

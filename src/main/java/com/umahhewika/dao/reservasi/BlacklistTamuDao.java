@@ -47,6 +47,15 @@ public class BlacklistTamuDao {
         }
     }
 
+    public List<BlacklistTamu> findByPengaju(long idPengaju) throws SQLException {
+        String sql = SELECT_SEMUA + " WHERE id_pengaju = ? ORDER BY tanggal_pengajuan DESC";
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, idPengaju);
+            return bacaDaftar(ps);
+        }
+    }
+
     // Pengajuan yang masih menunggu keputusan (layar review Owner)
     public List<BlacklistTamu> findMenunggu() throws SQLException {
         String sql = SELECT_SEMUA + " WHERE status = ? ORDER BY tanggal_pengajuan ASC";
@@ -70,8 +79,10 @@ public class BlacklistTamuDao {
             ps.setLong(2, b.getIdPengaju());
             isiKolomNullable(ps, 3, b.getIdPemutus());
             ps.setString(4, b.getAlasan());
-            ps.setString(5, b.getStatus().getDbValue());
-            ps.setTimestamp(6, Timestamp.valueOf(b.getTanggalPengajuan()));
+            StatusBlacklist status = b.getStatus() != null ? b.getStatus() : StatusBlacklist.MENUNGGU;
+            LocalDateTime tglPengajuan = b.getTanggalPengajuan() != null ? b.getTanggalPengajuan() : LocalDateTime.now();
+            ps.setString(5, status.getDbValue());
+            ps.setTimestamp(6, Timestamp.valueOf(tglPengajuan));
             isiKolomNullable(ps, 7, b.getTanggalKeputusan());
             ps.setString(8, b.getCatatanKeputusan());
             ps.executeUpdate();
@@ -95,8 +106,10 @@ public class BlacklistTamuDao {
             ps.setLong(2, b.getIdPengaju());
             isiKolomNullable(ps, 3, b.getIdPemutus());
             ps.setString(4, b.getAlasan());
-            ps.setString(5, b.getStatus().getDbValue());
-            ps.setTimestamp(6, Timestamp.valueOf(b.getTanggalPengajuan()));
+            StatusBlacklist status = b.getStatus() != null ? b.getStatus() : StatusBlacklist.MENUNGGU;
+            LocalDateTime tglPengajuan = b.getTanggalPengajuan() != null ? b.getTanggalPengajuan() : LocalDateTime.now();
+            ps.setString(5, status.getDbValue());
+            ps.setTimestamp(6, Timestamp.valueOf(tglPengajuan));
             isiKolomNullable(ps, 7, b.getTanggalKeputusan());
             ps.setString(8, b.getCatatanKeputusan());
             ps.setLong(9, b.getIdBlacklist());

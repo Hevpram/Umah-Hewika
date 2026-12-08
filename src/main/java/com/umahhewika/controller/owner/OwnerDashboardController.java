@@ -103,6 +103,7 @@ public class OwnerDashboardController {
     @FXML private Label lblJumlahRusak;
     @FXML private Label lblOkupansiInfo;
 
+    @FXML private Button btnLihatSemua;
     @FXML private TableView<BarisReservasi> tblReservasiTerbaru;
     @FXML private TableColumn<BarisReservasi, String> colKode;
     @FXML private TableColumn<BarisReservasi, String> colNamaTamu;
@@ -112,6 +113,7 @@ public class OwnerDashboardController {
     @FXML private TableColumn<BarisReservasi, BarisReservasi> colAksi;
 
     private final ReservasiDao reservasiDao = new ReservasiDao();
+    private boolean tampilkanSemuaReservasi = false;
     private final PembayaranDao pembayaranDao = new PembayaranDao();
     private final DetailReservasiDao detailReservasiDao = new DetailReservasiDao();
     private final KamarDao kamarDao = new KamarDao();
@@ -399,7 +401,7 @@ public class OwnerDashboardController {
                 .thenComparing(Reservasi::getIdReservasi, Comparator.reverseOrder()));
 
         Map<Long, String> cacheNamaTamu = new HashMap<>();
-        int batas = Math.min(12, urut.size());
+        int batas = tampilkanSemuaReservasi ? urut.size() : Math.min(12, urut.size());
         for (int i = 0; i < batas; i++) {
             Reservasi r = urut.get(i);
             String namaTamu = cacheNamaTamu.computeIfAbsent(r.getIdTamu(), this::ambilNamaTamu);
@@ -566,6 +568,15 @@ public class OwnerDashboardController {
 
     @FXML
     private void handleRefresh() {
+        muatDataDashboard();
+    }
+
+    @FXML
+    private void handleLihatSemuaReservasi() {
+        tampilkanSemuaReservasi = !tampilkanSemuaReservasi;
+        if (btnLihatSemua != null) {
+            btnLihatSemua.setText(tampilkanSemuaReservasi ? "Tampilkan Ringkas" : "Lihat Semua");
+        }
         muatDataDashboard();
     }
 

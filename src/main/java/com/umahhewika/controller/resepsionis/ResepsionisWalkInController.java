@@ -1,11 +1,13 @@
 package com.umahhewika.controller.resepsionis;
 
+import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.kamar.TipeKamarDao;
 import com.umahhewika.dao.pengguna.TamuDao;
 import com.umahhewika.dao.reservasi.DetailReservasiDao;
 import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.TipeKamar;
+import com.umahhewika.model.kamar.enums.StatusKamar;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.pengguna.enums.Role;
@@ -26,6 +28,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -81,6 +84,10 @@ public class ResepsionisWalkInController {
     @FXML private DatePicker dpCheckout;
     @FXML private ComboBox<String> cbJumlahTamu;
 
+    @FXML private TextField tfCariTamu;
+    @FXML private Button btnCariTamu;
+    @FXML private Button btnResetTamu;
+    @FXML private Label lblInfoTamuTerpilih;
     @FXML private TextField tfNamaLengkap;
     @FXML private TextField tfNoHp;
     @FXML private TextField tfNoIdentitas;
@@ -97,6 +104,7 @@ public class ResepsionisWalkInController {
     @FXML private Button btnBuatDanCheckin;
 
     private final KamarService kamarService = new KamarService();
+    private final KamarDao kamarDao = new KamarDao();
     private final TipeKamarDao tipeKamarDao = new TipeKamarDao();
     private final PembayaranService pembayaranService = new PembayaranService();
     private final ReservasiDao reservasiDao = new ReservasiDao();
@@ -106,6 +114,7 @@ public class ResepsionisWalkInController {
     private String tipeTerpilih = "Deluxe";
     private TipeKamar tipeKamarAktif;
     private Kamar kamarOtomatisAktif;
+    private Tamu tamuTerpilihWalkin;
     private BigDecimal totalTagihanAktif = BigDecimal.valueOf(1300000);
 
     private final Locale localeId = Locale.of("id", "ID");
@@ -218,6 +227,30 @@ public class ResepsionisWalkInController {
         dpCheckout.setConverter(converter);
         dpCheckin.setEditable(false);
         dpCheckout.setEditable(false);
+
+        dpCheckin.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item.isBefore(LocalDate.now())) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #EFECE6; -fx-text-fill: #A89F96;");
+                }
+            }
+        });
+        dpCheckout.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                LocalDate minOut = dpCheckin.getValue() != null
+                        ? dpCheckin.getValue().plusDays(1)
+                        : LocalDate.now().plusDays(1);
+                if (empty || item.isBefore(minOut)) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #EFECE6; -fx-text-fill: #A89F96;");
+                }
+            }
+        });
 
         dpCheckin.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             dpCheckin.requestFocus();
@@ -405,6 +438,81 @@ public class ResepsionisWalkInController {
     }
 
     @FXML
+    public void cariTamuLama(ActionEvent event) {
+        sembunyikanError();
+        String keyword = tfCariTamu != null && tfCariTamu.getText() != null ? tfCariTamu.getText().trim().toLowerCase() : "";
+        if (keyword.isEmpty()) {
+            tampilkanError("Masukkan nama, No. HP, email, atau NIK untuk mencari tamu terdaftar.");
+            return;
+        }
+        try {
+            Tamu ditemukan = tamuDao.findAll().stream()
+                    .filter(t -> containsIgnoreCase(t.getEmail(), keyword)
+                            || containsIgnoreCase(t.getNoHp(), keyword)
+                            || containsIgnoreCase(t.getNik(), keyword)
+                            || containsIgnoreCase(t.getNamaLengkap(), keyword))
+                    .findFirst()
+                    .orElse(null);
+
+            if (ditemukan == null) {
+                tamuTerpilihWalkin = null;
+                tampilkanInfoTamu("Tamu belum terdaftar — isi form untuk mendaftar otomatis saat check-in.", false);
+                return;
+            }
+            if (ditemukan.isBlacklisted()) {
+                tamuTerpilihWalkin = ditemukan;
+                tampilkanInfoTamu("DIBLACKLIST: " + safe(ditemukan.getNamaLengkap()) + " tidak diperbolehkan menginap.", true);
+                tampilkanError("Tamu \"" + safe(ditemukan.getNamaLengkap()) + "\" berstatus BLACKLIST dan tidak dapat membuat reservasi.");
+                return;
+            }
+            tamuTerpilihWalkin = ditemukan;
+            tfNamaLengkap.setText(safe(ditemukan.getNamaLengkap()));
+            tfNoHp.setText(safe(ditemukan.getNoHp()));
+            tfNoIdentitas.setText(safe(ditemukan.getNik()));
+            tfEmail.setText(safe(ditemukan.getEmail()));
+            tampilkanInfoTamu("Tamu terdaftar dipilih: " + safe(ditemukan.getNamaLengkap()) + " (" + safe(ditemukan.getEmail()) + ")", false);
+        } catch (Exception e) {
+            tampilkanError("Gagal mencari data tamu: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void resetTamuTerpilih(ActionEvent event) {
+        tamuTerpilihWalkin = null;
+        if (tfCariTamu != null) {
+            tfCariTamu.clear();
+        }
+        tfNamaLengkap.clear();
+        tfNoHp.clear();
+        tfNoIdentitas.clear();
+        tfEmail.clear();
+        if (lblInfoTamuTerpilih != null) {
+            lblInfoTamuTerpilih.setVisible(false);
+            lblInfoTamuTerpilih.setManaged(false);
+        }
+        sembunyikanError();
+    }
+
+    private void tampilkanInfoTamu(String pesan, boolean error) {
+        if (lblInfoTamuTerpilih != null) {
+            lblInfoTamuTerpilih.setText(pesan);
+            lblInfoTamuTerpilih.setStyle(error
+                    ? "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #B71C1C;"
+                    : "-fx-font-size: 12px; -fx-text-fill: #2E5E2E;");
+            lblInfoTamuTerpilih.setVisible(true);
+            lblInfoTamuTerpilih.setManaged(true);
+        }
+    }
+
+    private boolean containsIgnoreCase(String value, String keyword) {
+        return value != null && value.toLowerCase().contains(keyword);
+    }
+
+    private String safe(String value) {
+        return value != null ? value : "";
+    }
+
+    @FXML
     public void buatDanCheckin(ActionEvent event) {
         String nama = tfNamaLengkap.getText() != null ? tfNamaLengkap.getText().trim() : "";
         String noHp = tfNoHp.getText() != null ? tfNoHp.getText().trim() : "";
@@ -420,26 +528,70 @@ public class ResepsionisWalkInController {
             return;
         }
 
+        LocalDate checkin = dpCheckin.getValue();
+        LocalDate checkout = dpCheckout.getValue();
+        if (checkin == null || checkout == null || checkin.isBefore(LocalDate.now()) || !checkout.isAfter(checkin)) {
+            tampilkanError("Tanggal check-in minimal hari ini dan check-out harus setelah check-in.");
+            return;
+        }
+        int jumlahTamu = Integer.parseInt(cbJumlahTamu.getValue().split(" ")[0]);
+        if (jumlahTamu > tipeKamarAktif.getKapasitas()) {
+            tampilkanError("Jumlah tamu (" + jumlahTamu + ") melebihi kapasitas kamar "
+                    + tipeKamarAktif.getNamaTipe() + " (maks. " + tipeKamarAktif.getKapasitas() + " orang).");
+            return;
+        }
+
         sembunyikanError();
 
         try {
-            LocalDate checkin = dpCheckin.getValue();
-            LocalDate checkout = dpCheckout.getValue();
-            int malam = (int) Math.max(1, ChronoUnit.DAYS.between(checkin, checkout));
-            int jumlahTamu = Integer.parseInt(cbJumlahTamu.getValue().split(" ")[0]);
+            long idTamu;
+            if (tamuTerpilihWalkin != null) {
+                if (tamuTerpilihWalkin.isBlacklisted()) {
+                    tampilkanError("Tamu \"" + safe(tamuTerpilihWalkin.getNamaLengkap()) + "\" berstatus BLACKLIST.");
+                    return;
+                }
+                idTamu = tamuTerpilihWalkin.getIdTamu();
+            } else {
+                // Cek duplikasi tamu berdasarkan email, No. HP, atau NIK agar tidak error UNIQUE constraint & tetap cek blacklist
+                Tamu cocok = null;
+                for (Tamu t : tamuDao.findAll()) {
+                    if ((!email.isEmpty() && t.getEmail() != null && t.getEmail().equalsIgnoreCase(email))
+                            || (t.getNoHp() != null && t.getNoHp().equalsIgnoreCase(noHp))
+                            || (t.getNik() != null && t.getNik().equalsIgnoreCase(noIdentitas))) {
+                        cocok = t;
+                        break;
+                    }
+                }
+                if (cocok != null) {
+                    if (cocok.isBlacklisted()) {
+                        tampilkanError("Tamu terdaftar atas nama \"" + safe(cocok.getNamaLengkap()) + "\" sedang DIBLACKLIST.");
+                        return;
+                    }
+                    idTamu = cocok.getIdTamu();
+                } else {
+                    String usernameUnik = "walkin_" + System.currentTimeMillis();
+                    Tamu tamuBaru = new Tamu();
+                    tamuBaru.setUsername(usernameUnik);
+                    tamuBaru.setPassword("walkin123");
+                    tamuBaru.setNamaLengkap(nama);
+                    tamuBaru.setEmail(email.isEmpty() ? usernameUnik + "@walkin.local" : email.toLowerCase());
+                    tamuBaru.setNoHp(noHp);
+                    tamuBaru.setRole(Role.TAMU);
+                    tamuBaru.setActive(true);
+                    tamuBaru.setNik(noIdentitas);
+                    tamuBaru.setBlacklisted(false);
+                    idTamu = tamuDao.insert(tamuBaru);
+                }
+            }
 
-            String usernameUnik = "walkin_" + System.currentTimeMillis();
-            Tamu tamuBaru = new Tamu();
-            tamuBaru.setUsername(usernameUnik);
-            tamuBaru.setPassword("walkin123");
-            tamuBaru.setNamaLengkap(nama);
-            tamuBaru.setEmail(email.isEmpty() ? usernameUnik + "@walkin.local" : email);
-            tamuBaru.setNoHp(noHp);
-            tamuBaru.setRole(Role.TAMU);
-            tamuBaru.setActive(true);
-            tamuBaru.setNik(noIdentitas);
-            tamuBaru.setBlacklisted(false);
-            long idTamu = tamuDao.insert(tamuBaru);
+            if (Session.getUser() == null || Session.getUser().getIdUser() <= 0) {
+                tampilkanError("Sesi resepsionis tidak valid. Silakan login ulang.");
+                return;
+            }
+            long idVerifikator = Session.getUser().getIdUser();
+            int malam = (int) Math.max(1, ChronoUnit.DAYS.between(checkin, checkout));
+            boolean checkInHariIni = checkin.isEqual(LocalDate.now());
+            StatusReservasi statusFinal = checkInHariIni ? StatusReservasi.CHECK_IN : StatusReservasi.DIKONFIRMASI;
 
             String kode = "WLK-" + System.currentTimeMillis();
             Reservasi reservasi = new Reservasi(
@@ -452,7 +604,7 @@ public class ResepsionisWalkInController {
                     totalTagihanAktif,
                     BigDecimal.ZERO,
                     totalTagihanAktif,
-                    StatusReservasi.CHECK_IN
+                    statusFinal
             );
             reservasiDao.insert(reservasi);
 
@@ -465,20 +617,21 @@ public class ResepsionisWalkInController {
             detailReservasiDao.insert(detail);
 
             MetodePembayaran metode = MetodePembayaran.fromDb(cbMetodeBayar.getValue());
-            long idVerifikator = Session.getUser() != null ? Session.getUser().getIdUser() : 1L;
-            pembayaranService.catatPelunasanPenuh(reservasi.getIdReservasi(), metode, idVerifikator, "Walk-in Check-in");
-            reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.CHECK_IN);
+            pembayaranService.catatPelunasanPenuh(reservasi.getIdReservasi(), metode, idVerifikator, "Walk-in Reservation");
+
+            if (checkInHariIni) {
+                reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.CHECK_IN);
+                kamarDao.updateStatus(kamarOtomatisAktif.getIdKamar(), StatusKamar.TERISI);
+            }
 
             Alert info = new Alert(Alert.AlertType.INFORMATION,
-                    "Walk-in berhasil dibuat (" + kode + ") untuk " + nama + " di Kamar " + kamarOtomatisAktif.getNomorKamar() + ".",
+                    "Walk-in berhasil dibuat (" + kode + ") untuk " + nama + " di Kamar " + kamarOtomatisAktif.getNomorKamar()
+                    + (checkInHariIni ? " (Check-in aktif)." : " (Dikonfirmasi untuk tgl " + checkin.format(formatTanggalPendek) + ")."),
                     ButtonType.OK);
             info.setHeaderText(null);
             info.showAndWait();
 
-            tfNamaLengkap.clear();
-            tfNoHp.clear();
-            tfNoIdentitas.clear();
-            tfEmail.clear();
+            resetTamuTerpilih(null);
             muatKetersediaanSemuaTipe();
             perbaruiRingkasan();
         } catch (Exception e) {

@@ -147,12 +147,8 @@ public class TamuDashboardController {
     private void handleBukaProfil() {
         try {
             App.setRoot("tamu/profil");
-        } catch (Exception e1) {
-            try {
-                App.setRoot("tamu/profile");
-            } catch (Exception e2) {
-                e2.printStackTrace();
-            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -193,7 +189,7 @@ public class TamuDashboardController {
         if (avatarImageView != null) {
             Circle clip = new Circle(19, 19, 19);
             avatarImageView.setClip(clip);
-            URL avatarUrl = getClass().getResource("/com/umahhewika/images/avatar-default.png");
+            URL avatarUrl = getClass().getResource("/com/umahhewika/images/foto_profil/man.png");
             if (avatarUrl != null) {
                 avatarImageView.setImage(new Image(avatarUrl.toExternalForm()));
                 if (avatarInitialLabel != null) {

@@ -316,8 +316,17 @@ public class OwnerJenisMemberController {
     }
 
     private void validasiInput() throws ValidasiException {
-        if (txtNamaJenis.getText() == null || txtNamaJenis.getText().isBlank()) {
+        String nama = txtNamaJenis.getText() != null ? txtNamaJenis.getText().trim() : "";
+        if (nama.isEmpty()) {
             throw new ValidasiException("Nama tingkatan member wajib diisi.");
+        }
+        long idDiedit = jenisSedangDiedit != null ? jenisSedangDiedit.getIdJenisMember() : -1L;
+        for (JenisMember j : semuaJenis) {
+            if (j.getIdJenisMember() != idDiedit
+                    && j.getNamaJenis() != null
+                    && j.getNamaJenis().equalsIgnoreCase(nama)) {
+                throw new ValidasiException("Tingkatan member \"" + nama + "\" sudah terdaftar.");
+            }
         }
         int diskon;
         try {

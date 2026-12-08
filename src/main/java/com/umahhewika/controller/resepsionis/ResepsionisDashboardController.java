@@ -445,7 +445,7 @@ public class ResepsionisDashboardController {
             detailReservasiDao.assignKamar(asal.detail().getIdDetailReservasi(), tujuan.getIdKamar());
 
             if (asal.reservasi().getStatus() == StatusReservasi.CHECK_IN) {
-                kamarDao.updateStatus(asal.idKamar(), StatusKamar.TERSEDIA);
+                kamarDao.updateStatus(asal.idKamar(), StatusKamar.PERLU_DIBERSIHKAN);
                 kamarDao.updateStatus(tujuan.getIdKamar(), StatusKamar.TERISI);
             }
 

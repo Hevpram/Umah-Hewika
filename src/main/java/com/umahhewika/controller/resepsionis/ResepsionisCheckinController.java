@@ -205,7 +205,7 @@ public class ResepsionisCheckinController {
         if (avatarImageView != null) {
             Circle clip = new Circle(19, 19, 19);
             avatarImageView.setClip(clip);
-            URL avatarUrl = getClass().getResource("/com/umahhewika/images/avatar-default.png");
+            URL avatarUrl = getClass().getResource("/com/umahhewika/images/foto_profil/staff.png");
             if (avatarUrl != null) {
                 avatarImageView.setImage(new Image(avatarUrl.toExternalForm()));
                 if (avatarInitialLabel != null) {
@@ -429,11 +429,33 @@ public class ResepsionisCheckinController {
         }
 
         try {
+            if (item.daftarIdKamar.isEmpty()) {
+                tampilkanPesan(
+                        "Check-in ditolak untuk " + safeText(item.namaTamu) + " (" + safeText(reservasi.getKodeReservasi())
+                        + "): Belum ada nomor kamar yang ditetapkan untuk reservasi ini.",
+                        true
+                );
+                return;
+            }
+            for (Long idKamar : item.daftarIdKamar) {
+                if (idKamar == null || idKamar <= 0) {
+                    tampilkanPesan("Check-in ditolak: data kamar tidak valid.", true);
+                    return;
+                }
+                var kamar = kamarDao.findById(idKamar);
+                if (kamar.getStatus() != StatusKamar.TERSEDIA) {
+                    tampilkanPesan(
+                            "Check-in ditolak: Kamar " + safeText(kamar.getNomorKamar())
+                            + " saat ini berstatus \"" + kamar.getStatus().getDbValue() + "\" (belum tersedia).",
+                            true
+                    );
+                    return;
+                }
+            }
+
             reservasiDao.updateStatus(reservasi.getIdReservasi(), StatusReservasi.CHECK_IN);
             for (Long idKamar : item.daftarIdKamar) {
-                if (idKamar != null && idKamar > 0) {
-                    kamarDao.updateStatus(idKamar, StatusKamar.TERISI);
-                }
+                kamarDao.updateStatus(idKamar, StatusKamar.TERISI);
             }
 
             tampilkanPesan(
@@ -486,7 +508,7 @@ public class ResepsionisCheckinController {
     private ItemReservasi lengkapiDataReservasi(Reservasi r) {
         ItemReservasi item = new ItemReservasi(r);
         try (Connection c = Koneksi.getConnection()) {
-            String sqlTamu = "SELECT nama_lengkap FROM pengguna WHERE id_pengguna = ?";
+            String sqlTamu = "SELECT u.nama_lengkap FROM tamu t JOIN users u ON u.id_user = t.id_user WHERE t.id_tamu = ?";
             try (PreparedStatement ps = c.prepareStatement(sqlTamu)) {
                 ps.setLong(1, r.getIdTamu());
                 try (ResultSet rs = ps.executeQuery()) {
@@ -544,18 +566,7 @@ public class ResepsionisCheckinController {
                         || r.getStatus() == StatusReservasi.CHECK_IN;
             }
 
-            String sqlTagihan = "SELECT COALESCE(SUM(total_harga), 0) FROM tagihan_tambahan WHERE id_reservasi = ?";
-            try (PreparedStatement ps = c.prepareStatement(sqlTagihan)) {
-                ps.setLong(1, r.getIdReservasi());
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        BigDecimal total = rs.getBigDecimal(1);
-                        item.tagihanTambahan = total == null ? BigDecimal.ZERO : total;
-                    }
-                }
-            } catch (SQLException ignored) {
-                item.tagihanTambahan = BigDecimal.ZERO;
-            }
+            item.tagihanTambahan = BigDecimal.ZERO;
         } catch (SQLException e) {
             e.printStackTrace();
         }

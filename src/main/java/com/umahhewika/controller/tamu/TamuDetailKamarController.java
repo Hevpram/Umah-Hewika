@@ -8,15 +8,26 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import com.umahhewika.App;
 import com.umahhewika.dao.kamar.KamarDao;
 import com.umahhewika.dao.kamar.TipeKamarDao;
+import com.umahhewika.dao.member.JenisMemberDao;
+import com.umahhewika.dao.member.KartuMemberDao;
+import com.umahhewika.dao.pengguna.TamuDao;
+import com.umahhewika.model.kamar.Fasilitas;
 import com.umahhewika.model.kamar.Kamar;
 import com.umahhewika.model.kamar.TipeKamar;
+import com.umahhewika.model.member.JenisMember;
+import com.umahhewika.model.member.KartuMember;
 import com.umahhewika.model.pengguna.Pengguna;
+import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.util.Session;
 
 import javafx.application.Platform;
@@ -49,30 +60,16 @@ import javafx.util.StringConverter;
 
 public class TamuDetailKamarController {
 
-    private static TipeKamar bookingTipeKamar;
-    private static Kamar bookingKamarTerpilih;
-    private static LocalDate bookingCheckIn;
-    private static LocalDate bookingCheckOut;
-    private static int bookingJumlahTamu = 2;
-    private static long bookingJumlahMalam = 1;
-    private static BigDecimal bookingTotalHarga = BigDecimal.ZERO;
-    private static boolean adaPendingBooking = false;
-
     private final TipeKamarDao tipeKamarDao = new TipeKamarDao();
     private final KamarDao kamarDao = new KamarDao();
+    private final TamuDao tamuDao = new TamuDao();
+    private final KartuMemberDao kartuMemberDao = new KartuMemberDao();
+    private final JenisMemberDao jenisMemberDao = new JenisMemberDao();
 
     private final Locale localeId = new Locale("id", "ID");
     private final NumberFormat formatRupiah = NumberFormat.getInstance(localeId);
     private final DateTimeFormatter formatTanggalTampil = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", localeId);
     private final DateTimeFormatter formatRentangPendek = DateTimeFormatter.ofPattern("d MMM yyyy", localeId);
-
-    public static boolean hasPendingBooking() {
-        return adaPendingBooking;
-    }
-
-    public static void clearPendingBooking() {
-        adaPendingBooking = false;
-    }
 
     @FXML
     private VBox sidebarTamu;
@@ -183,37 +180,10 @@ public class TamuDetailKamarController {
     private HBox boxProfilUser;
 
     private TipeKamar tipeKamarAktif;
+    private List<Kamar> daftarSemuaKamarTipe = new ArrayList<>();
     private List<Kamar> daftarKamarTersedia = new ArrayList<>();
     private Kamar kamarDipilihManual = null;
     private boolean tersimpan = false;
-
-    public static TipeKamar getBookingTipeKamar() {
-        return bookingTipeKamar;
-    }
-
-    public static Kamar getBookingKamarTerpilih() {
-        return bookingKamarTerpilih;
-    }
-
-    public static LocalDate getBookingCheckIn() {
-        return bookingCheckIn;
-    }
-
-    public static LocalDate getBookingCheckOut() {
-        return bookingCheckOut;
-    }
-
-    public static int getBookingJumlahTamu() {
-        return bookingJumlahTamu;
-    }
-
-    public static long getBookingJumlahMalam() {
-        return bookingJumlahMalam;
-    }
-
-    public static BigDecimal getBookingTotalHarga() {
-        return bookingTotalHarga;
-    }
 
     @FXML
     public void initialize() {
@@ -260,7 +230,21 @@ public class TamuDetailKamarController {
                 ? user.getNamaLengkap()
                 : "Tamu Umah Hewika";
         namaUserLabel.setText(nama);
-        statusMemberLabel.setText("Member Regular");
+        String labelMember = "Tamu Reguler";
+        if (user != null) {
+            try {
+                Tamu tamu = (user instanceof Tamu t) ? t : tamuDao.findByIdUser(user.getIdUser());
+                if (tamu != null) {
+                    KartuMember kartu = kartuMemberDao.findByIdTamu(tamu.getIdTamu());
+                    JenisMember jenis = jenisMemberDao.findById(kartu.getIdJenisMember());
+                    if (jenis != null && jenis.getNamaJenis() != null) {
+                        labelMember = "Member " + jenis.getNamaJenis();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        statusMemberLabel.setText(labelMember);
 
         if (avatarInitialLabel != null) {
             String[] bagian = nama.trim().split("\\s+");
@@ -273,7 +257,7 @@ public class TamuDetailKamarController {
         if (avatarImageView != null) {
             Circle clip = new Circle(19, 19, 19);
             avatarImageView.setClip(clip);
-            URL avatarUrl = getClass().getResource("/com/umahhewika/images/avatar-default.png");
+            URL avatarUrl = getClass().getResource("/com/umahhewika/images/foto_profil/man.png");
             if (avatarUrl != null) {
                 avatarImageView.setImage(new Image(avatarUrl.toExternalForm()));
                 if (avatarInitialLabel != null) {
@@ -327,7 +311,7 @@ public class TamuDetailKamarController {
 
     private void renderGaleriFoto(TipeKamar tipe) {
         URL utamaUrl = resolveGambarUrl(tipe);
-        URL kananAtasUrl = resolveGambarTambahanUrl(tipe, "bathroom", "mandi", "detail1");
+        URL kananAtasUrl = resolveGambarTambahanUrl(tipe, "bathroom", "bath", "mandi", "detail1");
         URL kananBawahUrl = resolveGambarTambahanUrl(tipe, "outdoor", "garden", "pool", "detail2");
 
         if (kananAtasUrl == null) {
@@ -363,87 +347,36 @@ public class TamuDetailKamarController {
 
     private void renderChipsFasilitas(TipeKamar tipe) {
         flowFasilitas.getChildren().clear();
-        String nama = tipe.getNamaTipe() != null ? tipe.getNamaTipe().toLowerCase() : "";
 
         List<FasilitasItem> daftar = new ArrayList<>();
-
-        // 1. Icon AC (16x17)
-        daftar.add(new FasilitasItem("AC", 16, 17, List.of(
-                new PathSpec(
-                        "M7.5332 0.5625V3.5625M7.5332 3.5625V12.5625M7.5332 3.5625L9.7832 1.3125M7.5332 3.5625L5.2832 1.3125M7.5332 12.5625V15.5625M7.5332 12.5625L9.7832 14.8125M7.5332 12.5625L5.2832 14.8125",
-                        1.0),
-                new PathSpec(
-                        "M1.03813 4.31282L3.6362 5.81282M3.6362 5.81282L7.53325 8.0628M3.6362 5.81282L2.81264 2.73926M3.6362 5.81282L0.562643 6.63638M7.53325 8.0628L11.4304 10.3128M7.53325 8.0628L11.4302 5.81282M7.53325 8.0628L3.63605 10.3128M11.4304 10.3128L14.0285 11.8128M11.4304 10.3128L14.504 9.48923M11.4304 10.3128L12.254 13.3864M11.4302 5.81282L14.0283 4.31282M11.4302 5.81282L12.2538 2.73926M11.4302 5.81282L14.5038 6.63638M3.63605 10.3128L1.03798 11.8128M3.63605 10.3128L0.5625 9.48923M3.63605 10.3128L2.8125 13.3864",
-                        1.0))));
-
-        // 2. Icon Wi-Fi Cepat (17x14)
-        daftar.add(new FasilitasItem("Wi-Fi Cepat", 17, 14, List.of(
-                new PathSpec(
-                        "M0.5625 10.3125C0.5625 8.8983 0.5625 8.1912 1.00184 7.75185C1.44118 7.3125 2.14829 7.3125 3.5625 7.3125H12.5625C13.9767 7.3125 14.6838 7.3125 15.1231 7.75185C15.5625 8.1912 15.5625 8.8983 15.5625 10.3125C15.5625 11.7267 15.5625 12.4338 15.1231 12.8731C14.6838 13.3125 13.9767 13.3125 12.5625 13.3125H3.5625C2.14829 13.3125 1.44118 13.3125 1.00184 12.8731C0.5625 12.4338 0.5625 11.7267 0.5625 10.3125Z",
-                        1.0),
-                new PathSpec("M4.3125 7.3125L1.3125 2.0625", 1.0),
-                new PathSpec("M11.8125 7.3125L14.8125 2.0625", 1.0),
-                new PathSpec("M9.5625 10.3125H12.5625", 1.0),
-                new PathSpec(
-                        "M11.938 3.11026C11.3185 1.61464 9.84473 0.5625 8.1252 0.5625C6.40569 0.5625 4.9319 1.61464 4.3125 3.11026",
-                        1.0),
-                new PathSpec(
-                        "M10.2857 4.05608C10.0128 3.1208 9.14893 2.4375 8.12556 2.4375C7.10211 2.4375 6.23826 3.1208 5.96533 4.05608",
-                        1.0))));
-
-        // 3. Icon Sarapan Bali (16x17)
-        if (nama.contains("deluxe") || nama.contains("vip") || nama.contains("vvip")) {
-            daftar.add(new FasilitasItem("Sarapan Bali", 16, 17, List.of(
-                    new PathSpec(
-                            "M0.630424 7.55901C0.530464 6.05959 0.480484 5.30988 0.925084 4.83466C1.36968 4.35944 2.12105 4.35944 3.62378 4.35944H7.71049C9.21319 4.35944 9.96454 4.35944 10.4091 4.83466C10.8537 5.30988 10.8038 6.05959 10.7038 7.55901L10.4472 11.4088C10.3144 13.3999 10.248 14.3956 9.59929 15.0025C8.95054 15.6094 7.95274 15.6094 5.95714 15.6094H5.37711C3.38151 15.6094 2.38371 15.6094 1.73496 15.0025C1.0862 14.3956 1.01982 13.3999 0.887082 11.4088L0.630424 7.55901Z",
-                            1.0),
-                    new PathSpec("M10.3603 12.6094H0.974121", 1.0),
-                    new PathSpec(
-                            "M2.70522 2.90549L3.01319 2.47374C3.18327 2.23529 3.12785 1.90411 2.8894 1.73402C2.65095 1.56394 2.59553 1.23276 2.76561 0.994314L3.07358 0.562561M8.70522 2.90549L9.01317 2.47374C9.18327 2.23529 9.12784 1.90411 8.88942 1.73402C8.65092 1.56394 8.59557 1.23276 8.76559 0.994314L9.07354 0.562561",
-                            1.0),
-                    new PathSpec(
-                            "M5.70519 2.90549L6.01314 2.47374C6.18324 2.23529 6.12782 1.90411 5.88939 1.73402C5.65094 1.56394 5.59552 1.23276 5.76564 0.994314L6.07359 0.562561",
-                            1.0),
-                    new PathSpec(
-                            "M10.417 11.8594H11.6672C13.3241 11.8594 14.6672 10.5163 14.6672 8.85944C14.6672 7.20261 13.3241 5.85944 11.6672 5.85944H10.7639",
-                            1.0))));
+        Map<String, Fasilitas> fasilitasUnik = new LinkedHashMap<>();
+        try {
+            List<Kamar> kamarTipe = kamarDao.findByIdTipeKamar(tipe.getIdTipeKamar());
+            this.daftarSemuaKamarTipe = kamarTipe;
+            for (Kamar k : kamarTipe) {
+                for (Fasilitas f : kamarDao.findFasilitasByIdKamar(k.getIdKamar())) {
+                    if (f.getNamaFasilitas() != null && !f.getNamaFasilitas().isBlank()) {
+                        fasilitasUnik.putIfAbsent(f.getNamaFasilitas().trim().toLowerCase(), f);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
         }
 
-        // 4. Icon Smart TV (17x17)
-        daftar.add(new FasilitasItem("Smart TV", 17, 17, List.of(
-                new PathSpec(
-                        "M15.5625 11.0625C15.5625 13.1838 15.5625 14.2444 14.9035 14.9035C14.2444 15.5625 13.1838 15.5625 11.0625 15.5625H5.0625C2.94118 15.5625 1.88052 15.5625 1.22151 14.9035C0.5625 14.2444 0.5625 13.1838 0.5625 11.0625V8.0625C0.5625 5.94118 0.5625 4.88052 1.22151 4.22151C1.88052 3.5625 2.94118 3.5625 5.0625 3.5625H11.0625C13.1838 3.5625 14.2444 3.5625 14.9035 4.22151C15.5625 4.88052 15.5625 5.94118 15.5625 8.0625V11.0625Z",
-                        1.0),
-                new PathSpec("M5.8125 0.5625L8.0625 3.1875L10.3125 0.5625", 1.0),
-                new PathSpec("M11.0625 3.5625V15.5625", 1.0))));
+        for (Fasilitas f : fasilitasUnik.values()) {
+            daftar.add(buatFasilitasItemDariNama(f.getNamaFasilitas()));
+        }
 
-        // 5. Icon Balkon / View Sawah / Fitur Unggulan (14x17)
-        String labelView = nama.contains("vvip")
-                ? "Private Pool & Sawah"
-                : (nama.contains("vip") ? "Bathtub & Balkon"
-                        : (nama.contains("deluxe") ? "Balkon View Sawah" : "Teras Taman"));
-        daftar.add(new FasilitasItem(labelView, 14, 17, List.of(
-                new PathSpec(
-                        "M6.5625 5.81258L9.88627 2.48883M6.5625 9.93759L11.5232 4.97688M6.5625 13.6876L12.4208 7.82934",
-                        0.5),
-                new PathSpec(
-                        "M6.5625 15.5625C9.87623 15.5625 12.5625 12.8281 12.5625 9.45502C12.5625 6.1084 10.6475 2.20319 7.65968 0.806663C7.31145 0.64389 6.93698 0.5625 6.5625 0.5625M6.5625 15.5625C3.24879 15.5625 0.5625 12.8281 0.5625 9.45502C0.5625 6.1084 2.47749 2.20319 5.46532 0.806663C5.81355 0.64389 6.18802 0.5625 6.5625 0.5625M6.5625 15.5625V0.5625",
-                        1.0))));
+        // Fallback aman jika kamar tipe baru belum dipasangkan di tabel kamar_fasilitas
+        if (daftar.isEmpty()) {
+            daftar.add(buatFasilitasItemDariNama("AC"));
+            daftar.add(buatFasilitasItemDariNama("Wi-Fi Cepat"));
+            daftar.add(buatFasilitasItemDariNama(resolveInfoKasur(tipe)));
+        } else {
+            daftar.add(buatFasilitasItemDariNama(resolveInfoKasur(tipe)));
+        }
 
-        // 6. Icon Queen Bed / Tipe Kasur (17x14)
-        daftar.add(new FasilitasItem(resolveInfoKasur(tipe), 17, 14, List.of(
-                new PathSpec("M13.3125 12.5625V11.4375M2.8125 12.5625V11.4375", 1.0),
-                new PathSpec(
-                        "M0.5625 8.8125C0.5625 8.11357 0.5625 7.76415 0.67668 7.48845C0.828923 7.12095 1.12094 6.8289 1.48847 6.67665C1.76414 6.5625 2.11359 6.5625 2.8125 6.5625H13.3125C14.0114 6.5625 14.3608 6.5625 14.6365 6.67665C15.004 6.8289 15.2961 7.12095 15.4483 7.48845C15.5625 7.76415 15.5625 8.11357 15.5625 8.8125C15.5625 9.51143 15.5625 9.86085 15.4483 10.1365C15.2961 10.504 15.004 10.7961 14.6365 10.9483C14.3608 11.0625 14.0114 11.0625 13.3125 11.0625H2.8125C2.11359 11.0625 1.76414 11.0625 1.48847 10.9483C1.12094 10.7961 0.828923 10.504 0.67668 10.1365C0.5625 9.86085 0.5625 9.51143 0.5625 8.8125Z",
-                        1.0),
-                new PathSpec(
-                        "M14.8125 6.5625C14.8125 3.73407 14.8125 2.31986 13.9338 1.44118C13.0552 0.5625 11.6409 0.5625 8.8125 0.5625H7.3125C4.48407 0.5625 3.06986 0.5625 2.19118 1.44118C1.3125 2.31986 1.3125 3.73407 1.3125 6.5625",
-                        1.0),
-                new PathSpec(
-                        "M12.9375 6.5625V5.4375C12.9375 4.02329 12.9375 3.31618 12.4981 2.87684C12.0588 2.4375 11.3517 2.4375 9.9375 2.4375H6.1875C4.77329 2.4375 4.06618 2.4375 3.62684 2.87684C3.1875 3.31618 3.1875 4.02329 3.1875 5.4375V6.5625M8.0625 2.8125V6.5625",
-                        1.0))));
-
-        // 7. Icon Maks. Tamu (16x16)
+        // Chip kapasitas tipe kamar
         daftar.add(new FasilitasItem("Maks. " + tipe.getKapasitas() + " Tamu", 16, 16, List.of(
                 new PathSpec(
                         "M8.8125 3.5625C8.8125 5.21935 7.46935 6.5625 5.8125 6.5625C4.15565 6.5625 2.8125 5.21935 2.8125 3.5625C2.8125 1.90565 4.15565 0.5625 5.8125 0.5625C7.46935 0.5625 8.8125 1.90565 8.8125 3.5625Z",
@@ -488,6 +421,45 @@ public class TamuDetailKamarController {
             box.getChildren().addAll(iconPane, lbl);
             flowFasilitas.getChildren().add(box);
         }
+    }
+
+    private FasilitasItem buatFasilitasItemDariNama(String namaFasilitas) {
+        String lower = namaFasilitas != null ? namaFasilitas.toLowerCase() : "";
+        if (lower.contains("ac") || lower.contains("pendingin")) {
+            return new FasilitasItem(namaFasilitas, 16, 17, List.of(
+                    new PathSpec("M7.5332 0.5625V3.5625M7.5332 3.5625V12.5625M7.5332 3.5625L9.7832 1.3125M7.5332 3.5625L5.2832 1.3125M7.5332 12.5625V15.5625M7.5332 12.5625L9.7832 14.8125M7.5332 12.5625L5.2832 14.8125", 1.0),
+                    new PathSpec("M1.03813 4.31282L3.6362 5.81282M3.6362 5.81282L7.53325 8.0628M3.6362 5.81282L2.81264 2.73926M3.6362 5.81282L0.562643 6.63638M7.53325 8.0628L11.4304 10.3128M7.53325 8.0628L11.4302 5.81282M7.53325 8.0628L3.63605 10.3128M11.4304 10.3128L14.0285 11.8128M11.4304 10.3128L14.504 9.48923M11.4304 10.3128L12.254 13.3864M11.4302 5.81282L14.0283 4.31282M11.4302 5.81282L12.2538 2.73926M11.4302 5.81282L14.5038 6.63638M3.63605 10.3128L1.03798 11.8128M3.63605 10.3128L0.5625 9.48923M3.63605 10.3128L2.8125 13.3864", 1.0)));
+        }
+        if (lower.contains("wifi") || lower.contains("wi-fi") || lower.contains("internet")) {
+            return new FasilitasItem(namaFasilitas, 17, 14, List.of(
+                    new PathSpec("M0.5625 10.3125C0.5625 8.8983 0.5625 8.1912 1.00184 7.75185C1.44118 7.3125 2.14829 7.3125 3.5625 7.3125H12.5625C13.9767 7.3125 14.6838 7.3125 15.1231 7.75185C15.5625 8.1912 15.5625 8.8983 15.5625 10.3125C15.5625 11.7267 15.5625 12.4338 15.1231 12.8731C14.6838 13.3125 13.9767 13.3125 12.5625 13.3125H3.5625C2.14829 13.3125 1.44118 13.3125 1.00184 12.8731C0.5625 12.4338 0.5625 11.7267 0.5625 10.3125Z", 1.0),
+                    new PathSpec("M4.3125 7.3125L1.3125 2.0625", 1.0),
+                    new PathSpec("M11.8125 7.3125L14.8125 2.0625", 1.0),
+                    new PathSpec("M9.5625 10.3125H12.5625", 1.0),
+                    new PathSpec("M11.938 3.11026C11.3185 1.61464 9.84473 0.5625 8.1252 0.5625C6.40569 0.5625 4.9319 1.61464 4.3125 3.11026", 1.0),
+                    new PathSpec("M10.2857 4.05608C10.0128 3.1208 9.14893 2.4375 8.12556 2.4375C7.10211 2.4375 6.23826 3.1208 5.96533 4.05608", 1.0)));
+        }
+        if (lower.contains("sarapan") || lower.contains("kopi") || lower.contains("kettle") || lower.contains("mini bar")) {
+            return new FasilitasItem(namaFasilitas, 16, 17, List.of(
+                    new PathSpec("M0.630424 7.55901C0.530464 6.05959 0.480484 5.30988 0.925084 4.83466C1.36968 4.35944 2.12105 4.35944 3.62378 4.35944H7.71049C9.21319 4.35944 9.96454 4.35944 10.4091 4.83466C10.8537 5.30988 10.8038 6.05959 10.7038 7.55901L10.4472 11.4088C10.3144 13.3999 10.248 14.3956 9.59929 15.0025C8.95054 15.6094 7.95274 15.6094 5.95714 15.6094H5.37711C3.38151 15.6094 2.38371 15.6094 1.73496 15.0025C1.0862 14.3956 1.01982 13.3999 0.887082 11.4088L0.630424 7.55901Z", 1.0),
+                    new PathSpec("M10.3603 12.6094H0.974121", 1.0),
+                    new PathSpec("M10.417 11.8594H11.6672C13.3241 11.8594 14.6672 10.5163 14.6672 8.85944C14.6672 7.20261 13.3241 5.85944 11.6672 5.85944H10.7639", 1.0)));
+        }
+        if (lower.contains("tv")) {
+            return new FasilitasItem(namaFasilitas, 17, 17, List.of(
+                    new PathSpec("M15.5625 11.0625C15.5625 13.1838 15.5625 14.2444 14.9035 14.9035C14.2444 15.5625 13.1838 15.5625 11.0625 15.5625H5.0625C2.94118 15.5625 1.88052 15.5625 1.22151 14.9035C0.5625 14.2444 0.5625 13.1838 0.5625 11.0625V8.0625C0.5625 5.94118 0.5625 4.88052 1.22151 4.22151C1.88052 3.5625 2.94118 3.5625 5.0625 3.5625H11.0625C13.1838 3.5625 14.2444 3.5625 14.9035 4.22151C15.5625 4.88052 15.5625 5.94118 15.5625 8.0625V11.0625Z", 1.0),
+                    new PathSpec("M5.8125 0.5625L8.0625 3.1875L10.3125 0.5625", 1.0),
+                    new PathSpec("M11.0625 3.5625V15.5625", 1.0)));
+        }
+        if (lower.contains("bed") || lower.contains("kasur")) {
+            return new FasilitasItem(namaFasilitas, 17, 14, List.of(
+                    new PathSpec("M13.3125 12.5625V11.4375M2.8125 12.5625V11.4375", 1.0),
+                    new PathSpec("M0.5625 8.8125C0.5625 8.11357 0.5625 7.76415 0.67668 7.48845C0.828923 7.12095 1.12094 6.8289 1.48847 6.67665C1.76414 6.5625 2.11359 6.5625 2.8125 6.5625H13.3125C14.0114 6.5625 14.3608 6.5625 14.6365 6.67665C15.004 6.8289 15.2961 7.12095 15.4483 7.48845C15.5625 7.76415 15.5625 8.11357 15.5625 8.8125C15.5625 9.51143 15.5625 9.86085 15.4483 10.1365C15.2961 10.504 15.004 10.7961 14.6365 10.9483C14.3608 11.0625 14.0114 11.0625 13.3125 11.0625H2.8125C2.11359 11.0625 1.76414 11.0625 1.48847 10.9483C1.12094 10.7961 0.828923 10.504 0.67668 10.1365C0.5625 9.86085 0.5625 9.51143 0.5625 8.8125Z", 1.0),
+                    new PathSpec("M14.8125 6.5625C14.8125 3.73407 14.8125 2.31986 13.9338 1.44118C13.0552 0.5625 11.6409 0.5625 8.8125 0.5625H7.3125C4.48407 0.5625 3.06986 0.5625 2.19118 1.44118C1.3125 2.31986 1.3125 3.73407 1.3125 6.5625", 1.0)));
+        }
+        return new FasilitasItem(namaFasilitas, 14, 17, List.of(
+                new PathSpec("M6.5625 5.81258L9.88627 2.48883M6.5625 9.93759L11.5232 4.97688M6.5625 13.6876L12.4208 7.82934", 0.5),
+                new PathSpec("M6.5625 15.5625C9.87623 15.5625 12.5625 12.8281 12.5625 9.45502C12.5625 6.1084 10.6475 2.20319 7.65968 0.806663C7.31145 0.64389 6.93698 0.5625 6.5625 0.5625M6.5625 15.5625C3.24879 15.5625 0.5625 12.8281 0.5625 9.45502C0.5625 6.1084 2.47749 2.20319 5.46532 0.806663C5.81355 0.64389 6.18802 0.5625 6.5625 0.5625M6.5625 15.5625V0.5625", 1.0)));
     }
 
     private void aturFilterTanggal() {
@@ -631,17 +603,20 @@ public class TamuDetailKamarController {
         }
 
         try {
+            this.daftarSemuaKamarTipe = kamarDao.findByIdTipeKamar(tipeKamarAktif.getIdTipeKamar());
             this.daftarKamarTersedia = kamarDao.findTersediaByTipe(
                     tipeKamarAktif.getIdTipeKamar(),
                     checkIn,
                     checkOut);
         } catch (SQLException e) {
             e.printStackTrace();
+            this.daftarSemuaKamarTipe = new ArrayList<>();
             this.daftarKamarTersedia = new ArrayList<>();
             tampilkanPesanBooking("Gagal memeriksa ketersediaan kamar.");
         }
 
         int jumlahTersedia = daftarKamarTersedia.size();
+        int totalKamarTipe = Math.max(jumlahTersedia, daftarSemuaKamarTipe.size());
         boolean adaKamar = jumlahTersedia > 0;
 
         if (adaKamar) {
@@ -663,7 +638,7 @@ public class TamuDetailKamarController {
 
         String namaPendek = getNamaTipePendek();
         String rentang = formatRentangPendek.format(checkIn) + " – " + formatRentangPendek.format(checkOut);
-        lblSubKetersediaan.setText(namaPendek + " · " + rentang + " · " + jumlahTersedia + " kamar tersedia");
+        lblSubKetersediaan.setText(namaPendek + " · " + rentang + " · " + jumlahTersedia + " dari " + totalKamarTipe + " kamar tersedia");
 
         if (kamarDipilihManual != null) {
             long idManual = kamarDipilihManual.getIdKamar();
@@ -680,22 +655,50 @@ public class TamuDetailKamarController {
     private void renderKartuNomorKamar() {
         flowNomorKamar.getChildren().clear();
 
-        if (daftarKamarTersedia.isEmpty()) {
-            Label kosong = new Label("Tidak ada nomor kamar tersedia untuk rentang tanggal yang dipilih.");
+        List<Kamar> sumberGrid = !daftarSemuaKamarTipe.isEmpty() ? daftarSemuaKamarTipe : daftarKamarTersedia;
+        if (sumberGrid.isEmpty()) {
+            Label kosong = new Label("Belum ada nomor kamar yang terdaftar untuk tipe ini.");
             kosong.setStyle(
                     "-fx-font-family: 'Montserrat'; -fx-font-size: 13px; -fx-text-fill: #6E6259; -fx-padding: 8 0 8 0;");
             flowNomorKamar.getChildren().add(kosong);
             return;
         }
 
-        for (Kamar kamar : daftarKamarTersedia) {
-            boolean terpilih = kamarDipilihManual != null
+        Set<Long> idKamarTersediaSet = new HashSet<>();
+        for (Kamar kt : daftarKamarTersedia) {
+            idKamarTersediaSet.add(kt.getIdKamar());
+        }
+
+        for (Kamar kamar : sumberGrid) {
+            boolean tersedia = idKamarTersediaSet.contains(kamar.getIdKamar());
+            boolean terpilih = tersedia && kamarDipilihManual != null
                     && kamarDipilihManual.getIdKamar() == kamar.getIdKamar();
 
             VBox card = new VBox(12.0);
             card.setMinWidth(134.0);
             card.setPrefWidth(138.0);
             card.setPadding(new Insets(14, 16, 16, 16));
+
+            if (!tersedia) {
+                card.setOpacity(0.6);
+                card.setStyle(
+                        "-fx-background-color: #DFD5C5, #F7F3E9;"
+                                + " -fx-background-insets: 0, 1 1 1 5;"
+                                + " -fx-background-radius: 12, 11 11 11 8;");
+
+                Label lblNomor = new Label(kamar.getNomorKamar());
+                lblNomor.setStyle(
+                        "-fx-font-family: 'Playfair Display', 'Georgia', serif; -fx-font-size: 18px;"
+                                + " -fx-font-weight: 700; -fx-text-fill: #2C221E;");
+
+                Label lblTidakTersedia = new Label("Tidak tersedia");
+                lblTidakTersedia.setStyle(
+                        "-fx-font-family: 'Montserrat'; -fx-font-size: 11px; -fx-font-weight: 500; -fx-text-fill: #8A7E74;");
+
+                card.getChildren().addAll(lblNomor, lblTidakTersedia);
+                flowNomorKamar.getChildren().add(card);
+                continue;
+            }
 
             // Gunakan layered -fx-background-color & -fx-background-insets agar garis kiri
             // menyatu mulus tanpa celah sudut
@@ -873,21 +876,7 @@ public class TamuDetailKamarController {
             tampilkanPesanBooking("Data tipe kamar belum dimuat.");
             return;
         }
-        Kamar kamarFinal = (kamarDipilihManual != null) ? kamarDipilihManual : daftarKamarTersedia.get(0);
         int jumlahTamu = cbJumlahTamu.getValue() != null ? cbJumlahTamu.getValue() : 2;
-        long jumlahMalam = ChronoUnit.DAYS.between(checkIn, checkOut);
-        BigDecimal hargaDasar = tipeKamarAktif.getHargaDasar() != null ? tipeKamarAktif.getHargaDasar()
-                : BigDecimal.ZERO;
-
-        bookingTipeKamar = tipeKamarAktif;
-        bookingKamarTerpilih = kamarFinal;
-        bookingCheckIn = checkIn;
-        bookingCheckOut = checkOut;
-        bookingJumlahTamu = jumlahTamu;
-        bookingJumlahMalam = jumlahMalam;
-        bookingTotalHarga = hargaDasar.multiply(BigDecimal.valueOf(jumlahMalam));
-        adaPendingBooking = true;
-
         Long idKamarTerpilih = (kamarDipilihManual != null) ? kamarDipilihManual.getIdKamar() : null;
         TamuBuatReservasiController.setDataReservasiAwal(
                 tipeKamarAktif.getIdTipeKamar(),
@@ -977,8 +966,8 @@ public class TamuDetailKamarController {
             kunci = "deluxe";
         }
 
-        String[] folder = { "/com/umahhewika/images/kamar/", "/com/umahhewika/images/rooms/",
-                "/com/umahhewika/images/" };
+        String[] folder = { "/com/umahhewika/images/kamar/img/", "/com/umahhewika/images/kamar/",
+                "/com/umahhewika/images/rooms/", "/com/umahhewika/images/" };
         String[] pola = { kunci, "kamar_" + kunci, "kamar-" + kunci };
         String[] ekstensi = { ".png", ".jpg", ".jpeg" };
 
@@ -1010,8 +999,8 @@ public class TamuDetailKamarController {
             kunci = "deluxe";
         }
 
-        String[] folder = { "/com/umahhewika/images/kamar/", "/com/umahhewika/images/rooms/",
-                "/com/umahhewika/images/" };
+        String[] folder = { "/com/umahhewika/images/kamar/img/", "/com/umahhewika/images/kamar/",
+                "/com/umahhewika/images/rooms/", "/com/umahhewika/images/" };
         String[] ekstensi = { ".png", ".jpg", ".jpeg" };
 
         for (String f : folder) {
@@ -1071,12 +1060,8 @@ public class TamuDetailKamarController {
     private void handleBukaProfil() {
         try {
             App.setRoot("tamu/profil");
-        } catch (Exception e1) {
-            try {
-                App.setRoot("tamu/profile");
-            } catch (Exception e2) {
-                e2.printStackTrace();
-            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

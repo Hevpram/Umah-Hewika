@@ -212,11 +212,11 @@ public class OwnerKamarController {
         semuaKamar.clear();
         mapTipe.clear();
         try {
-            List<TipeKamar> daftarTipe = tipeKamarDao.findAll();
-            for (TipeKamar t : daftarTipe) {
+            for (TipeKamar t : tipeKamarDao.findAll()) {
                 mapTipe.put(t.getIdTipeKamar(), t);
             }
-            cbTipeKamar.setItems(FXCollections.observableArrayList(daftarTipe));
+            List<TipeKamar> tipeAktif = tipeKamarDao.findActive();
+            cbTipeKamar.setItems(FXCollections.observableArrayList(tipeAktif));
 
             for (Kamar k : kamarDao.findAll()) {
                 TipeKamar t = mapTipe.get(k.getIdTipeKamar());
@@ -340,8 +340,12 @@ public class OwnerKamarController {
         if (nomor.isEmpty()) {
             throw new ValidasiException("Nomor kamar wajib diisi.");
         }
-        if (cbTipeKamar.getValue() == null) {
+        TipeKamar tipeDipilih = cbTipeKamar.getValue();
+        if (tipeDipilih == null) {
             throw new ValidasiException("Tipe kamar wajib dipilih.");
+        }
+        if (!tipeDipilih.isActive()) {
+            throw new ValidasiException("Tipe kamar \"" + tipeDipilih.getNamaTipe() + "\" sedang nonaktif. Pilih tipe kamar aktif.");
         }
         long idDiedit = kamarSedangDiedit != null ? kamarSedangDiedit.getIdKamar() : -1L;
         for (BarisKamar b : semuaKamar) {

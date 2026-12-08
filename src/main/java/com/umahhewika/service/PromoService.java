@@ -168,29 +168,37 @@ public class PromoService implements DiskonPromo, TabelValidasi {
         }
 
         if (voucher != null) {
-            if (voucher.getStatus() == StatusVoucher.TERPAKAI) {
-                throw new VoucherTelahDigunakanException(
-                        "Voucher " + voucher.getKodeVoucher() + " sudah digunakan.");
-            }
-            LocalDate hariIni = LocalDate.now();
-            if (voucher.getStatus() == StatusVoucher.KEDALUWARSA
-                    || (voucher.getTanggalKedaluwarsa() != null && hariIni.isAfter(voucher.getTanggalKedaluwarsa()))
-                    || (voucher.getTanggalBerlaku() != null && hariIni.isBefore(voucher.getTanggalBerlaku()))) {
-                throw new PromoTidakBerlakuException(
-                        "Voucher " + voucher.getKodeVoucher() + " tidak berlaku atau sudah kedaluwarsa.");
-            }
-
-            try {
-                Promo promoVoucher = promoDao.findById(voucher.getIdPromo());
-                totalPotongan = totalPotongan.add(hitungPotongan(subtotal, promoVoucher));
-            } catch (DataTidakDitemukanException e) {
-                throw new PromoTidakBerlakuException("Promo terkait voucher tidak ditemukan.", e);
-            } catch (SQLException e) {
-                throw new RuntimeException("Gagal membaca data promo voucher dari database.", e);
-            }
+            totalPotongan = totalPotongan.add(hitungPotonganVoucher(subtotal, voucher));
         }
 
         return totalPotongan.compareTo(subtotal) > 0 ? subtotal : totalPotongan;
+    }
+
+    public BigDecimal hitungPotonganVoucher(BigDecimal subtotal, VoucherMember voucher)
+            throws PromoTidakBerlakuException, VoucherTelahDigunakanException {
+        if (subtotal == null || subtotal.compareTo(BigDecimal.ZERO) <= 0 || voucher == null) {
+            return BigDecimal.ZERO;
+        }
+        if (voucher.getStatus() == StatusVoucher.TERPAKAI) {
+            throw new VoucherTelahDigunakanException(
+                    "Voucher " + voucher.getKodeVoucher() + " sudah digunakan.");
+        }
+        LocalDate hariIni = LocalDate.now();
+        if (voucher.getStatus() == StatusVoucher.KEDALUWARSA
+                || (voucher.getTanggalKedaluwarsa() != null && hariIni.isAfter(voucher.getTanggalKedaluwarsa()))
+                || (voucher.getTanggalBerlaku() != null && hariIni.isBefore(voucher.getTanggalBerlaku()))) {
+            throw new PromoTidakBerlakuException(
+                    "Voucher " + voucher.getKodeVoucher() + " tidak berlaku atau sudah kedaluwarsa.");
+        }
+
+        try {
+            Promo promoVoucher = promoDao.findById(voucher.getIdPromo());
+            return hitungNominalPersen(subtotal, promoVoucher.getPersenDiskon());
+        } catch (DataTidakDitemukanException e) {
+            throw new PromoTidakBerlakuException("Promo terkait voucher tidak ditemukan.", e);
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal membaca data promo voucher dari database.", e);
+        }
     }
 
     @Override

@@ -414,8 +414,17 @@ public class OwnerTipeKamarController {
     }
 
     private void validasiInput() throws ValidasiException {
-        if (txtNamaTipe.getText() == null || txtNamaTipe.getText().isBlank()) {
+        String nama = txtNamaTipe.getText() != null ? txtNamaTipe.getText().trim() : "";
+        if (nama.isEmpty()) {
             throw new ValidasiException("Nama tipe kamar wajib diisi.");
+        }
+        long idDiedit = tipeSedangDiedit != null ? tipeSedangDiedit.getIdTipeKamar() : -1L;
+        for (BarisTipeKamar b : semuaTipe) {
+            if (b.tipe.getIdTipeKamar() != idDiedit
+                    && b.tipe.getNamaTipe() != null
+                    && b.tipe.getNamaTipe().equalsIgnoreCase(nama)) {
+                throw new ValidasiException("Tipe kamar \"" + nama + "\" sudah terdaftar.");
+            }
         }
         int kapasitas;
         try {

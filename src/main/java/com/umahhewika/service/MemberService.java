@@ -74,6 +74,20 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
             LocalDate hariIni = LocalDate.now();
             LocalDate tanggalBerakhir = hariIni.plusMonths(1);
 
+            KartuMember kartuSudahAda = null;
+            try {
+                kartuSudahAda = kartuMemberDao.findByIdTamu(idTamu);
+                LanggananMember aktif = getLanggananAktifByKartu(kartuSudahAda.getIdKartuMember());
+                if (aktif != null && kartuSudahAda.getIdJenisMember() == idJenisMember) {
+                    throw new IllegalArgumentException(
+                            "Membership " + jenis.getNamaJenis()
+                                    + " masih aktif. Gunakan Perpanjang Langganan untuk menambah masa aktif.");
+                }
+            } catch (DataTidakDitemukanException ignored) {
+            }
+
+            Promo promoDasar = jenis.getKuotaVoucher() > 0 ? cariPromoUntukJenis(jenis) : null;
+
             KartuMember kartu = cariAtauTerbitkanKartu(idTamu, idJenisMember, hariIni);
             tandaiLanggananLamaSelesai(kartu.getIdKartuMember());
             hanguskanVoucherTanpaException(kartu.getIdKartuMember(), true);
@@ -87,7 +101,9 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
             );
             langgananMemberDao.insert(langgananBaru);
 
-            alokasiVoucher(kartu.getIdKartuMember());
+            if (promoDasar != null) {
+                alokasiVoucherInternal(kartu.getIdKartuMember(), jenis, promoDasar, langgananBaru);
+            }
             return langgananBaru;
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mendaftarkan langganan member ke database.", e);
@@ -103,6 +119,8 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
                 throw new IllegalArgumentException(
                         "Paket membership " + jenis.getNamaJenis() + " sedang tidak aktif.");
             }
+
+            Promo promoDasar = jenis.getKuotaVoucher() > 0 ? cariPromoUntukJenis(jenis) : null;
 
             LocalDate hariIni = LocalDate.now();
             LocalDate tanggalMulai = hariIni;
@@ -130,7 +148,9 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
             );
             langgananMemberDao.insert(perpanjangan);
 
-            alokasiVoucher(idKartuMember);
+            if (promoDasar != null) {
+                alokasiVoucherInternal(idKartuMember, jenis, promoDasar, perpanjangan);
+            }
             return perpanjangan;
         } catch (SQLException e) {
             throw new RuntimeException("Gagal memperpanjang langganan member di database.", e);
@@ -148,29 +168,41 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
                 return;
             }
 
-            Promo promoDasar = cariPromoAktifPertama();
+            Promo promoDasar = cariPromoUntukJenis(jenis);
             LanggananMember langgananAktif = getLanggananAktifByKartu(idKartuMember);
-            LocalDate tanggalBerlaku = (langgananAktif != null && langgananAktif.getTanggalMulai() != null)
-                    ? langgananAktif.getTanggalMulai()
-                    : LocalDate.now();
-            LocalDate tanggalKedaluwarsa = (langgananAktif != null && langgananAktif.getTanggalBerakhir() != null)
-                    ? langgananAktif.getTanggalBerakhir()
-                    : tanggalBerlaku.plusMonths(1);
-
-            for (int i = 0; i < kuota; i++) {
-                String kodeUnik = buatKodeVoucher(idKartuMember, i + 1);
-                VoucherMember voucher = new VoucherMember(
-                        idKartuMember,
-                        promoDasar.getIdPromo(),
-                        kodeUnik,
-                        tanggalBerlaku,
-                        tanggalKedaluwarsa,
-                        StatusVoucher.TERSEDIA
-                );
-                voucherMemberDao.insert(voucher);
-            }
+            alokasiVoucherInternal(idKartuMember, jenis, promoDasar, langgananAktif);
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mengalokasikan voucher member ke database.", e);
+        }
+    }
+
+    private void alokasiVoucherInternal(
+            long idKartuMember,
+            JenisMember jenis,
+            Promo promoDasar,
+            LanggananMember referensiLangganan) throws SQLException {
+        int kuota = jenis.getKuotaVoucher();
+        if (kuota <= 0 || promoDasar == null) {
+            return;
+        }
+        LocalDate tanggalBerlaku = (referensiLangganan != null && referensiLangganan.getTanggalMulai() != null)
+                ? referensiLangganan.getTanggalMulai()
+                : LocalDate.now();
+        LocalDate tanggalKedaluwarsa = (referensiLangganan != null && referensiLangganan.getTanggalBerakhir() != null)
+                ? referensiLangganan.getTanggalBerakhir()
+                : tanggalBerlaku.plusMonths(1);
+
+        for (int i = 0; i < kuota; i++) {
+            String kodeUnik = buatKodeVoucher(idKartuMember, i + 1);
+            VoucherMember voucher = new VoucherMember(
+                    idKartuMember,
+                    promoDasar.getIdPromo(),
+                    kodeUnik,
+                    tanggalBerlaku,
+                    tanggalKedaluwarsa,
+                    StatusVoucher.TERSEDIA
+            );
+            voucherMemberDao.insert(voucher);
         }
     }
 
@@ -384,11 +416,30 @@ public class MemberService implements com.umahhewika.service.kontrak.Member {
         return jumlahHangus;
     }
 
-    private Promo cariPromoAktifPertama() throws DataTidakDitemukanException, SQLException {
+    private Promo cariPromoUntukJenis(JenisMember jenis) throws DataTidakDitemukanException, SQLException {
+        Promo fallbackAktif = null;
+        String namaJenis = jenis != null && jenis.getNamaJenis() != null
+                ? jenis.getNamaJenis().toLowerCase()
+                : "";
+        int persenJenis = jenis != null ? jenis.getPersenDiskon() : 0;
+
         for (Promo promo : promoDao.findAll()) {
-            if (promo.isActive()) {
+            if (!promo.isActive()) {
+                continue;
+            }
+            if (fallbackAktif == null) {
+                fallbackAktif = promo;
+            }
+            boolean cocokPersen = persenJenis > 0 && promo.getPersenDiskon() == persenJenis;
+            boolean cocokNama = !namaJenis.isEmpty()
+                    && promo.getNamaPromo() != null
+                    && promo.getNamaPromo().toLowerCase().contains(namaJenis);
+            if (cocokPersen || cocokNama) {
                 return promo;
             }
+        }
+        if (fallbackAktif != null) {
+            return fallbackAktif;
         }
         throw new DataTidakDitemukanException(
                 "Tidak ada promo aktif di database untuk dasar pembuatan voucher member.");

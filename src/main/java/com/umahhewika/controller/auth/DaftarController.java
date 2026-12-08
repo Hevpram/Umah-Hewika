@@ -36,6 +36,7 @@ public class DaftarController {
 
     private final PenggunaDao penggunaDao = new PenggunaDao();
     private final TamuDao tamuDao = new TamuDao();
+    private boolean sedangProses = false;
 
     @FXML
     private StackPane heroPane;
@@ -128,11 +129,13 @@ public class DaftarController {
         eyePasswordIcon.setContent(passwordTerlihat ? SVG_EYE_VISIBLE : SVG_EYE_HIDDEN);
 
         if (passwordTerlihat) {
+            String teks = passwordVisibleField.getText();
             passwordVisibleField.requestFocus();
-            passwordVisibleField.positionCaret(passwordVisibleField.getText().length());
+            passwordVisibleField.positionCaret(teks != null ? teks.length() : 0);
         } else {
+            String teks = passwordField.getText();
             passwordField.requestFocus();
-            passwordField.positionCaret(passwordField.getText().length());
+            passwordField.positionCaret(teks != null ? teks.length() : 0);
         }
     }
 
@@ -146,56 +149,76 @@ public class DaftarController {
         eyeKonfirmasiIcon.setContent(konfirmasiPasswordTerlihat ? SVG_EYE_VISIBLE : SVG_EYE_HIDDEN);
 
         if (konfirmasiPasswordTerlihat) {
+            String teks = konfirmasiPasswordVisibleField.getText();
             konfirmasiPasswordVisibleField.requestFocus();
-            konfirmasiPasswordVisibleField.positionCaret(konfirmasiPasswordVisibleField.getText().length());
+            konfirmasiPasswordVisibleField.positionCaret(teks != null ? teks.length() : 0);
         } else {
+            String teks = konfirmasiPasswordField.getText();
             konfirmasiPasswordField.requestFocus();
-            konfirmasiPasswordField.positionCaret(konfirmasiPasswordField.getText().length());
+            konfirmasiPasswordField.positionCaret(teks != null ? teks.length() : 0);
         }
     }
 
     @FXML
     private void handleDaftar() {
-    String namaLengkap = ambilTeks(namaLengkapField);
-    String email = ambilTeks(emailField).toLowerCase();
-    String noTelepon = ambilTeks(noTeleponField);
-    String password = passwordField.getText() != null ? passwordField.getText() : "";
-    String konfirmasi = konfirmasiPasswordField.getText() != null ? konfirmasiPasswordField.getText() : "";
-
-    try {
-        validasiPendaftaran(namaLengkap, email, noTelepon, password, konfirmasi);
-
-        String digitTelepon = normalisasiNoHp(noTelepon);
-        String prefixUsername = email.split("@")[0].replaceAll("[^a-zA-Z0-9._]", "");
-        if (prefixUsername.isEmpty()) {
-            prefixUsername = "tamu";
+        if (sedangProses) {
+            return;
         }
-        String usernameUnik = prefixUsername + "_" + ThreadLocalRandom.current().nextInt(1000, 9999);
+        String namaLengkap = ambilTeks(namaLengkapField);
+        String email = ambilTeks(emailField).toLowerCase();
+        String noTelepon = ambilTeks(noTeleponField);
+        String password = passwordField.getText() != null ? passwordField.getText() : "";
+        String konfirmasi = konfirmasiPasswordField.getText() != null ? konfirmasiPasswordField.getText() : "";
 
-        Tamu tamuBaru = new Tamu();
-        tamuBaru.setUsername(usernameUnik);
-        tamuBaru.setEmail(email);
-        tamuBaru.setPassword(password);
-        tamuBaru.setNamaLengkap(namaLengkap);
-        tamuBaru.setNoHp(digitTelepon);
-        tamuBaru.setActive(true);
-        tamuBaru.setBlacklisted(false);
+        try {
+            sedangProses = true;
+            validasiPendaftaran(namaLengkap, email, noTelepon, password, konfirmasi);
 
-        tamuDao.insert(tamuBaru);
+            String digitTelepon = normalisasiNoHp(noTelepon);
+            String usernameUnik = buatUsernameUnik(email);
 
-        daftarButton.setDisable(true);
-        tampilkanInfo("Pendaftaran berhasil! Silakan masuk dengan akun Anda...");
+            Tamu tamuBaru = new Tamu();
+            tamuBaru.setUsername(usernameUnik);
+            tamuBaru.setEmail(email);
+            tamuBaru.setPassword(password);
+            tamuBaru.setNamaLengkap(namaLengkap);
+            tamuBaru.setNoHp(digitTelepon);
+            tamuBaru.setActive(true);
+            tamuBaru.setBlacklisted(false);
 
-        PauseTransition jeda = new PauseTransition(Duration.seconds(1.2));
-        jeda.setOnFinished(e -> handleKeLogin());
-        jeda.play();
-        
+            tamuDao.insert(tamuBaru);
+
+            daftarButton.setDisable(true);
+            tampilkanInfo("Pendaftaran berhasil! Silakan masuk dengan akun Anda...");
+
+            PauseTransition jeda = new PauseTransition(Duration.seconds(1.2));
+            jeda.setOnFinished(e -> handleKeLogin());
+            jeda.play();
         } catch (ValidasiException e) {
+            sedangProses = false;
             tampilkanError(e.getMessage());
         } catch (SQLException e) {
+            sedangProses = false;
             e.printStackTrace();
             tampilkanError("Gagal menyimpan data pendaftaran ke database.");
         }
+    }
+
+    private String buatUsernameUnik(String email) throws SQLException {
+        String prefix = email.split("@")[0].replaceAll("[^a-zA-Z0-9._]", "");
+        if (prefix.isEmpty()) {
+            prefix = "tamu";
+        }
+        if (prefix.length() > 30) {
+            prefix = prefix.substring(0, 30);
+        }
+        for (int i = 0; i < 10; i++) {
+            String kandidat = prefix + "_" + ThreadLocalRandom.current().nextInt(1000, 9999);
+            if (!penggunaDao.isUsernameTerpakai(kandidat)) {
+                return kandidat;
+            }
+        }
+        return prefix + "_" + (System.currentTimeMillis() % 100000);
     }
 
     private void validasiPendaftaran(String namaLengkap, String email, String noTelepon,

@@ -77,7 +77,7 @@ public class BarangTertinggalDao {
         }
     }
 
-    public void update(BarangTertinggal barang) throws SQLException {
+    public void update(BarangTertinggal barang) throws SQLException, DataTidakDitemukanException {
         String sql = "UPDATE barang_tertinggal SET id_resepsionis = ?, id_kamar = ?, id_reservasi = ?, "
                 + "nama_barang = ?, foto = ?, lokasi_ditemukan = ?, no_wa_pemilik = ?, status = ?, catatan = ? "
                 + "WHERE id_barang = ?";
@@ -85,7 +85,9 @@ public class BarangTertinggalDao {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             bindFields(ps, barang);
             ps.setLong(10, barang.getIdBarang());
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new DataTidakDitemukanException("Barang tertinggal dengan id " + barang.getIdBarang() + " tidak ditemukan.");
+            }
         }
     }
 
@@ -107,7 +109,10 @@ public class BarangTertinggalDao {
         ps.setString(5, barang.getFoto());
         ps.setString(6, barang.getLokasiDitemukan());
         ps.setString(7, barang.getNoWaPemilik());
-        ps.setString(8, barang.getStatus().getDbValue());
+        StatusBarangTertinggal status = barang.getStatus() != null
+                ? barang.getStatus()
+                : StatusBarangTertinggal.BELUM_DIAMBIL;
+        ps.setString(8, status.getDbValue());
         ps.setString(9, barang.getCatatan());
     }
 

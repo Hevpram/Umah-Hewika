@@ -6,7 +6,6 @@ module com.umahhewika {
     requires java.desktop;
 
     opens com.umahhewika to javafx.fxml;
-    opens com.umahhewika.controller to javafx.fxml;
 
     /* OPEN STATEMENT */
     // OPEN MODEL

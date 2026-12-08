@@ -3,6 +3,7 @@
 <?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
@@ -50,7 +51,7 @@
                         style="-fx-background-color: transparent; -fx-font-size: 16px; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
                         text="🔔"/>
 
-                <HBox alignment="CENTER_RIGHT" maxHeight="42.0" spacing="10.0" style="-fx-cursor: hand;">
+                <HBox fx:id="boxProfilUser" alignment="CENTER_RIGHT" maxHeight="42.0" onMouseClicked="#handleBukaProfil" spacing="10.0" style="-fx-cursor: hand;">
                     <StackPane maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" prefHeight="36.0" prefWidth="36.0"
                                style="-fx-background-color: #E6D7C3; -fx-background-radius: 18;">
                         <ImageView fx:id="imgAvatarTopbar" fitHeight="36.0" fitWidth="36.0" preserveRatio="true"/>
@@ -75,14 +76,34 @@
                                 <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="Selesaikan pembayaran sebelum batas waktu agar reservasi tidak dibatalkan."/>
                             </VBox>
 
-                            <HBox alignment="CENTER" spacing="8.0"
+                            <HBox fx:id="boxTimerSisaWaktu" alignment="CENTER" spacing="8.0"
                                   style="-fx-background-color: #FFFFFF; -fx-border-color: #E5DDD0; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 8 14;">
                                 <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="🕒"/>
                                 <Label fx:id="lblSisaWaktu" style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Sisa waktu 23:41:08"/>
                             </HBox>
                         </HBox>
 
-                        <HBox alignment="TOP_LEFT" spacing="22.0">
+                        <HBox fx:id="boxPilihReservasi" alignment="CENTER_LEFT" spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-color: #EAE2D6; -fx-border-radius: 12; -fx-padding: 12 18;">
+                            <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Tagihan Reservasi:"/>
+                            <ComboBox fx:id="cmbPilihReservasi" maxWidth="420.0" onAction="#gantiReservasiDipilih" prefWidth="360.0"
+                                      style="-fx-background-color: #FAF6F0; -fx-border-color: #E5DDD0; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="lblStatusPilihan"
+                                   style="-fx-background-color: #F7EFE0; -fx-background-radius: 12; -fx-padding: 4 12; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #8C6D32;"
+                                   text="Menunggu Pembayaran"/>
+                        </HBox>
+
+                        <VBox fx:id="boxKosongPembayaran" alignment="CENTER" managed="false" spacing="10.0" visible="false"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 42 28;">
+                            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Belum ada tagihan reservasi"/>
+                            <Label style="-fx-font-size: 13px; -fx-text-fill: #5C554D;" text="Silakan cari kamar dan buat reservasi terlebih dahulu." wrapText="true"/>
+                            <Button mnemonicParsing="false" onAction="#keCariKamar"
+                                    style="-fx-background-color: #5B3A28; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 10 20; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;"
+                                    text="Cari Kamar"/>
+                        </VBox>
+
+                        <HBox fx:id="boxKontenPembayaran" alignment="TOP_LEFT" spacing="22.0">
 
                             <VBox spacing="20.0" HBox.hgrow="ALWAYS">
 
@@ -145,6 +166,12 @@
 
                                     <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Unggah Bukti Pembayaran"/>
 
+                                    <VBox fx:id="boxBannerStatus" managed="false" spacing="4.0" visible="false"
+                                          style="-fx-background-color: #FDECEA; -fx-border-color: #F5C2C0; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 14;">
+                                        <Label fx:id="lblJudulBannerStatus" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #B71C1C;" text="Status Verifikasi"/>
+                                        <Label fx:id="lblIsiBannerStatus" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="" wrapText="true"/>
+                                    </VBox>
+
                                     <VBox fx:id="boxDropzone" alignment="CENTER" minHeight="165.0" onMouseClicked="#pilihBukti" spacing="8.0"
                                           style="-fx-background-color: #F9F5EE; -fx-border-color: #D8CCBC; -fx-border-style: dashed; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-cursor: hand;">
                                         <padding>
@@ -182,6 +209,12 @@
                                     </HBox>
 
                                     <Label fx:id="lblPesanStatus" managed="false" style="-fx-font-size: 12px; -fx-text-fill: #B71C1C;" visible="false" wrapText="true"/>
+
+                                    <VBox fx:id="vboxRiwayatPembayaran" managed="false" spacing="8.0" visible="false"
+                                          style="-fx-padding: 8 0 0 0;">
+                                        <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Riwayat Pembayaran Reservasi Ini"/>
+                                        <VBox fx:id="vboxListRiwayat" spacing="8.0"/>
+                                    </VBox>
                                 </VBox>
                             </VBox>
 

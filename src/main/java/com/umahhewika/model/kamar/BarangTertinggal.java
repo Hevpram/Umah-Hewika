@@ -22,6 +22,7 @@ public class BarangTertinggal {
     private LocalDateTime updatedAt;
 
     public BarangTertinggal() {
+        this.status = StatusBarangTertinggal.BELUM_DIAMBIL;
     }
 
     public BarangTertinggal(long idResepsionis, Long idKamar, Long idReservasi, String namaBarang, String foto,

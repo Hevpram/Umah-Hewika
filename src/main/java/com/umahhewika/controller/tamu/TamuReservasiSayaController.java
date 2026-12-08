@@ -21,7 +21,9 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -49,6 +51,7 @@ import java.util.stream.Collectors;
 public class TamuReservasiSayaController {
 
     @FXML private VBox sidebar;
+    @FXML private SidebarTamuController sidebarController;
     @FXML private Button btnToggleSidebar;
     @FXML private Button btnNotifikasi;
     @FXML private ImageView imgAvatarTopbar;
@@ -79,6 +82,9 @@ public class TamuReservasiSayaController {
 
     @FXML
     public void initialize() {
+        if (sidebarController != null) {
+            sidebarController.setAktif("reservasi-saya");
+        }
         rupiahFormat.setMaximumFractionDigits(0);
         muatDataPenggunaSession();
         perbaruiGayaPillFilter();
@@ -296,12 +302,51 @@ public class TamuReservasiSayaController {
         lblNominalTotal.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3D332B;");
         hargaBox.getChildren().addAll(lblCaptionTotal, lblNominalTotal);
 
-        Button btnDetail = new Button("Lihat Detail");
-        btnDetail.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;");
-        btnDetail.setOnAction(this::lihatPembayaran);
+        HBox aksiBox = new HBox(8.0);
+        aksiBox.setAlignment(Pos.CENTER_RIGHT);
 
-        card.getChildren().addAll(thumbBox, infoBox, hargaBox, btnDetail);
+        if (reservasi.getStatus() != StatusReservasi.CHECK_IN
+                && reservasiService.bisaUbahAtauBatal(reservasi.getTanggalCheckin())) {
+            Button btnBatal = new Button("Batalkan");
+            btnBatal.setStyle("-fx-background-color: #FDF2F2; -fx-border-color: #E2A9A9; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 14; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #B71C1C; -fx-cursor: hand;");
+            btnBatal.setOnAction(e -> konfirmasiDanBatalkanReservasi(reservasi));
+            aksiBox.getChildren().add(btnBatal);
+        }
+
+        String teksTombolDetail = (reservasi.getStatus() == StatusReservasi.MENUNGGU_PEMBAYARAN)
+                ? "Bayar Sekarang"
+                : "Lihat Pembayaran";
+        Button btnDetail = new Button(teksTombolDetail);
+        btnDetail.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #D5C8B8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 18; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;");
+        btnDetail.setOnAction(e -> bukaPembayaranReservasi(reservasi.getIdReservasi()));
+        aksiBox.getChildren().add(btnDetail);
+
+        card.getChildren().addAll(thumbBox, infoBox, hargaBox, aksiBox);
         return card;
+    }
+
+    private void konfirmasiDanBatalkanReservasi(Reservasi reservasi) {
+        Alert konfirmasi = new Alert(Alert.AlertType.CONFIRMATION,
+                "Batalkan reservasi " + reservasi.getKodeReservasi() + "?",
+                ButtonType.YES, ButtonType.NO);
+        konfirmasi.setHeaderText(null);
+        konfirmasi.showAndWait().ifPresent(btn -> {
+            if (btn == ButtonType.YES) {
+                try {
+                    reservasiService.batalkanReservasi(reservasi.getIdReservasi());
+                    muatDataReservasiAktif();
+                } catch (Exception ex) {
+                    Alert err = new Alert(Alert.AlertType.ERROR, "Gagal membatalkan reservasi: " + ex.getMessage(), ButtonType.OK);
+                    err.setHeaderText(null);
+                    err.showAndWait();
+                }
+            }
+        });
+    }
+
+    private void bukaPembayaranReservasi(long idReservasi) {
+        TamuPembayaranController.setSelectedReservasiId(idReservasi);
+        lihatPembayaran(null);
     }
 
     private HBox buatBadgeStatus(StatusReservasi status) {

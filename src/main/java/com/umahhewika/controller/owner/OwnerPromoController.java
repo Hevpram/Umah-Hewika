@@ -313,12 +313,27 @@ public class OwnerPromoController {
     }
 
     private void validasiInput() throws ValidasiException {
-        String kode = txtKodePromo.getText() != null ? txtKodePromo.getText().trim() : "";
+        String kode = txtKodePromo.getText() != null ? txtKodePromo.getText().trim().toUpperCase(Locale.ROOT) : "";
         if (kode.isEmpty()) {
             throw new ValidasiException("Kode promo wajib diisi.");
         }
-        if (txtNamaPromo.getText() == null || txtNamaPromo.getText().isBlank()) {
+        if (kode.length() > 20) {
+            throw new ValidasiException("Kode promo maksimal 20 karakter.");
+        }
+        long idDiedit = promoSedangDiedit != null ? promoSedangDiedit.getIdPromo() : -1L;
+        for (Promo existing : semuaPromo) {
+            if (existing.getIdPromo() != idDiedit
+                    && existing.getKodePromo() != null
+                    && existing.getKodePromo().equalsIgnoreCase(kode)) {
+                throw new ValidasiException("Kode promo \"" + kode + "\" sudah terdaftar.");
+            }
+        }
+        String nama = txtNamaPromo.getText() != null ? txtNamaPromo.getText().trim() : "";
+        if (nama.isEmpty()) {
             throw new ValidasiException("Nama promo wajib diisi.");
+        }
+        if (nama.length() > 100) {
+            throw new ValidasiException("Nama promo maksimal 100 karakter.");
         }
         int diskon;
         try {
@@ -331,11 +346,18 @@ public class OwnerPromoController {
         }
         LocalDate mulai = dpTanggalMulai.getValue();
         LocalDate selesai = dpTanggalSelesai.getValue();
-        if (mulai != null && selesai != null && selesai.isBefore(mulai)) {
+        if (mulai == null || selesai == null) {
+            throw new ValidasiException("Tanggal mulai dan tanggal selesai promo wajib diisi.");
+        }
+        if (selesai.isBefore(mulai)) {
             throw new ValidasiException("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.");
         }
-        if (txtKeteranganPeriode.getText() == null || txtKeteranganPeriode.getText().isBlank()) {
+        String periode = txtKeteranganPeriode.getText() != null ? txtKeteranganPeriode.getText().trim() : "";
+        if (periode.isEmpty()) {
             throw new ValidasiException("Keterangan periode wajib diisi.");
+        }
+        if (periode.length() > 100) {
+            throw new ValidasiException("Keterangan periode maksimal 100 karakter.");
         }
     }
 

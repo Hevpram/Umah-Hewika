@@ -146,7 +146,7 @@ public class LoginController {
         String password = passwordField.getText() != null ? passwordField.getText() : "";
 
         if (email.isEmpty() || password.isEmpty()) {
-            tampilkanError("Email dan password wajib diisi.");
+            tampilkanError("Email/username dan password wajib diisi.");
             return;
         }
 
@@ -225,14 +225,6 @@ public class LoginController {
     private void tampilkanError(String pesan) {
         errorLabel.getStyleClass().setAll("error-label");
         errorLabel.setStyle("");
-        errorLabel.setText(pesan);
-        errorLabel.setVisible(true);
-        errorLabel.setManaged(true);
-    }
-
-    private void tampilkanInfo(String pesan) {
-        errorLabel.getStyleClass().clear();
-        errorLabel.setStyle("-fx-text-fill: #6B8F6B; -fx-font-size: 12px; -fx-font-weight: 600;");
         errorLabel.setText(pesan);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);

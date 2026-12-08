@@ -350,31 +350,34 @@ public class OwnerAkunPegawaiController {
         }
     }
 
-    private void validasiInput() throws ValidasiException {
+    private void validasiInput() throws ValidasiException, SQLException {
         if (cbPeran.getValue() == null || cbPeran.getValue().isBlank()) {
             throw new ValidasiException("Peran pegawai wajib dipilih.");
         }
         if (txtNamaLengkap.getText() == null || txtNamaLengkap.getText().isBlank()) {
             throw new ValidasiException("Nama lengkap wajib diisi.");
         }
-        String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
-        if (email.isEmpty() || !email.contains("@") || !email.contains(".")) {
+        String email = txtEmail.getText() != null ? txtEmail.getText().trim().toLowerCase(Locale.ROOT) : "";
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             throw new ValidasiException("Format email tidak valid.");
         }
-        if (txtUsername.getText() == null || txtUsername.getText().isBlank()) {
+        String username = txtUsername.getText() != null ? txtUsername.getText().trim() : "";
+        if (username.isEmpty()) {
             throw new ValidasiException("Username wajib diisi.");
         }
-        if (txtNoHp.getText() == null || txtNoHp.getText().isBlank()) {
-            throw new ValidasiException("Nomor HP wajib diisi.");
+        String noHp = txtNoHp.getText() != null ? txtNoHp.getText().trim() : "";
+        if (noHp.isEmpty() || !noHp.matches("^[0-9+\\s-]{9,18}$")) {
+            throw new ValidasiException("Nomor HP wajib diisi dengan format yang valid.");
         }
         String pass = pfPassword.getText() != null ? pfPassword.getText() : "";
-        if (pegawaiSedangDiedit == null && pass.length() < 6) {
-            throw new ValidasiException("Password awal minimal 6 karakter.");
+        if (pegawaiSedangDiedit == null && pass.length() < 8) {
+            throw new ValidasiException("Password awal minimal 8 karakter.");
         }
-        if (pegawaiSedangDiedit != null && !pass.isEmpty() && pass.length() < 6) {
-            throw new ValidasiException("Password baru minimal 6 karakter.");
+        if (pegawaiSedangDiedit != null && !pass.isEmpty() && pass.length() < 8) {
+            throw new ValidasiException("Password baru minimal 8 karakter.");
         }
-        if (txtKodePegawai.getText() == null || txtKodePegawai.getText().isBlank()) {
+        String kodePegawai = txtKodePegawai.getText() != null ? txtKodePegawai.getText().trim() : "";
+        if (kodePegawai.isEmpty()) {
             throw new ValidasiException("Kode pegawai wajib diisi.");
         }
         if (dpTanggalBergabung.getValue() == null) {
@@ -382,6 +385,28 @@ public class OwnerAkunPegawaiController {
         }
         if (cbShift.getValue() == null) {
             throw new ValidasiException("Shift kerja wajib dipilih.");
+        }
+
+        long idUserDiedit = pegawaiSedangDiedit != null ? pegawaiSedangDiedit.pengguna.getIdUser() : -1L;
+        for (BarisPegawai b : semuaPegawai) {
+            if (b.pengguna.getIdUser() != idUserDiedit
+                    && b.kodePegawai != null
+                    && b.kodePegawai.equalsIgnoreCase(kodePegawai)) {
+                throw new ValidasiException("Kode pegawai \"" + kodePegawai + "\" sudah terdaftar.");
+            }
+        }
+        try {
+            Pengguna existingEmail = penggunaDao.findByEmail(email);
+            if (existingEmail.getIdUser() != idUserDiedit) {
+                throw new ValidasiException("Email \"" + email + "\" sudah terdaftar.");
+            }
+        } catch (DataTidakDitemukanException ignored) {
+        }
+        if (penggunaDao.isUsernameTerpakaiSelain(username, idUserDiedit)) {
+            throw new ValidasiException("Username \"" + username + "\" sudah terdaftar.");
+        }
+        if (penggunaDao.isNoHpTerpakaiSelain(noHp, idUserDiedit)) {
+            throw new ValidasiException("Nomor HP \"" + noHp + "\" sudah terdaftar.");
         }
     }
 
@@ -402,24 +427,39 @@ public class OwnerAkunPegawaiController {
                                  String passwordBaru, String kodePegawai, LocalDate tglGabung, Shift shift)
             throws SQLException, DataTidakDitemukanException {
         Pengguna p = baris.pengguna;
+        String namaLama = p.getNamaLengkap();
+        String emailLama = p.getEmail();
+        String usernameLama = p.getUsername();
+        String hpLama = p.getNoHp();
+        String passLama = p.getPassword();
+
         p.setNamaLengkap(nama);
-        p.setEmail(email);
+        p.setEmail(email.toLowerCase(Locale.ROOT));
         p.setUsername(username);
         p.setNoHp(noHp);
         if (passwordBaru != null && !passwordBaru.isEmpty()) {
             p.setPassword(passwordBaru);
         }
 
-        if (p instanceof Resepsionis r) {
-            r.setKodePegawai(kodePegawai);
-            r.setTanggalBergabung(tglGabung);
-            r.setShift(shift);
-            resepsionisDao.update(r);
-        } else if (p instanceof Housekeeping h) {
-            h.setKodePegawai(kodePegawai);
-            h.setTanggalBergabung(tglGabung);
-            h.setShift(shift);
-            housekeepingDao.update(h);
+        try {
+            if (p instanceof Resepsionis r) {
+                r.setKodePegawai(kodePegawai);
+                r.setTanggalBergabung(tglGabung);
+                r.setShift(shift);
+                resepsionisDao.update(r);
+            } else if (p instanceof Housekeeping h) {
+                h.setKodePegawai(kodePegawai);
+                h.setTanggalBergabung(tglGabung);
+                h.setShift(shift);
+                housekeepingDao.update(h);
+            }
+        } catch (SQLException | DataTidakDitemukanException e) {
+            p.setNamaLengkap(namaLama);
+            p.setEmail(emailLama);
+            p.setUsername(usernameLama);
+            p.setNoHp(hpLama);
+            p.setPassword(passLama);
+            throw e;
         }
     }
 

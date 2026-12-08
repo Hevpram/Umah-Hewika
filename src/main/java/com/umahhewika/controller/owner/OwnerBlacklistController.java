@@ -24,6 +24,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -31,6 +32,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.VBox;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -107,6 +111,21 @@ public class OwnerBlacklistController {
         if (user != null) {
             lblNamaTopbar.setText(user.getNamaLengkap() != null ? user.getNamaLengkap() : user.getUsername());
             lblRoleTopbar.setText("Owner");
+            String foto = user.getFotoProfil();
+            if (imgAvatarTopbar != null && foto != null && !foto.isBlank()) {
+                try {
+                    Path p = Paths.get(foto);
+                    if (Files.exists(p)) {
+                        imgAvatarTopbar.setImage(new Image(p.toUri().toString()));
+                    } else {
+                        var url = getClass().getResource(foto.startsWith("/") ? foto : "/com/umahhewika/" + foto);
+                        if (url != null) {
+                            imgAvatarTopbar.setImage(new Image(url.toExternalForm()));
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 
@@ -128,10 +147,7 @@ public class OwnerBlacklistController {
         try {
             daftarDb.addAll(blacklistTamuDao.findAll());
         } catch (Exception e) {
-            try {
-                daftarDb.addAll(blacklistTamuDao.findMenunggu());
-            } catch (Exception ignored) {
-            }
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal memuat data pengajuan blacklist: " + e.getMessage());
         }
 
         daftarDb.sort(Comparator
@@ -428,7 +444,7 @@ public class OwnerBlacklistController {
         if (user instanceof Owner owner && owner.getIdOwner() > 0) {
             return owner.getIdOwner();
         }
-        if (user != null) {
+        if (user != null && user.getIdUser() > 0) {
             try {
                 Owner ownerDb = ownerDao.findByIdUser(user.getIdUser());
                 if (ownerDb != null && ownerDb.getIdOwner() > 0) {
@@ -436,9 +452,8 @@ public class OwnerBlacklistController {
                 }
             } catch (Exception ignored) {
             }
-            return user.getIdUser();
         }
-        return 1L;
+        throw new IllegalStateException("Sesi Owner tidak valid. Silakan login ulang.");
     }
 
     private void prosesKeputusanBlacklist(StatusBlacklist keputusanBaru) {
@@ -452,10 +467,10 @@ public class OwnerBlacklistController {
         }
 
         long idBlacklist = itemTerpilih.data().getIdBlacklist();
-        long idPemutus = ambilIdPemutusOwner();
         String catatanFinal = catatan.isEmpty() ? "-" : catatan;
 
         try {
+            long idPemutus = ambilIdPemutusOwner();
             blacklistTamuDao.putuskan(idBlacklist, keputusanBaru, idPemutus, catatanFinal);
             tutupPanelDetail(null);
             muatDataBlacklist();

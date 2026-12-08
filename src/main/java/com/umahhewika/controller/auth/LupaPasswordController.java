@@ -22,6 +22,8 @@ import java.sql.SQLException;
 import com.umahhewika.dao.pengguna.PenggunaDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.pengguna.Pengguna;
+import com.umahhewika.model.pengguna.Tamu;
+import java.util.Locale;
 
 public class LupaPasswordController {
 
@@ -126,7 +128,7 @@ public class LupaPasswordController {
 
     @FXML
     private void handleVerifikasi() {
-        String email = ambilTeks(emailField);
+        String email = ambilTeks(emailField).toLowerCase(Locale.ROOT);
         String noTelepon = ambilTeks(noTeleponField);
 
         if (email.isEmpty() || noTelepon.isEmpty()) {
@@ -145,25 +147,33 @@ public class LupaPasswordController {
             return;
         }
 
-    try {
-        Pengguna pengguna = penggunaDao.findByEmail(email);
-        String hpDb = pengguna.getNoHp() != null
-                ? pengguna.getNoHp().replaceAll("[\\s-]", "").replaceFirst("^(\\+62|62)", "0")
-                : "";
-        String hpInput = digitTelepon.replaceFirst("^(\\+62|62)", "0");
+        try {
+            Pengguna pengguna = penggunaDao.findByEmail(email);
+            if (!pengguna.isActive()) {
+                tampilkanError("Akun sedang dinonaktifkan. Hubungi pengelola untuk bantuan.");
+                return;
+            }
+            if (pengguna instanceof Tamu tamu && tamu.isBlacklisted()) {
+                tampilkanError("Akun Anda sedang diblokir dan tidak dapat mereset password.");
+                return;
+            }
+            String hpDb = pengguna.getNoHp() != null
+                    ? pengguna.getNoHp().replaceAll("[\\s-]", "").replaceFirst("^(\\+62|62)", "0")
+                    : "";
+            String hpInput = digitTelepon.replaceFirst("^(\\+62|62)", "0");
 
-        if (!hpDb.equals(hpInput)) {
+            if (!hpDb.equals(hpInput)) {
+                tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
+                return;
+            }
+        } catch (DataTidakDitemukanException e) {
             tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
             return;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            tampilkanError("Gagal memverifikasi akun ke database.");
+            return;
         }
-    } catch (DataTidakDitemukanException e) {
-        tampilkanError("Email dan No. HP tidak cocok dengan akun yang terdaftar.");
-        return;
-    } catch (SQLException e) {
-        e.printStackTrace();
-        tampilkanError("Gagal memverifikasi akun ke database.");
-        return;
-    }
 
         emailTerverifikasi = email;
         akunTerverifikasiLabel.setText("Akun terverifikasi: " + emailTerverifikasi);
@@ -234,11 +244,13 @@ public class LupaPasswordController {
         eyePasswordBaruIcon.setContent(passwordBaruTerlihat ? SVG_EYE_VISIBLE : SVG_EYE_HIDDEN);
 
         if (passwordBaruTerlihat) {
+            String teks = passwordBaruVisibleField.getText();
             passwordBaruVisibleField.requestFocus();
-            passwordBaruVisibleField.positionCaret(passwordBaruVisibleField.getText().length());
+            passwordBaruVisibleField.positionCaret(teks != null ? teks.length() : 0);
         } else {
+            String teks = passwordBaruField.getText();
             passwordBaruField.requestFocus();
-            passwordBaruField.positionCaret(passwordBaruField.getText().length());
+            passwordBaruField.positionCaret(teks != null ? teks.length() : 0);
         }
     }
 
@@ -252,11 +264,13 @@ public class LupaPasswordController {
         eyeKonfirmasiIcon.setContent(konfirmasiTerlihat ? SVG_EYE_VISIBLE : SVG_EYE_HIDDEN);
 
         if (konfirmasiTerlihat) {
+            String teks = konfirmasiPasswordVisibleField.getText();
             konfirmasiPasswordVisibleField.requestFocus();
-            konfirmasiPasswordVisibleField.positionCaret(konfirmasiPasswordVisibleField.getText().length());
+            konfirmasiPasswordVisibleField.positionCaret(teks != null ? teks.length() : 0);
         } else {
+            String teks = konfirmasiPasswordField.getText();
             konfirmasiPasswordField.requestFocus();
-            konfirmasiPasswordField.positionCaret(konfirmasiPasswordField.getText().length());
+            konfirmasiPasswordField.positionCaret(teks != null ? teks.length() : 0);
         }
     }
 

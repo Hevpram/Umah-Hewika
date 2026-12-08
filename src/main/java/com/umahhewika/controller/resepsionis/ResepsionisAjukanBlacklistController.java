@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.umahhewika.dao.blacklist.BlacklistTamuDao;
+import com.umahhewika.dao.reservasi.BlacklistTamuDao;
 import com.umahhewika.exception.ValidasiException;
-import com.umahhewika.model.blacklist.BlacklistTamu;
-import com.umahhewika.model.blacklist.enums.StatusBlacklist;
+import com.umahhewika.model.reservasi.BlacklistTamu;
+import com.umahhewika.model.reservasi.enums.StatusBlacklist;
 import com.umahhewika.model.pengguna.Pengguna;
 import com.umahhewika.util.Koneksi;
 import com.umahhewika.util.Session;
@@ -198,7 +198,7 @@ public class ResepsionisAjukanBlacklistController {
         if (avatarImageView != null) {
             Circle clip = new Circle(19, 19, 19);
             avatarImageView.setClip(clip);
-            var avatarUrl = getClass().getResource("/com/umahhewika/images/avatar-default.png");
+            var avatarUrl = getClass().getResource("/com/umahhewika/images/foto_profil/staff.png");
             if (avatarUrl != null) {
                 avatarImageView.setImage(new Image(avatarUrl.toExternalForm()));
                 if (avatarInitialLabel != null) {
@@ -293,10 +293,9 @@ public class ResepsionisAjukanBlacklistController {
     private void muatDaftarPengajuan() {
         long idResepsionis = ambilIdResepsionisAktif();
         try {
-            List<BlacklistTamu> daftar = blacklistDao.findByPengaju(idResepsionis);
-            if (daftar.isEmpty()) {
-                daftar = blacklistDao.findAll();
-            }
+            List<BlacklistTamu> daftar = idResepsionis > 0
+                    ? blacklistDao.findByPengaju(idResepsionis)
+                    : List.of();
 
             this.semuaPengajuan = daftar.stream()
                     .map(this::bangunItemPengajuan)
@@ -364,7 +363,7 @@ public class ResepsionisAjukanBlacklistController {
             } catch (SQLException ignored) {
             }
         }
-        return 1L;
+        return -1L;
     }
 
     @FXML
@@ -378,6 +377,11 @@ public class ResepsionisAjukanBlacklistController {
 
             if (tamuDipilih.sudahBlacklisted) {
                 throw new ValidasiException("Tamu \"" + tamuDipilih.namaLengkap + "\" sudah berstatus blacklist aktif.");
+            }
+            boolean sudahMenunggu = blacklistDao.findAll().stream()
+                    .anyMatch(b -> b.getIdTamu() == tamuDipilih.idTamu && b.getStatus() == StatusBlacklist.MENUNGGU);
+            if (sudahMenunggu) {
+                throw new ValidasiException("Tamu \"" + tamuDipilih.namaLengkap + "\" masih memiliki pengajuan blacklist yang menunggu keputusan Owner.");
             }
 
             String kronologi = txtAlasanKronologi.getText() == null ? "" : txtAlasanKronologi.getText().trim();
@@ -403,6 +407,9 @@ public class ResepsionisAjukanBlacklistController {
             }
 
             long idPengaju = ambilIdResepsionisAktif();
+            if (idPengaju <= 0) {
+                throw new ValidasiException("Sesi resepsionis tidak valid. Silakan login ulang.");
+            }
 
             BlacklistTamu pengajuanBaru = new BlacklistTamu();
             pengajuanBaru.setIdTamu(tamuDipilih.idTamu);

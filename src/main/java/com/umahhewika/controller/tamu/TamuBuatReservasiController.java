@@ -3,6 +3,7 @@ package com.umahhewika.controller.tamu;
 import com.umahhewika.App;
 import com.umahhewika.dao.member.JenisMemberDao;
 import com.umahhewika.dao.pengguna.TamuDao;
+import com.umahhewika.dao.reservasi.ReservasiDao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.exception.PromoTidakBerlakuException;
 import com.umahhewika.exception.VoucherTelahDigunakanException;
@@ -17,6 +18,7 @@ import com.umahhewika.model.pengguna.Tamu;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.JenisReservasi;
 import com.umahhewika.model.reservasi.enums.MetodePembayaran;
+import com.umahhewika.model.reservasi.enums.StatusReservasi;
 import com.umahhewika.service.KamarService;
 import com.umahhewika.service.MemberService;
 import com.umahhewika.service.PembayaranService;
@@ -31,6 +33,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -79,6 +82,7 @@ public class TamuBuatReservasiController {
 
     // ==================== KOMPONEN FXML ====================
     @FXML private VBox sidebar;
+    @FXML private SidebarTamuController sidebarController;
     @FXML private Button btnToggleSidebar;
     @FXML private TextField txtCariTopbar;
     @FXML private Button btnNotifikasi;
@@ -134,6 +138,7 @@ public class TamuBuatReservasiController {
     private final MemberService memberService = new MemberService();
     private final TamuDao tamuDao = new TamuDao();
     private final JenisMemberDao jenisMemberDao = new JenisMemberDao();
+    private final ReservasiDao reservasiDao = new ReservasiDao();
 
     // ==================== STATE INTERNAL ====================
     private Tamu tamuLogin;
@@ -141,14 +146,19 @@ public class TamuBuatReservasiController {
     private File fileBuktiTerpilih;
     private Kamar kamarTerpilihOtomatis;
     private BigDecimal nilaiPotonganAktif = BigDecimal.ZERO;
+    private BigDecimal nilaiPotonganVoucher = BigDecimal.ZERO;
 
     private final NumberFormat rupiahFormat = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
     private final DateTimeFormatter tanggalFormat = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.of("id", "ID"));
 
     @FXML
     public void initialize() {
+        if (sidebarController != null) {
+            sidebarController.setAktif("cari-kamar");
+        }
         rupiahFormat.setMaximumFractionDigits(0);
         konfigurasiTampilanComboBox();
+        aturValidasiTanggalPicker();
         muatDataPenggunaSession();
         muatDaftarTipeKamar();
         muatOpsiJumlahTamu(4);
@@ -156,6 +166,32 @@ public class TamuBuatReservasiController {
         terapkanDataAwalJikaAda();
         muatVoucherMemberTamu();
         hitungUlangRingkasan(null);
+    }
+
+    private void aturValidasiTanggalPicker() {
+        dpCheckin.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item.isBefore(LocalDate.now())) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #EFECE6; -fx-text-fill: #A89F96;");
+                }
+            }
+        });
+        dpCheckout.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                LocalDate minCheckout = dpCheckin.getValue() != null
+                        ? dpCheckin.getValue().plusDays(1)
+                        : LocalDate.now().plusDays(1);
+                if (empty || item.isBefore(minCheckout)) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #EFECE6; -fx-text-fill: #A89F96;");
+                }
+            }
+        });
     }
 
     private void konfigurasiTampilanComboBox() {
@@ -461,12 +497,29 @@ public class TamuBuatReservasiController {
         BigDecimal subtotal = hargaPerMalam.multiply(BigDecimal.valueOf(jumlahMalam));
 
         VoucherMember voucherDipilih = cmbVoucherMember.getValue();
-        try {
-            nilaiPotonganAktif = promoService.hitungPotongan(subtotal, promoTerpasang, voucherDipilih);
-        } catch (PromoTidakBerlakuException | VoucherTelahDigunakanException e) {
-            nilaiPotonganAktif = BigDecimal.ZERO;
-            tampilkanPesanForm(e.getMessage(), true);
+        BigDecimal potonganPromo = BigDecimal.ZERO;
+        BigDecimal potonganVoucher = BigDecimal.ZERO;
+
+        if (promoTerpasang != null) {
+            try {
+                potonganPromo = promoService.hitungPotongan(subtotal, promoTerpasang);
+            } catch (PromoTidakBerlakuException e) {
+                promoTerpasang = null;
+                tampilkanPesanForm(e.getMessage(), true);
+            }
         }
+        if (voucherDipilih != null) {
+            try {
+                potonganVoucher = promoService.hitungPotonganVoucher(subtotal, voucherDipilih);
+            } catch (PromoTidakBerlakuException | VoucherTelahDigunakanException e) {
+                potonganVoucher = BigDecimal.ZERO;
+                cmbVoucherMember.setValue(null);
+                tampilkanPesanForm(e.getMessage(), true);
+            }
+        }
+
+        nilaiPotonganVoucher = potonganVoucher.min(subtotal);
+        nilaiPotonganAktif = potonganPromo.add(potonganVoucher).min(subtotal);
 
         BigDecimal totalAkhir = subtotal.subtract(nilaiPotonganAktif).max(BigDecimal.ZERO);
 
@@ -511,6 +564,10 @@ public class TamuBuatReservasiController {
             tampilkanPesanForm("Lengkapi tipe kamar, jumlah tamu, tanggal check-in, dan check-out.", true);
             return;
         }
+        if (checkin.isBefore(LocalDate.now())) {
+            tampilkanPesanForm("Tanggal check-in tidak boleh sebelum hari ini.", true);
+            return;
+        }
         if (!checkout.isAfter(checkin)) {
             tampilkanPesanForm("Tanggal check-out harus minimal 1 hari setelah tanggal check-in.", true);
             return;
@@ -527,48 +584,74 @@ public class TamuBuatReservasiController {
             return;
         }
 
-        // Jika pengguna mengunggah bukti transfer, pastikan data pengirim diisi
+        // Jika pengguna mengunggah bukti transfer, pastikan data pengirim dan format file valid sebelum menulis ke DB
         if (fileBuktiTerpilih != null) {
             if (cmbMetodePembayaran.getValue() == null
                     || txtNamaPengirim.getText() == null || txtNamaPengirim.getText().isBlank()) {
                 tampilkanPesanForm("Pilih metode pembayaran dan isi nama pengirim untuk bukti transfer yang diunggah.", true);
                 return;
             }
+            try {
+                pembayaranService.validasiFormatBukti(fileBuktiTerpilih.getAbsolutePath());
+            } catch (IllegalArgumentException e) {
+                tampilkanPesanForm(e.getMessage(), true);
+                return;
+            }
         }
 
+        Reservasi reservasiBaru = null;
+        String pathRelatifBukti = null;
         try {
+            // Validasi ulang promo & voucher sebelum membuat reservasi di DB
+            long jumlahMalam = Math.max(1, ChronoUnit.DAYS.between(checkin, checkout));
+            BigDecimal subtotal = (tipe.getHargaDasar() != null ? tipe.getHargaDasar() : BigDecimal.ZERO)
+                    .multiply(BigDecimal.valueOf(jumlahMalam));
+            VoucherMember voucherDipilih = cmbVoucherMember.getValue();
+            BigDecimal potonganPromo = promoTerpasang != null
+                    ? promoService.hitungPotongan(subtotal, promoTerpasang)
+                    : BigDecimal.ZERO;
+            BigDecimal potonganVoucherFinal = voucherDipilih != null
+                    ? promoService.hitungPotonganVoucher(subtotal, voucherDipilih)
+                    : BigDecimal.ZERO;
+            BigDecimal totalDiskonFinal = potonganPromo.add(potonganVoucherFinal).min(subtotal);
+
+            if (fileBuktiTerpilih != null) {
+                pathRelatifBukti = salinFileKeUploads(fileBuktiTerpilih);
+            }
+
             // 1. Simpan reservasi + detail_reservasi
-            Reservasi reservasiBaru = reservasiService.buatReservasi(
+            reservasiBaru = reservasiService.buatReservasi(
                     tamuLogin.getIdTamu(),
                     kamarTerpilihOtomatis.getIdKamar(),
                     checkin,
                     checkout,
                     jumlahTamu,
                     JenisReservasi.ONLINE,
-                    nilaiPotonganAktif
+                    totalDiskonFinal
             );
 
             // 2. Catat penggunaan voucher member jika dipilih
-            VoucherMember voucherDipilih = cmbVoucherMember.getValue();
             if (voucherDipilih != null) {
+                BigDecimal nilaiVoucherDisimpan = potonganVoucherFinal.min(reservasiBaru.getSubtotal());
                 memberService.gunakanVoucher(
                         voucherDipilih.getIdVoucherMember(),
                         reservasiBaru.getIdReservasi(),
-                        nilaiPotonganAktif
+                        nilaiVoucherDisimpan
                 );
             }
 
-            // 3. Jika bukti transfer sudah diunggah, salin ke folder uploads/ & simpan pembayaran (status MENUNGGU)
-            if (fileBuktiTerpilih != null) {
-                String pathRelatifBukti = salinFileKeUploads(fileBuktiTerpilih);
+            // 3. Jika bukti transfer sudah diunggah, simpan pembayaran (status MENUNGGU)
+            if (pathRelatifBukti != null) {
+                String noRefInput = txtNoReferensi.getText() != null ? txtNoReferensi.getText().trim() : "";
+                String noRefFinal = noRefInput.isEmpty() ? "-" : noRefInput;
                 pembayaranService.ajukanPembayaranTransfer(
                         reservasiBaru.getIdReservasi(),
                         cmbMetodePembayaran.getValue(),
                         reservasiBaru.getTotalHarga(),
                         txtNamaPengirim.getText().trim(),
-                        txtBankPengirim.getText() != null ? txtBankPengirim.getText().trim() : "-",
-                        txtNoReferensi.getText() != null ? txtNoReferensi.getText().trim() : "-",
-                        txtNoReferensi.getText() != null ? txtNoReferensi.getText().trim() : "-",
+                        txtBankPengirim.getText() != null && !txtBankPengirim.getText().isBlank() ? txtBankPengirim.getText().trim() : "-",
+                        "-",
+                        noRefFinal,
                         pathRelatifBukti,
                         LocalDateTime.now()
                 );
@@ -577,17 +660,35 @@ public class TamuBuatReservasiController {
             // Bersihkan state transfer halaman
             setDataReservasiAwal(null, null, null, null, null);
 
+            String permintaanKhusus = txtPermintaanKhusus != null && txtPermintaanKhusus.getText() != null
+                    ? txtPermintaanKhusus.getText().trim() : "";
             Alert info = new Alert(Alert.AlertType.INFORMATION);
             info.setTitle("Reservasi Berhasil");
             info.setHeaderText("Kode Reservasi: " + reservasiBaru.getKodeReservasi());
-            info.setContentText(fileBuktiTerpilih != null
+            String pesanDasar = fileBuktiTerpilih != null
                     ? "Reservasi dan bukti pembayaran berhasil dikirim. Menunggu verifikasi resepsionis."
-                    : "Reservasi berhasil dibuat. Silakan lanjutkan unggah bukti pembayaran di menu Pembayaran / Reservasi Saya.");
+                    : "Reservasi berhasil dibuat. Silakan lanjutkan unggah bukti pembayaran di menu Pembayaran / Reservasi Saya.";
+            if (!permintaanKhusus.isEmpty()) {
+                pesanDasar += "\n\nCatatan permintaan khusus Anda: \"" + permintaanKhusus + "\"";
+            }
+            info.setContentText(pesanDasar);
             info.showAndWait();
 
             App.setRoot("tamu/reservasi-saya");
 
         } catch (Exception e) {
+            if (reservasiBaru != null && reservasiBaru.getIdReservasi() > 0) {
+                try {
+                    reservasiDao.updateStatus(reservasiBaru.getIdReservasi(), StatusReservasi.DIBATALKAN);
+                } catch (Exception ignored) {
+                }
+            }
+            if (pathRelatifBukti != null) {
+                try {
+                    Files.deleteIfExists(Paths.get(pathRelatifBukti));
+                } catch (Exception ignored) {
+                }
+            }
             tampilkanPesanForm("Gagal menyimpan reservasi: " + e.getMessage(), true);
         }
     }

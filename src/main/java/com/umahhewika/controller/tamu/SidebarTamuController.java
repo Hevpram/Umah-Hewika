@@ -68,6 +68,8 @@ public class SidebarTamuController {
     @FXML
     private void keluar() {
         Session.clear();
+        TamuBuatReservasiController.setDataReservasiAwal(null, null, null, null, null);
+        TamuPembayaranController.setSelectedReservasiId(null);
         pindah("auth/login");
     }
 
