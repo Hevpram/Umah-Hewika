@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="860.0" prefWidth="1280.0" style="-fx-background-color: #FAF6F0;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.owner.OwnerBlacklistController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-owner.fxml"/>
+    </left>
+
+    <center>
+        <VBox spacing="0.0" style="-fx-background-color: #FAF6F0;">
+
+            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0; -fx-padding: 12 28;">
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnNotifikasi" maxHeight="38.0" maxWidth="38.0" minHeight="38.0" minWidth="38.0"
+                        mnemonicParsing="false"
+                        style="-fx-background-color: #FAF6F0; -fx-border-color: #E6DDD0; -fx-border-radius: 19; -fx-background-radius: 19; -fx-padding: 0; -fx-cursor: hand;">
+                    <graphic>
+                        <SVGPath content="M10 1.66667C6.77834 1.66667 4.16667 4.27834 4.16667 7.5V10.6583C4.16667 11.225 3.925 11.7667 3.50834 12.1417L2.68334 12.8833C1.89167 13.5917 2.39167 14.9167 3.45834 14.9167H16.5417C17.6083 14.9167 18.1083 13.5917 17.3167 12.8833L16.4917 12.1417C16.075 11.7667 15.8333 11.225 15.8333 10.6583V7.5C15.8333 4.27834 13.2217 1.66667 10 1.66667ZM7.91667 16.6667C8.4 17.425 9.15 17.9167 10 17.9167C10.85 17.9167 11.6 17.425 12.0833 16.6667"
+                                 fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4"/>
+                    </graphic>
+                </Button>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <StackPane maxHeight="38.0" maxWidth="38.0" minHeight="38.0" minWidth="38.0"
+                               style="-fx-background-color: #EBDCCF; -fx-background-radius: 19;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="38.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="false">
+                            <clip>
+                                <Circle centerX="19.0" centerY="19.0" radius="19.0"/>
+                            </clip>
+                            <image>
+                                <Image url="@../../images/avatar-default.png"/>
+                            </image>
+                        </ImageView>
+                    </StackPane>
+
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar"
+                               style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                               text="I Wayan Putra"/>
+                        <Label fx:id="lblRoleTopbar"
+                               style="-fx-font-size: 11px; -fx-text-fill: #8C8277;"
+                               text="Owner"/>
+                    </VBox>
+
+                    <SVGPath content="M5 7.5L10 12.5L15 7.5" fill="TRANSPARENT" stroke="#7A7269"
+                             strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4"/>
+                </HBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: #FAF6F0; -fx-background: #FAF6F0; -fx-border-width: 0;"
+                        VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="20.0" style="-fx-background-color: #FAF6F0; -fx-padding: 26 30 34 30;">
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <VBox spacing="4.0">
+                                <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 25px; -fx-text-fill: #3D332B;"
+                                       text="Review Blacklist"/>
+                                <Label style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;"
+                                       text="Tinjau pengajuan blacklist dari resepsionis."/>
+                            </VBox>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <ComboBox fx:id="cbFilterStatus" onAction="#ubahFilterStatus" prefHeight="36.0" promptText="Semua Status"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 12px; -fx-text-fill: #3D332B;"/>
+                        </HBox>
+
+                        <VBox spacing="14.0" styleClass="card"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 20 24; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);">
+
+                            <HBox alignment="CENTER_LEFT">
+                                <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 17px; -fx-text-fill: #3D332B;"
+                                       text="Pengajuan Blacklist"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="btnLihatSemua" mnemonicParsing="false" onAction="#lihatSemuaPengajuan"
+                                        style="-fx-background-color: transparent; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;"
+                                        text="Lihat Semua"/>
+                            </HBox>
+
+                            <GridPane styleClass="table"
+                                      style="-fx-background-color: #F6EFE6; -fx-background-radius: 8; -fx-padding: 11 14;">
+                                <columnConstraints>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="12.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="18.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="16.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="24.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="14.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="16.0"/>
+                                </columnConstraints>
+                                <rowConstraints>
+                                    <RowConstraints/>
+                                </rowConstraints>
+                                <children>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Tanggal" GridPane.columnIndex="0"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Nama Tamu" GridPane.columnIndex="1"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Diajukan Oleh" GridPane.columnIndex="2"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Alasan" GridPane.columnIndex="3"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Status" GridPane.columnIndex="4"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Aksi" GridPane.columnIndex="5"/>
+                                </children>
+                            </GridPane>
+
+                            <VBox fx:id="vboxDaftarBlacklist" spacing="0.0"/>
+
+                            <Label fx:id="lblKosongBlacklist" managed="false"
+                                   style="-fx-font-size: 12.5px; -fx-text-fill: #8C8277; -fx-padding: 18 0;"
+                                   text="Belum ada pengajuan blacklist." visible="false"/>
+                        </VBox>
+
+                        <VBox fx:id="vboxPanelKeputusan" managed="false" spacing="12.0" styleClass="card" visible="false"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #DFD2C0; -fx-border-radius: 14; -fx-padding: 18 22;">
+
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 16px; -fx-text-fill: #3D332B;"
+                                       text="Detail &amp; Keputusan Blacklist"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="btnTutupDetail" mnemonicParsing="false" onAction="#tutupPanelDetail"
+                                        style="-fx-background-color: transparent; -fx-font-size: 12px; -fx-text-fill: #7A7269; -fx-cursor: hand;"
+                                        text="Tutup"/>
+                            </HBox>
+
+                            <HBox spacing="24.0">
+                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #8C8277;" text="Tamu"/>
+                                    <Label fx:id="lblDetailNamaTamu"
+                                           style="-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="-"/>
+                                </VBox>
+                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #8C8277;" text="Diajukan Oleh"/>
+                                    <Label fx:id="lblDetailPengaju"
+                                           style="-fx-font-size: 13.5px; -fx-text-fill: #3D332B;"
+                                           text="-"/>
+                                </VBox>
+                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #8C8277;" text="Status Saat Ini"/>
+                                    <Label fx:id="lblDetailStatus" styleClass="badge"
+                                           style="-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #5B3A28;"
+                                           text="-"/>
+                                </VBox>
+                            </HBox>
+
+                            <VBox spacing="4.0">
+                                <Label style="-fx-font-size: 11px; -fx-text-fill: #8C8277;" text="Alasan Pengajuan"/>
+                                <Label fx:id="lblDetailAlasan"
+                                       style="-fx-font-size: 12.5px; -fx-text-fill: #3D332B;"
+                                       text="-" wrapText="true"/>
+                            </VBox>
+
+                            <VBox spacing="6.0">
+                                <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                       text="Catatan Keputusan Owner"/>
+                                <TextArea fx:id="taCatatanKeputusan" prefHeight="72.0"
+                                          promptText="Tuliskan catatan keputusan (persetujuan, penolakan, atau pencabutan blacklist)..."
+                                          styleClass="input"
+                                          style="-fx-background-color: #FAF6F0; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 12.5px; -fx-text-fill: #3D332B;"
+                                          wrapText="true"/>
+                            </VBox>
+
+                            <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                <Button fx:id="btnCabut" managed="false" mnemonicParsing="false" onAction="#cabutBlacklist"
+                                        styleClass="btn-secondary"
+                                        style="-fx-background-color: #E8F5E9; -fx-border-color: #6B8F6B; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #2E7D32; -fx-cursor: hand;"
+                                        text="Aktifkan Kembali (Cabut)" visible="false"/>
+                                <Button fx:id="btnTolak" mnemonicParsing="false" onAction="#tolakBlacklist"
+                                        styleClass="btn-secondary"
+                                        style="-fx-background-color: #FFFFFF; -fx-border-color: #8C8277; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B; -fx-cursor: hand;"
+                                        text="Tolak Pengajuan"/>
+                                <Button fx:id="btnSetujui" mnemonicParsing="false" onAction="#setujuiBlacklist"
+                                        styleClass="btn-primary"
+                                        style="-fx-background-color: #5B3A28; -fx-background-radius: 8; -fx-padding: 8 18; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF; -fx-cursor: hand;"
+                                        text="Setujui Blacklist"/>
+                            </HBox>
+                        </VBox>
+
+                        <HBox alignment="TOP_LEFT" spacing="12.0"
+                              style="-fx-background-color: #F4EBDD; -fx-border-color: #DECBA8; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16 20;">
+                            <SVGPath content="M10 1.66667C6.77834 1.66667 4.16667 4.27834 4.16667 7.5V10.6583C4.16667 11.225 3.925 11.7667 3.50834 12.1417L2.68334 12.8833C1.89167 13.5917 2.39167 14.9167 3.45834 14.9167H16.5417C17.6083 14.9167 18.1083 13.5917 17.3167 12.8833L16.4917 12.1417C16.075 11.7667 15.8333 11.225 15.8333 10.6583V7.5C15.8333 4.27834 13.2217 1.66667 10 1.66667ZM7.91667 16.6667C8.4 17.425 9.15 17.9167 10 17.9167C10.85 17.9167 11.6 17.425 12.0833 16.6667"
+                                     fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4"/>
+                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                <Label style="-fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                       text="Catatan"/>
+                                <Label style="-fx-font-size: 12px; -fx-text-fill: #5C554D;"
+                                       text="Tamu yang disetujui masuk blacklist tidak dapat membuat reservasi baru sampai diaktifkan kembali."/>
+                                <Button fx:id="btnLihatDetailCatatan" mnemonicParsing="false" onAction="#lihatDetailCatatan"
+                                        style="-fx-background-color: transparent; -fx-padding: 2 0 0 0; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                                        text="Lihat Detail →"/>
+                            </VBox>
+                        </HBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+</BorderPane>

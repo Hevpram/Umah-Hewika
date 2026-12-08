@@ -27,7 +27,7 @@ public class App extends Application {
 
         muatFontLokal();
 
-        scene = new Scene(loadFXML("housekeeping/laporan-kerusakan"), 1280, 800);
+        scene = new Scene(loadFXML("owner/blacklist"), 1280, 800);
         scene.getStylesheets().add(App.class.getResource("css/app.css").toExternalForm());
         stage.setTitle("Umah Hewika");
         stage.setScene(scene);
