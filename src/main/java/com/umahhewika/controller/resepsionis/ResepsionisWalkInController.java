@@ -21,6 +21,7 @@ import com.umahhewika.util.Session;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -138,27 +139,60 @@ public class ResepsionisWalkInController {
         ImageView[] listImgKartu = {imgTipeStandard, imgTipeDeluxe, imgTipeVIP, imgTipeVVIP};
         for (ImageView iv : listImgKartu) {
             if (iv != null && iv.getParent() instanceof StackPane parent) {
-                iv.fitWidthProperty().bind(parent.widthProperty());
-                iv.fitHeightProperty().bind(parent.heightProperty());
-                Rectangle clip = new Rectangle();
-                clip.widthProperty().bind(parent.widthProperty());
-                clip.heightProperty().bind(parent.heightProperty());
-                clip.setArcWidth(16);
-                clip.setArcHeight(16);
-                parent.setClip(clip);
+                terapkanGambarCover(iv, parent, 16.0);
             }
         }
 
         if (imgFotoKamarRingkasan != null && imgFotoKamarRingkasan.getParent() instanceof StackPane parentRingkasan) {
-            imgFotoKamarRingkasan.fitWidthProperty().bind(parentRingkasan.widthProperty());
-            imgFotoKamarRingkasan.fitHeightProperty().bind(parentRingkasan.heightProperty());
-            Rectangle clipRingkasan = new Rectangle();
-            clipRingkasan.widthProperty().bind(parentRingkasan.widthProperty());
-            clipRingkasan.heightProperty().bind(parentRingkasan.heightProperty());
-            clipRingkasan.setArcWidth(20);
-            clipRingkasan.setArcHeight(20);
-            parentRingkasan.setClip(clipRingkasan);
+            terapkanGambarCover(imgFotoKamarRingkasan, parentRingkasan, 20.0);
         }
+    }
+
+    private void terapkanGambarCover(ImageView iv, StackPane parent, double arc) {
+        iv.setPreserveRatio(false);
+        iv.fitWidthProperty().bind(parent.widthProperty());
+        iv.fitHeightProperty().bind(parent.heightProperty());
+
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(parent.widthProperty());
+        clip.heightProperty().bind(parent.heightProperty());
+        clip.setArcWidth(arc);
+        clip.setArcHeight(arc);
+        parent.setClip(clip);
+
+        Runnable perbaruiCrop = () -> perbaruiViewportCover(iv, parent.getWidth(), parent.getHeight());
+        parent.widthProperty().addListener((obs, lama, baru) -> perbaruiCrop.run());
+        parent.heightProperty().addListener((obs, lama, baru) -> perbaruiCrop.run());
+        iv.imageProperty().addListener((obs, lama, baru) -> perbaruiCrop.run());
+    }
+
+    private void perbaruiViewportCover(ImageView iv, double boxW, double boxH) {
+        Image img = iv.getImage();
+        if (img == null || boxW <= 0 || boxH <= 0 || img.getWidth() <= 0 || img.getHeight() <= 0) {
+            return;
+        }
+        double imgW = img.getWidth();
+        double imgH = img.getHeight();
+        double imgRatio = imgW / imgH;
+        double boxRatio = boxW / boxH;
+
+        double cropW;
+        double cropH;
+        double cropX;
+        double cropY;
+
+        if (boxRatio > imgRatio) {
+            cropW = imgW;
+            cropH = imgW / boxRatio;
+            cropX = 0;
+            cropY = (imgH - cropH) / 2.0;
+        } else {
+            cropH = imgH;
+            cropW = imgH * boxRatio;
+            cropX = (imgW - cropW) / 2.0;
+            cropY = 0;
+        }
+        iv.setViewport(new Rectangle2D(cropX, cropY, cropW, cropH));
     }
 
     private void aturFormatDanKlikDatePicker() {
@@ -310,9 +344,9 @@ public class ResepsionisWalkInController {
 
         for (int i = 0; i < cards.length; i++) {
             if (names[i].equalsIgnoreCase(tipeTerpilih)) {
-                cards[i].setStyle("-fx-background-color: #FAF6F0; -fx-border-color: #5B3A28; -fx-border-width: 2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;");
+                cards[i].setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #5B3A28; -fx-border-width: 2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;");
             } else {
-                cards[i].setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;");
+                cards[i].setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;");
             }
         }
     }

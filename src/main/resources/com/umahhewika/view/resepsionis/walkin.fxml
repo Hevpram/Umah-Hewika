@@ -92,7 +92,7 @@
 
                                     <Label style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Pilih Tipe Kamar"/>
 
-                                    <GridPane hgap="10.0">
+                                    <GridPane hgap="14.0">
                                         <columnConstraints>
                                             <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
                                             <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
@@ -103,87 +103,99 @@
                                             <RowConstraints vgrow="SOMETIMES"/>
                                         </rowConstraints>
 
-                                        <VBox fx:id="cardTipeStandard" minWidth="0.0" onMouseClicked="#pilihTipeStandard" spacing="8.0"
+                                        <VBox fx:id="cardTipeStandard" minWidth="0.0" onMouseClicked="#pilihTipeStandard" spacing="10.0"
                                               GridPane.columnIndex="0" GridPane.rowIndex="0"
-                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;">
-                                            <StackPane alignment="TOP_RIGHT" maxHeight="84.0" minHeight="84.0" minWidth="0.0" prefHeight="84.0"
+                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;">
+                                            <StackPane alignment="TOP_RIGHT" maxHeight="104.0" minHeight="104.0" minWidth="0.0" prefHeight="104.0"
                                                        style="-fx-background-color: #E6D7C3; -fx-background-radius: 8;">
-                                                <ImageView fx:id="imgTipeStandard" fitHeight="84.0" fitWidth="120.0" managed="false" preserveRatio="false"/>
-                                                <HBox alignment="CENTER" maxHeight="20.0" maxWidth="68.0" spacing="4.0"
-                                                      style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 10; -fx-padding: 2 7;">
+                                                <ImageView fx:id="imgTipeStandard" fitHeight="104.0" fitWidth="180.0" managed="false" preserveRatio="false"/>
+                                                <HBox alignment="CENTER" maxHeight="22.0" maxWidth="-Infinity" spacing="5.0"
+                                                      style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 999; -fx-padding: 3 9 3 9;">
                                                     <StackPane.margin>
-                                                        <Insets right="5.0" top="5.0"/>
+                                                        <Insets right="8.0" top="8.0"/>
                                                     </StackPane.margin>
-                                                    <Circle fill="#4E8D4E" radius="3.0"/>
-                                                    <Label fx:id="lblBadgeStandard" style="-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E;" text="Tersedia"/>
+                                                    <Circle fill="#4A6B4A" radius="3.0"/>
+                                                    <Label fx:id="lblBadgeStandard" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3B6E4C;" text="Tersedia"/>
                                                 </HBox>
                                             </StackPane>
-                                            <VBox spacing="2.0">
-                                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Standard"/>
-                                                <Label fx:id="lblInfoStandard" style="-fx-font-size: 11px; -fx-text-fill: #7A7269;" text="6 kamar · Rp 375rb"/>
+                                            <VBox spacing="3.0">
+                                                <padding>
+                                                    <Insets left="2.0" right="2.0"/>
+                                                </padding>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Standard"/>
+                                                <Label fx:id="lblInfoStandard" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="6 kamar · Rp 375rb"/>
                                             </VBox>
                                         </VBox>
 
-                                        <VBox fx:id="cardTipeDeluxe" minWidth="0.0" onMouseClicked="#pilihTipeDeluxe" spacing="8.0"
+                                        <VBox fx:id="cardTipeDeluxe" minWidth="0.0" onMouseClicked="#pilihTipeDeluxe" spacing="10.0"
                                               GridPane.columnIndex="1" GridPane.rowIndex="0"
-                                              style="-fx-background-color: #FAF6F0; -fx-border-color: #5B3A28; -fx-border-width: 2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;">
-                                            <StackPane alignment="TOP_RIGHT" maxHeight="84.0" minHeight="84.0" minWidth="0.0" prefHeight="84.0"
+                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #5B3A28; -fx-border-width: 2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;">
+                                            <StackPane alignment="TOP_RIGHT" maxHeight="104.0" minHeight="104.0" minWidth="0.0" prefHeight="104.0"
                                                        style="-fx-background-color: #E6D7C3; -fx-background-radius: 8;">
-                                                <ImageView fx:id="imgTipeDeluxe" fitHeight="84.0" fitWidth="120.0" managed="false" preserveRatio="false"/>
-                                                <HBox alignment="CENTER" maxHeight="20.0" maxWidth="68.0" spacing="4.0"
-                                                      style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 10; -fx-padding: 2 7;">
+                                                <ImageView fx:id="imgTipeDeluxe" fitHeight="104.0" fitWidth="180.0" managed="false" preserveRatio="false"/>
+                                                <HBox alignment="CENTER" maxHeight="22.0" maxWidth="-Infinity" spacing="5.0"
+                                                      style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 999; -fx-padding: 3 9 3 9;">
                                                     <StackPane.margin>
-                                                        <Insets right="5.0" top="5.0"/>
+                                                        <Insets right="8.0" top="8.0"/>
                                                     </StackPane.margin>
-                                                    <Circle fill="#4E8D4E" radius="3.0"/>
-                                                    <Label fx:id="lblBadgeDeluxe" style="-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E;" text="Tersedia"/>
+                                                    <Circle fill="#4A6B4A" radius="3.0"/>
+                                                    <Label fx:id="lblBadgeDeluxe" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3B6E4C;" text="Tersedia"/>
                                                 </HBox>
                                             </StackPane>
-                                            <VBox spacing="2.0">
-                                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Deluxe"/>
-                                                <Label fx:id="lblInfoDeluxe" style="-fx-font-size: 11px; -fx-text-fill: #7A7269;" text="4 kamar · Rp 650rb"/>
+                                            <VBox spacing="3.0">
+                                                <padding>
+                                                    <Insets left="2.0" right="2.0"/>
+                                                </padding>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="Deluxe"/>
+                                                <Label fx:id="lblInfoDeluxe" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="4 kamar · Rp 650rb"/>
                                             </VBox>
                                         </VBox>
 
-                                        <VBox fx:id="cardTipeVIP" minWidth="0.0" onMouseClicked="#pilihTipeVIP" spacing="8.0"
+                                        <VBox fx:id="cardTipeVIP" minWidth="0.0" onMouseClicked="#pilihTipeVIP" spacing="10.0"
                                               GridPane.columnIndex="2" GridPane.rowIndex="0"
-                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;">
-                                            <StackPane alignment="TOP_RIGHT" maxHeight="84.0" minHeight="84.0" minWidth="0.0" prefHeight="84.0"
+                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;">
+                                            <StackPane alignment="TOP_RIGHT" maxHeight="104.0" minHeight="104.0" minWidth="0.0" prefHeight="104.0"
                                                        style="-fx-background-color: #E6D7C3; -fx-background-radius: 8;">
-                                                <ImageView fx:id="imgTipeVIP" fitHeight="84.0" fitWidth="120.0" managed="false" preserveRatio="false"/>
-                                                <HBox alignment="CENTER" maxHeight="20.0" maxWidth="68.0" spacing="4.0"
-                                                      style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 10; -fx-padding: 2 7;">
+                                                <ImageView fx:id="imgTipeVIP" fitHeight="104.0" fitWidth="180.0" managed="false" preserveRatio="false"/>
+                                                <HBox alignment="CENTER" maxHeight="22.0" maxWidth="-Infinity" spacing="5.0"
+                                                      style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 999; -fx-padding: 3 9 3 9;">
                                                     <StackPane.margin>
-                                                        <Insets right="5.0" top="5.0"/>
+                                                        <Insets right="8.0" top="8.0"/>
                                                     </StackPane.margin>
-                                                    <Circle fill="#4E8D4E" radius="3.0"/>
-                                                    <Label fx:id="lblBadgeVIP" style="-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E;" text="Tersedia"/>
+                                                    <Circle fill="#4A6B4A" radius="3.0"/>
+                                                    <Label fx:id="lblBadgeVIP" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3B6E4C;" text="Tersedia"/>
                                                 </HBox>
                                             </StackPane>
-                                            <VBox spacing="2.0">
-                                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="VIP"/>
-                                                <Label fx:id="lblInfoVIP" style="-fx-font-size: 11px; -fx-text-fill: #7A7269;" text="2 kamar · Rp 1,05 jt"/>
+                                            <VBox spacing="3.0">
+                                                <padding>
+                                                    <Insets left="2.0" right="2.0"/>
+                                                </padding>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="VIP"/>
+                                                <Label fx:id="lblInfoVIP" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="2 kamar · Rp 1,05 jt"/>
                                             </VBox>
                                         </VBox>
 
-                                        <VBox fx:id="cardTipeVVIP" minWidth="0.0" onMouseClicked="#pilihTipeVVIP" spacing="8.0"
+                                        <VBox fx:id="cardTipeVVIP" minWidth="0.0" onMouseClicked="#pilihTipeVVIP" spacing="10.0"
                                               GridPane.columnIndex="3" GridPane.rowIndex="0"
-                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8; -fx-cursor: hand;">
-                                            <StackPane alignment="TOP_RIGHT" maxHeight="84.0" minHeight="84.0" minWidth="0.0" prefHeight="84.0"
+                                              style="-fx-background-color: #FFFFFF; -fx-border-color: #E6D7C3; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 8 8 12 8; -fx-cursor: hand;">
+                                            <StackPane alignment="TOP_RIGHT" maxHeight="104.0" minHeight="104.0" minWidth="0.0" prefHeight="104.0"
                                                        style="-fx-background-color: #E6D7C3; -fx-background-radius: 8;">
-                                                <ImageView fx:id="imgTipeVVIP" fitHeight="84.0" fitWidth="120.0" managed="false" preserveRatio="false"/>
-                                                <HBox alignment="CENTER" maxHeight="20.0" maxWidth="68.0" spacing="4.0"
-                                                      style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 10; -fx-padding: 2 7;">
+                                                <ImageView fx:id="imgTipeVVIP" fitHeight="104.0" fitWidth="180.0" managed="false" preserveRatio="false"/>
+                                                <HBox alignment="CENTER" maxHeight="22.0" maxWidth="-Infinity" spacing="5.0"
+                                                      style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 999; -fx-padding: 3 9 3 9;">
                                                     <StackPane.margin>
-                                                        <Insets right="5.0" top="5.0"/>
+                                                        <Insets right="8.0" top="8.0"/>
                                                     </StackPane.margin>
-                                                    <Circle fill="#4E8D4E" radius="3.0"/>
-                                                    <Label fx:id="lblBadgeVVIP" style="-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-text-fill: #2E5E2E;" text="Tersedia"/>
+                                                    <Circle fill="#4A6B4A" radius="3.0"/>
+                                                    <Label fx:id="lblBadgeVVIP" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #3B6E4C;" text="Tersedia"/>
                                                 </HBox>
                                             </StackPane>
-                                            <VBox spacing="2.0">
-                                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="VVIP"/>
-                                                <Label fx:id="lblInfoVVIP" style="-fx-font-size: 11px; -fx-text-fill: #7A7269;" text="1 kamar · Rp 2,4 jt"/>
+                                            <VBox spacing="3.0">
+                                                <padding>
+                                                    <Insets left="2.0" right="2.0"/>
+                                                </padding>
+                                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3D332B;" text="VVIP"/>
+                                                <Label fx:id="lblInfoVVIP" style="-fx-font-size: 12px; -fx-text-fill: #5C554D;" text="1 kamar · Rp 2,4 jt"/>
                                             </VBox>
                                         </VBox>
                                     </GridPane>

@@ -326,7 +326,7 @@ CREATE TABLE pembayaran (
     FOREIGN KEY (id_reservasi) REFERENCES reservasi (id_reservasi)
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pembayaran_verifikator
-    FOREIGN KEY (id_verifikator) REFERENCES resepsionis (id_resepsionis)
+    FOREIGN KEY (id_verifikator) REFERENCES users (id_user)
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -644,13 +644,13 @@ VALUES
 INSERT INTO pembayaran
   (id_pembayaran, id_reservasi, id_verifikator, metode, jumlah, nama_pengirim, bank_pengirim, rekening_pengirim, no_referensi, bukti_transfer, waktu_transfer, status_verifikasi, waktu_verifikasi, catatan, created_at, updated_at)
 VALUES
-  (1, 1, 1, 'transfer', 4050000, 'I Putu Aditya Wirawan', 'BCA',    '1234567890', 'TF20261108UHW001', 'uploads/bukti/tf-rsv0001.jpg', '2026-11-08 20:30:00', 'diterima',  '2026-11-09 09:10:00', 'Pembayaran sesuai.',                         '2026-11-08 20:31:00', '2026-11-09 09:10:00'),
-  (2, 2, 2, 'qris',     1567500, 'Ni Komang Dewi Lestari', NULL,     NULL,         'QR20261118UHW002', 'uploads/bukti/qr-rsv0002.jpg', '2026-11-18 09:45:00', 'diterima',  '2026-11-18 15:00:00', 'QRIS terverifikasi.',                        '2026-11-18 09:46:00', '2026-11-18 15:00:00'),
-  (3, 3, 1, 'transfer', 2167500, 'I Gusti Ngurah Bagus Putra', 'Mandiri', '9876543210', 'TF20261120UHW003', 'uploads/bukti/tf-rsv0003.jpg', '2026-11-20 17:10:00', 'diterima',  '2026-11-21 10:00:00', 'Pembayaran sesuai, reservasi dikonfirmasi.', '2026-11-20 17:11:00', '2026-11-21 10:00:00'),
+  (1, 1, 2, 'transfer', 4050000, 'I Putu Aditya Wirawan', 'BCA',    '1234567890', 'TF20261108UHW001', 'uploads/bukti/tf-rsv0001.jpg', '2026-11-08 20:30:00', 'diterima',  '2026-11-09 09:10:00', 'Pembayaran sesuai.',                         '2026-11-08 20:31:00', '2026-11-09 09:10:00'),
+  (2, 2, 3, 'qris',     1567500, 'Ni Komang Dewi Lestari', NULL,     NULL,         'QR20261118UHW002', 'uploads/bukti/qr-rsv0002.jpg', '2026-11-18 09:45:00', 'diterima',  '2026-11-18 15:00:00', 'QRIS terverifikasi.',                        '2026-11-18 09:46:00', '2026-11-18 15:00:00'),
+  (3, 3, 2, 'transfer', 2167500, 'I Gusti Ngurah Bagus Putra', 'Mandiri', '9876543210', 'TF20261120UHW003', 'uploads/bukti/tf-rsv0003.jpg', '2026-11-20 17:10:00', 'diterima',  '2026-11-21 10:00:00', 'Pembayaran sesuai, reservasi dikonfirmasi.', '2026-11-20 17:11:00', '2026-11-21 10:00:00'),
   (4, 4, NULL, 'transfer', 700000, 'I Putu Aditya Wirawan', 'BCA',  '1234567890', 'TF20261124UHW004', 'uploads/bukti/tf-rsv0004.jpg', '2026-11-24 08:35:00', 'menunggu',  NULL,                  'Menunggu pemeriksaan resepsionis.',          '2026-11-24 08:36:00', '2026-11-24 08:36:00'),
-  (5, 7, 2, 'tunai',     700000, NULL, NULL, NULL, NULL, NULL, '2026-10-15 13:25:00', 'diterima', '2026-10-15 13:25:00', 'Pembayaran tunai di meja resepsionis.', '2026-10-15 13:25:00', '2026-10-15 13:25:00'),
-  (6, 8, 1, 'transfer', 1100000, 'Ni Made Ratih Prameswari', 'BRI', '1122334455', 'TF20260825UHW008', 'uploads/bukti/tf-rsv0008.jpg', '2026-08-25 18:00:00', 'diterima',  '2026-08-26 09:00:00', 'Pembayaran sesuai.',                         '2026-08-25 18:01:00', '2026-08-26 09:00:00'),
-  (7, 9, 1, 'transfer',  700000, 'I Kadek Yoga Pratama', 'BCA', '5566778899', 'TF20261028UHW009', 'uploads/bukti/tf-rsv0009.jpg', '2026-10-28 11:20:00', 'ditolak',   '2026-10-29 09:30:00', 'Bukti transfer tidak sah; reservasi ditolak.', '2026-10-28 11:21:00', '2026-10-29 09:30:00');
+  (5, 7, 3, 'tunai',     700000, NULL, NULL, NULL, NULL, NULL, '2026-10-15 13:25:00', 'diterima', '2026-10-15 13:25:00', 'Pembayaran tunai di meja resepsionis.', '2026-10-15 13:25:00', '2026-10-15 13:25:00'),
+  (6, 8, 2, 'transfer', 1100000, 'Ni Made Ratih Prameswari', 'BRI', '1122334455', 'TF20260825UHW008', 'uploads/bukti/tf-rsv0008.jpg', '2026-08-25 18:00:00', 'diterima',  '2026-08-26 09:00:00', 'Pembayaran sesuai.',                         '2026-08-25 18:01:00', '2026-08-26 09:00:00'),
+  (7, 9, 2, 'transfer',  700000, 'I Kadek Yoga Pratama', 'BCA', '5566778899', 'TF20261028UHW009', 'uploads/bukti/tf-rsv0009.jpg', '2026-10-28 11:20:00', 'ditolak',   '2026-10-29 09:30:00', 'Bukti transfer tidak sah; reservasi ditolak.', '2026-10-28 11:21:00', '2026-10-29 09:30:00');
 
 INSERT INTO penggunaan_voucher
   (id_penggunaan_voucher, id_voucher_member, id_reservasi, nilai_potongan, tanggal_digunakan, created_at, updated_at)
