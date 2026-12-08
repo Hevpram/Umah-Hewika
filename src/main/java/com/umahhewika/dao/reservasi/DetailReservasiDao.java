@@ -1,5 +1,6 @@
 package com.umahhewika.dao.reservasi;
 
+import com.umahhewika.dao.Dao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.reservasi.DetailReservasi;
 import com.umahhewika.util.Koneksi;
@@ -14,7 +15,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DetailReservasiDao {
+public class DetailReservasiDao implements Dao<DetailReservasi, Long>{
 
     private static final String SELECT_ALL =
             "SELECT id_detail_reservasi, id_reservasi, id_kamar, harga_per_malam, "
@@ -59,6 +60,11 @@ public class DetailReservasiDao {
         }
         throw new DataTidakDitemukanException(
                 "Detail reservasi dengan id " + idDetailReservasi + " tidak ditemukan");
+    }
+
+    @Override
+    public DetailReservasi findById(Long id) throws SQLException, DataTidakDitemukanException {
+        return findById(id.longValue());
     }
 
     public List<DetailReservasi> findAll() throws SQLException {

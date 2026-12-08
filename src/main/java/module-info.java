@@ -36,6 +36,7 @@ module com.umahhewika {
     exports com.umahhewika.model.member.enums;
 
     // EXPORT DAO
+    exports com.umahhewika.dao;
     exports com.umahhewika.dao.pengguna;
     exports com.umahhewika.dao.kamar;
     exports com.umahhewika.dao.reservasi;

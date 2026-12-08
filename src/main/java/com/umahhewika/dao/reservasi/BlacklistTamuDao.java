@@ -1,5 +1,6 @@
 package com.umahhewika.dao.reservasi;
 
+import com.umahhewika.dao.Dao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.reservasi.BlacklistTamu;
 import com.umahhewika.model.reservasi.enums.StatusBlacklist;
@@ -17,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class BlacklistTamuDao {
+public class BlacklistTamuDao implements Dao<BlacklistTamu, Long>{
 
     private static final String SELECT_SEMUA = "SELECT * FROM blacklist_tamu";
 
@@ -36,6 +37,11 @@ public class BlacklistTamuDao {
             }
         }
         throw new DataTidakDitemukanException("Blacklist dengan id " + idBlacklist + " tidak ditemukan");
+    }
+
+    @Override
+    public BlacklistTamu findById(Long id) throws SQLException, DataTidakDitemukanException {
+        return findById(id.longValue());
     }
 
     // urutan

@@ -1,5 +1,6 @@
 package com.umahhewika.dao.reservasi;
 
+import com.umahhewika.dao.Dao;
 import com.umahhewika.exception.DataTidakDitemukanException;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.JenisReservasi;
@@ -21,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public class ReservasiDao {
+public class ReservasiDao implements Dao<Reservasi, Long>{
 
     // Awal query SELECT yang dipakai berulang
     private static final String SELECT_SEMUA = "SELECT * FROM reservasi";
@@ -41,6 +42,11 @@ public class ReservasiDao {
             }
         }
         throw new DataTidakDitemukanException("Reservasi dengan id " + idReservasi + " tidak ditemukan");
+    }
+
+    @Override
+    public Reservasi findById(Long id) throws SQLException, DataTidakDitemukanException {
+        return findById(id.longValue());
     }
 
     // Cari satu reservasi berdasarkan kode (dipakai check-in dan pencarian resepsionis)
