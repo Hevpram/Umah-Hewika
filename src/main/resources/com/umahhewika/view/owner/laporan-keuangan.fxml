@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="860.0" prefWidth="1280.0" style="-fx-background-color: #FAF6F0;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.umahhewika.controller.owner.OwnerLaporanKeuanganController">
+
+    <stylesheets>
+        <URL value="@../../css/app.css"/>
+        <URL value="@../../css/components.css"/>
+        <URL value="@../../css/layout.css"/>
+    </stylesheets>
+
+    <left>
+        <fx:include fx:id="sidebar" source="../component/sidebar-owner.fxml"/>
+    </left>
+
+    <center>
+        <VBox spacing="0.0" style="-fx-background-color: #FAF6F0;">
+
+            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #EAE2D6; -fx-border-width: 0 0 1 0; -fx-padding: 12 28;">
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnNotifikasi" maxHeight="38.0" maxWidth="38.0" minHeight="38.0" minWidth="38.0"
+                        mnemonicParsing="false"
+                        style="-fx-background-color: #FAF6F0; -fx-border-color: #E6DDD0; -fx-border-radius: 19; -fx-background-radius: 19; -fx-padding: 0; -fx-cursor: hand;">
+                    <graphic>
+                        <SVGPath content="M10 1.66667C6.77834 1.66667 4.16667 4.27834 4.16667 7.5V10.6583C4.16667 11.225 3.925 11.7667 3.50834 12.1417L2.68334 12.8833C1.89167 13.5917 2.39167 14.9167 3.45834 14.9167H16.5417C17.6083 14.9167 18.1083 13.5917 17.3167 12.8833L16.4917 12.1417C16.075 11.7667 15.8333 11.225 15.8333 10.6583V7.5C15.8333 4.27834 13.2217 1.66667 10 1.66667ZM7.91667 16.6667C8.4 17.425 9.15 17.9167 10 17.9167C10.85 17.9167 11.6 17.425 12.0833 16.6667"
+                                 fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4"/>
+                    </graphic>
+                </Button>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <StackPane maxHeight="38.0" maxWidth="38.0" minHeight="38.0" minWidth="38.0"
+                               style="-fx-background-color: #EBDCCF; -fx-background-radius: 19;">
+                        <ImageView fx:id="imgAvatarTopbar" fitHeight="38.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="false">
+                            <clip>
+                                <Circle centerX="19.0" centerY="19.0" radius="19.0"/>
+                            </clip>
+                            <image>
+                                <Image url="@../../images/avatar-default.png"/>
+                            </image>
+                        </ImageView>
+                    </StackPane>
+
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblNamaTopbar"
+                               style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                               text="I Wayan Putra"/>
+                        <Label fx:id="lblRoleTopbar"
+                               style="-fx-font-size: 11px; -fx-text-fill: #8C8277;"
+                               text="Owner"/>
+                    </VBox>
+
+                    <SVGPath content="M5 7.5L10 12.5L15 7.5" fill="TRANSPARENT" stroke="#7A7269"
+                             strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.4"/>
+                </HBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: #FAF6F0; -fx-background: #FAF6F0; -fx-border-width: 0;"
+                        VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="20.0" style="-fx-background-color: #FAF6F0; -fx-padding: 26 30 34 30;">
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <VBox spacing="4.0">
+                                <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 25px; -fx-text-fill: #3D332B;"
+                                       text="Laporan Keuangan"/>
+                                <Label style="-fx-font-size: 12.5px; -fx-text-fill: #7A7269;"
+                                       text="Ringkasan pendapatan dan pengeluaran homestay."/>
+                            </VBox>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <ComboBox fx:id="cbPeriode" onAction="#ubahPeriode" prefHeight="36.0" promptText="6 Bulan Terakhir"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #DFD5C7; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 12px; -fx-text-fill: #3D332B;"/>
+
+                            <Button fx:id="btnUnduhPdf" graphicTextGap="8.0" mnemonicParsing="false"
+                                    onAction="#unduhPdf" prefHeight="36.0"
+                                    style="-fx-background-color: #FFFFFF; -fx-border-color: #5B3A28; -fx-border-width: 1.2; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 0 16; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-cursor: hand;"
+                                    text="Unduh PDF">
+                                <graphic>
+                                    <StackPane maxHeight="18.0" maxWidth="18.0" minHeight="18.0" minWidth="18.0">
+                                        <SVGPath content="M2.25 7.5C2.25 4.67157 2.25 3.25736 3.12868 2.37868C4.00736 1.5 5.42157 1.5 8.25 1.5H9.75C12.5784 1.5 13.9927 1.5 14.8713 2.37868C15.75 3.25736 15.75 4.67157 15.75 7.5V10.5C15.75 13.3284 15.75 14.7427 14.8713 15.6213C13.9927 16.5 12.5784 16.5 9.75 16.5H8.25C5.42157 16.5 4.00736 16.5 3.12868 15.6213C2.25 14.7427 2.25 13.3284 2.25 10.5V7.5Z"
+                                                 fill="TRANSPARENT" opacity="0.5" stroke="#5B3A28" strokeLineCap="ROUND" strokeWidth="1.125"/>
+                                        <SVGPath content="M6 9H12M6 6H12M6 12H9.75"
+                                                 fill="TRANSPARENT" stroke="#5B3A28" strokeLineCap="ROUND" strokeWidth="1.125"/>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
+                        </HBox>
+
+                        <HBox spacing="16.0">
+
+                            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 18 20; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);"
+                                  HBox.hgrow="ALWAYS">
+                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0"
+                                           style="-fx-background-color: #466948; -fx-background-radius: 24;">
+                                    <StackPane maxHeight="26.0" maxWidth="26.0" minHeight="26.0" minWidth="26.0">
+                                        <SVGPath content="M22.712 9.75016C22.6279 7.72184 22.3563 6.47823 21.4807 5.6027C20.2116 4.3335 18.1688 4.3335 14.0833 4.3335H10.8333C6.74778 4.3335 4.70504 4.3335 3.43583 5.6027C2.16663 6.87191 2.16663 8.91465 2.16663 13.0002C2.16663 17.0856 2.16663 19.1285 3.43583 20.3976C4.70504 21.6668 6.74778 21.6668 10.8333 21.6668H14.0833C18.1688 21.6668 20.2116 21.6668 21.4807 20.3976C22.3563 19.5222 22.6279 18.2785 22.712 16.2502M19.4902 13H19.4992"
+                                                 fill="TRANSPARENT" opacity="0.5" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.625"/>
+                                        <SVGPath content="M6.5 8.66699H10.8333M22.5694 9.75H19.75C17.817 9.75 16.25 11.205 16.25 13C16.25 14.795 17.817 16.25 19.75 16.25H22.5694C22.6598 16.25 22.7048 16.25 22.743 16.2477C23.3272 16.2121 23.7925 15.7801 23.8308 15.2375C23.8333 15.2021 23.8333 15.1602 23.8333 15.0764V10.9236C23.8333 10.8398 23.8333 10.7979 23.8308 10.7625C23.7925 10.22 23.3272 9.78787 22.743 9.75232C22.7048 9.75 22.6598 9.75 22.5694 9.75Z"
+                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.625"/>
+                                    </StackPane>
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label fx:id="lblJudulPendapatan"
+                                           style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;"
+                                           text="Pendapatan Okt"/>
+                                    <Label fx:id="lblNilaiPendapatan"
+                                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Rp 98,4 jt"/>
+                                    <Label fx:id="lblSubPendapatan"
+                                           style="-fx-font-size: 11px; -fx-text-fill: #3B7A43;"
+                                           text="↑ 11% dari Sep"/>
+                                </VBox>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 18 20; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);"
+                                  HBox.hgrow="ALWAYS">
+                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0"
+                                           style="-fx-background-color: #466948; -fx-background-radius: 24;">
+                                    <StackPane maxHeight="26.0" maxWidth="26.0" minHeight="26.0" minWidth="26.0">
+                                        <SVGPath content="M18.1512 2.1665H7.84877C6.59332 2.1665 5.9656 2.1665 5.45934 2.34266C4.49932 2.67671 3.7456 3.45263 3.42111 4.44092C3.25 4.9621 3.25 5.60831 3.25 6.90074V22.0719C3.25 23.0016 4.31708 23.495 4.99211 22.8772C5.38868 22.5143 5.98632 22.5143 6.38289 22.8772L6.90625 23.3562C7.60131 23.9922 8.64869 23.9922 9.34375 23.3562C10.0388 22.7202 11.0862 22.7202 11.7813 23.3562C12.4763 23.9922 13.5237 23.9922 14.2188 23.3562C14.9138 22.7202 15.9612 22.7202 16.6563 23.3562C17.3513 23.9922 18.3987 23.9922 19.0938 23.3562L19.6171 22.8772C20.0137 22.5143 20.6113 22.5143 21.0079 22.8772C21.6829 23.495 22.75 23.0016 22.75 22.0719V6.90074C22.75 5.60831 22.75 4.9621 22.5788 4.44092C22.2544 3.45263 21.5007 2.67671 20.5407 2.34266C20.0344 2.1665 19.4067 2.1665 18.1512 2.1665Z"
+                                                 fill="TRANSPARENT" opacity="0.5" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.625"/>
+                                        <SVGPath content="M11.375 11.9165H18.4167M7.58325 11.9165H8.12492M7.58325 8.125H8.12492M7.58325 15.708H8.12492M11.375 8.125H18.4167M11.375 15.708H18.4167"
+                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.625"/>
+                                    </StackPane>
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label fx:id="lblJudulPengeluaran"
+                                           style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;"
+                                           text="Pengeluaran Okt"/>
+                                    <Label fx:id="lblNilaiPengeluaran"
+                                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Rp 31,2 jt"/>
+                                    <Label fx:id="lblSubPengeluaran"
+                                           style="-fx-font-size: 11px; -fx-text-fill: #3B7A43;"
+                                           text="↑ 4% dari Sep"/>
+                                </VBox>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 18 20; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);"
+                                  HBox.hgrow="ALWAYS">
+                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0"
+                                           style="-fx-background-color: #466948; -fx-background-radius: 24;">
+                                    <StackPane maxHeight="26.0" maxWidth="26.0" minHeight="26.0" minWidth="26.0">
+                                        <SVGPath content="M2.16675 12.9998C2.16675 7.89295 2.16675 5.33951 3.75326 3.75301C5.33976 2.1665 7.89319 2.1665 13.0001 2.1665C18.1069 2.1665 20.6604 2.1665 22.2469 3.75301C23.8334 5.33951 23.8334 7.89295 23.8334 12.9998C23.8334 18.1067 23.8334 20.6602 22.2469 22.2466C20.6604 23.8332 18.1069 23.8332 13.0001 23.8332C7.89319 23.8332 5.33976 23.8332 3.75326 22.2466C2.16675 20.6602 2.16675 18.1067 2.16675 12.9998Z"
+                                                 fill="TRANSPARENT" opacity="0.5" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.625"/>
+                                        <SVGPath content="M7.5835 15.1663L10.0675 12.6824C10.4905 12.2593 11.1765 12.2593 11.5995 12.6824L13.3175 14.4003C13.7405 14.8234 14.4265 14.8234 14.8495 14.4003L18.4168 10.833M18.4168 13.5413V10.833H15.7085"
+                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.625"/>
+                                    </StackPane>
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;"
+                                           text="Laba Bersih"/>
+                                    <Label fx:id="lblNilaiLabaBersih"
+                                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Rp 67,2 jt"/>
+                                    <Label fx:id="lblSubLabaBersih"
+                                           style="-fx-font-size: 11px; -fx-text-fill: #3B7A43;"
+                                           text="↑ 14% dari Sep"/>
+                                </VBox>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="14.0"
+                                  style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 18 20; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);"
+                                  HBox.hgrow="ALWAYS">
+                                <StackPane maxHeight="48.0" maxWidth="48.0" minHeight="48.0" minWidth="48.0"
+                                           style="-fx-background-color: #466948; -fx-background-radius: 24;">
+                                    <StackPane maxHeight="26.0" maxWidth="26.0" minHeight="26.0" minWidth="26.0">
+                                        <SVGPath content="M23.8334 12.9998C23.8334 18.9829 18.9832 23.8332 13.0001 23.8332C7.017 23.8332 2.16675 18.9829 2.16675 12.9998C2.16675 7.01675 7.017 2.1665 13.0001 2.1665C18.9832 2.1665 23.8334 7.01675 23.8334 12.9998Z"
+                                                 fill="TRANSPARENT" opacity="0.5" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.625"/>
+                                        <SVGPath content="M13 18.4165V18.9582V19.4998M13 6.5V7.04167V7.58333M16.25 10.2913C16.25 8.79557 14.795 7.58301 13 7.58301C11.205 7.58301 9.75 8.79557 9.75 10.2913C9.75 11.7871 11.205 12.9997 13 12.9997C14.795 12.9997 16.25 14.2122 16.25 15.708C16.25 17.2038 14.795 18.4163 13 18.4163C11.205 18.4163 9.75 17.2038 9.75 15.708"
+                                                 fill="TRANSPARENT" stroke="#F7F3E9" strokeLineCap="ROUND" strokeWidth="1.625"/>
+                                    </StackPane>
+                                </StackPane>
+                                <VBox spacing="2.0">
+                                    <Label style="-fx-font-size: 11.5px; -fx-text-fill: #7A7269;"
+                                           text="Rata-rata / Malam"/>
+                                    <Label fx:id="lblNilaiRataMalam"
+                                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Rp 812rb"/>
+                                    <Label fx:id="lblSubRataMalam"
+                                           style="-fx-font-size: 11px; -fx-text-fill: #3B7A43;"
+                                           text="↑ 6% dari Sep"/>
+                                </VBox>
+                            </HBox>
+
+                        </HBox>
+
+                        <VBox spacing="12.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 20 24; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);">
+
+                            <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 17px; -fx-text-fill: #3D332B;"
+                                   text="Pendapatan vs Pengeluaran"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="18.0">
+                                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                    <Circle fill="#466948" radius="4.0"/>
+                                    <Label style="-fx-font-size: 11.5px; -fx-text-fill: #5C554D;" text="Pendapatan"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                    <Circle fill="#A89279" radius="4.0"/>
+                                    <Label style="-fx-font-size: 11.5px; -fx-text-fill: #5C554D;" text="Pengeluaran"/>
+                                </HBox>
+                            </HBox>
+
+                            <BarChart fx:id="chartPendapatanPengeluaran" animated="false" barGap="6.0" categoryGap="48.0"
+                                      horizontalGridLinesVisible="false" legendVisible="false" prefHeight="250.0"
+                                      style="-fx-background-color: transparent;" verticalGridLinesVisible="false">
+                                <xAxis>
+                                    <CategoryAxis fx:id="xAxisBulan" side="BOTTOM" tickLabelFill="#7A7269" tickMarkVisible="false"/>
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis fx:id="yAxisNominal" minorTickVisible="false" side="LEFT"
+                                                tickLabelFill="#8C8277" tickMarkVisible="false"/>
+                                </yAxis>
+                            </BarChart>
+                        </VBox>
+
+                        <VBox spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #EAE2D6; -fx-border-radius: 14; -fx-padding: 20 24; -fx-effect: dropshadow(gaussian, rgba(61,51,43,0.03), 10, 0, 0, 2);">
+
+                            <HBox alignment="CENTER_LEFT">
+                                <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 17px; -fx-text-fill: #3D332B;"
+                                       text="Transaksi Terbaru"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="btnLihatSemua" mnemonicParsing="false" onAction="#lihatSemuaTransaksi"
+                                        style="-fx-background-color: transparent; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5B3A28; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;"
+                                        text="Lihat Semua"/>
+                            </HBox>
+
+                            <GridPane style="-fx-background-color: #F6EFE6; -fx-background-radius: 8; -fx-padding: 11 14;">
+                                <columnConstraints>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="16.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="28.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="18.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="20.0"/>
+                                    <ColumnConstraints halignment="CENTER" percentWidth="18.0"/>
+                                </columnConstraints>
+                                <rowConstraints>
+                                    <RowConstraints/>
+                                </rowConstraints>
+                                <children>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Tanggal" GridPane.columnIndex="0"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Keterangan" GridPane.columnIndex="1"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Kategori" GridPane.columnIndex="2"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Jumlah" GridPane.columnIndex="3"/>
+                                    <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #3D332B;"
+                                           text="Status" GridPane.columnIndex="4"/>
+                                </children>
+                            </GridPane>
+
+                            <VBox fx:id="vboxDaftarTransaksi" spacing="0.0"/>
+
+                            <Label fx:id="lblKosongTransaksi" managed="false"
+                                   style="-fx-font-size: 12.5px; -fx-text-fill: #8C8277; -fx-padding: 18 0;"
+                                   text="Belum ada transaksi keuangan pada periode ini." visible="false"/>
+                        </VBox>
+
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+</BorderPane>
