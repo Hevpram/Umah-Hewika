@@ -137,8 +137,8 @@ public class OwnerBlacklistController {
         daftarDb.sort(Comparator
                 .comparingInt((BlacklistTamu b) -> prioritasStatus(b.getStatus()))
                 .thenComparing(
-                        b -> b.getTanggalPengajuan() != null ? b.getTanggalPengajuan() : LocalDateTime.MIN,
-                        Comparator.reverseOrder()
+                        (BlacklistTamu b) -> b.getTanggalPengajuan() != null ? b.getTanggalPengajuan() : LocalDateTime.MIN,
+                        Comparator.<LocalDateTime>reverseOrder()
                 ));
 
         for (BlacklistTamu bt : daftarDb) {
