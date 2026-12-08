@@ -2,3 +2,5 @@ target/
 .vscode/
 *.class
 src/main/resources/com/umahhewika/db.properties
+*.png
+uploads/blacklist/1796747220102_Tugas_Kelompok_Regex_CFG.pdf
