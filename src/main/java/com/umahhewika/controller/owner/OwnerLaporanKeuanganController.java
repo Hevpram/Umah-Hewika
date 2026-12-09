@@ -17,6 +17,7 @@ import com.umahhewika.model.reservasi.Pembayaran;
 import com.umahhewika.model.reservasi.Reservasi;
 import com.umahhewika.model.reservasi.enums.StatusPembayaran;
 import com.umahhewika.model.reservasi.enums.StatusReservasi;
+import com.umahhewika.util.PdfLaporanExporter;
 import com.umahhewika.util.Session;
 
 import javafx.application.Platform;
@@ -25,9 +26,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
-import javafx.print.PageLayout;
-import javafx.print.PrinterJob;
-import javafx.scene.Node;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
@@ -43,7 +41,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.VBox;
-import javafx.scene.transform.Scale;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 
@@ -60,6 +58,7 @@ import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -738,36 +737,90 @@ public class OwnerLaporanKeuanganController {
 
     @FXML
     public void unduhPdf(ActionEvent event) {
-        Node targetCetak = btnUnduhPdf.getScene().getRoot();
-        PrinterJob job = PrinterJob.createPrinterJob();
-        if (job == null) {
-            tampilkanAlert(Alert.AlertType.ERROR, "Layanan cetak / ekspor PDF tidak tersedia di perangkat ini.");
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle("Pilih Direktori Penyimpanan Laporan PDF");
+        Path folderDefault = Paths.get(System.getProperty("user.home"), "Documents");
+        if (Files.isDirectory(folderDefault)) {
+            chooser.setInitialDirectory(folderDefault.toFile());
+        } else {
+            Path home = Paths.get(System.getProperty("user.home"));
+            if (Files.isDirectory(home)) {
+                chooser.setInitialDirectory(home.toFile());
+            }
+        }
+
+        File folderTujuan = chooser.showDialog(btnUnduhPdf.getScene().getWindow());
+        if (folderTujuan == null) {
             return;
         }
-        boolean lanjut = job.showPrintDialog(btnUnduhPdf.getScene().getWindow());
-        if (lanjut) {
-            PageLayout layout = job.getJobSettings().getPageLayout();
-            double lebarNode = targetCetak.getBoundsInParent().getWidth();
-            double tinggiNode = targetCetak.getBoundsInParent().getHeight();
-            double skala = 1.0;
-            if (lebarNode > 0 && tinggiNode > 0) {
-                skala = Math.min(1.0, Math.min(
-                        layout.getPrintableWidth() / lebarNode,
-                        layout.getPrintableHeight() / tinggiNode));
+
+        String namaFile = "laporan-keuangan-umah-hewika-"
+                + LocalDate.now() + "-"
+                + LocalTime.now().format(DateTimeFormatter.ofPattern("HHmmss"))
+                + ".pdf";
+        File fileTujuan = new File(folderTujuan, namaFile);
+
+        try {
+            Pengguna user = Session.getUser();
+            String namaOwner = user != null
+                    ? (user.getNamaLengkap() != null ? user.getNamaLengkap() : user.getUsername())
+                    : "Owner";
+            String periodeTeks = cbPeriode.getValue() != null ? cbPeriode.getValue() : "6 Bulan Terakhir";
+            String infoTerlaris = lblTipeTerlaris != null ? lblTipeTerlaris.getText() : "";
+
+            List<PdfLaporanExporter.KartuRingkasanPdf> kpi = List.of(
+                    new PdfLaporanExporter.KartuRingkasanPdf(
+                            lblJudulPendapatan.getText(), lblNilaiPendapatan.getText(), lblSubPendapatan.getText()),
+                    new PdfLaporanExporter.KartuRingkasanPdf(
+                            lblJudulPengeluaran.getText(), lblNilaiPengeluaran.getText(), lblSubPengeluaran.getText()),
+                    new PdfLaporanExporter.KartuRingkasanPdf(
+                            "Laba Bersih", lblNilaiLabaBersih.getText(), lblSubLabaBersih.getText()),
+                    new PdfLaporanExporter.KartuRingkasanPdf(
+                            "Rata-rata / Malam", lblNilaiRataMalam.getText(), lblSubRataMalam.getText())
+            );
+
+            YearMonth bulanAkhir = YearMonth.now();
+            int jumlahBulanGrafik = jumlahBulanPeriode == 1 ? 6 : jumlahBulanPeriode;
+            List<PdfLaporanExporter.RingkasanBulananPdf> bulanan = new ArrayList<>();
+            DateTimeFormatter fmtBulanTahun = DateTimeFormatter.ofPattern("MMM yyyy", localeId);
+            for (int i = jumlahBulanGrafik - 1; i >= 0; i--) {
+                YearMonth ym = bulanAkhir.minusMonths(i);
+                BigDecimal pend = hitungPendapatanBulan(ym);
+                BigDecimal peng = hitungPengeluaranBulan(ym);
+                bulanan.add(new PdfLaporanExporter.RingkasanBulananPdf(
+                        ym.format(fmtBulanTahun),
+                        pend,
+                        peng,
+                        pend.subtract(peng)
+                ));
             }
-            Scale scaleTransform = new Scale(skala, skala);
-            targetCetak.getTransforms().add(scaleTransform);
-            try {
-                boolean sukses = job.printPage(targetCetak);
-                if (sukses) {
-                    job.endJob();
-                    tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan keuangan berhasil diekspor.");
-                } else {
-                    tampilkanAlert(Alert.AlertType.ERROR, "Gagal mencetak atau menyimpan laporan PDF.");
-                }
-            } finally {
-                targetCetak.getTransforms().remove(scaleTransform);
+
+            List<PdfLaporanExporter.BarisTransaksiPdf> transaksiPdf = new ArrayList<>();
+            for (BarisTransaksi item : semuaTransaksi) {
+                transaksiPdf.add(new PdfLaporanExporter.BarisTransaksiPdf(
+                        item.tanggalTeks(),
+                        item.keterangan(),
+                        item.kategori(),
+                        item.nominal(),
+                        item.pemasukan(),
+                        item.statusTeks()
+                ));
             }
+
+            PdfLaporanExporter.simpanLaporanKeuangan(
+                    fileTujuan,
+                    namaOwner,
+                    periodeTeks,
+                    infoTerlaris,
+                    kpi,
+                    bulanan,
+                    transaksiPdf
+            );
+
+            tampilkanAlert(Alert.AlertType.INFORMATION,
+                    "Laporan keuangan PDF berhasil disimpan ke:\n" + fileTujuan.getAbsolutePath());
+        } catch (Exception e) {
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal mengekspor laporan PDF: " + e.getMessage());
         }
     }
 
